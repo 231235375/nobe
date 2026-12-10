@@ -39,7 +39,7 @@ export default function Home() {
   return <main className="min-h-screen">
     <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
       <a href="/" className="text-2xl font-black tracking-tight">nobe<span className="text-violet-600">.</span></a>
-      <nav className="flex items-center gap-5 text-sm text-neutral-600"><a href="#how">使用说明</a><a href="/login">登录</a></nav>
+      <nav className="flex items-center gap-5 text-sm text-neutral-600"><a href="#how">使用说明</a><a href="/login">登录</a><a href="/register" className="rounded-full bg-neutral-900 px-4 py-2 text-white">免费注册</a></nav>
     </header>
     <section className="mx-auto max-w-5xl px-6 pb-20 pt-16 text-center">
       <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-violet-50 px-4 py-2 text-sm text-violet-700"><Sparkles size={16}/> 简洁、清晰、专业的在线抠图</div>

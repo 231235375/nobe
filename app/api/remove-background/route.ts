@@ -88,10 +88,11 @@ export async function POST(request:NextRequest) {
       console.error("Photoroom API error",response.status,detail.slice(0,400));
       throw new Error(response.status===429?"UPSTREAM_RATE_LIMIT":"UPSTREAM_FAILED");
     }
-    const output=Buffer.from(await response.arrayBuffer());
-    if(output.length<24||output[0]!==0x89||output[1]!==0x50||output[2]!==0x4e||output[3]!==0x47)throw new Error("INVALID_UPSTREAM_IMAGE");
+    const output=await response.arrayBuffer();
+    const outputBytes=Buffer.from(output);
+    if(outputBytes.length<24||outputBytes[0]!==0x89||outputBytes[1]!==0x50||outputBytes[2]!==0x4e||outputBytes[3]!==0x47)throw new Error("INVALID_UPSTREAM_IMAGE");
     const maskName=`${jobId}-mask.png`;
-    await writeFile(dataPath("results",maskName),output,{flag:"wx"});
+    await writeFile(dataPath("results",maskName),outputBytes,{flag:"wx"});
     await prisma.removalJob.update({where:{id:jobId},data:{maskPath:`results/${maskName}`,status:"completed"}});
     const account=await prisma.user.findUnique({where:{id:session.user.id},select:{credits:true}});
     return new NextResponse(output,{headers:{"Content-Type":"image/png","Content-Disposition":'attachment; filename="nobe-alpha-mask.png"',"Cache-Control":"no-store","X-Nobe-Job-Id":jobId,"X-Nobe-Credits-Remaining":String(account?.credits??0)}});

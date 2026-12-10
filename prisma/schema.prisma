@@ -78,7 +78,8 @@ model RemovalJob {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   originalName String
   originalPath String
-  resultPath   String
+  resultPath   String?
+  maskPath     String?
   mimeType     String
   width        Int?
   height       Int?

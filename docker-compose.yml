@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-nobe}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
-      - /www/nobe/data/postgres:/var/lib/postgresql/data
+      - /www/wwwroot/nobe/data/postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nobe} -d ${POSTGRES_DB:-nobe}"]
       interval: 10s

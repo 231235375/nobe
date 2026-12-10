@@ -54,10 +54,11 @@ export async function POST(request:NextRequest) {
       }
       return NextResponse.json({error:"该图片请求正在处理或此前处理失败，请重新选择后再试。"},{status:409});
     }
-    jobId=randomUUID();
+    const currentJobId=randomUUID();
+    jobId=currentJobId;
     await mkdir(path.join(DATA_ROOT,"uploads"),{recursive:true});
     await mkdir(path.join(DATA_ROOT,"results"),{recursive:true});
-    const originalName=`${jobId}-original.${ext}`;
+    const originalName=`${currentJobId}-original.${ext}`;
     originalPath=dataPath("uploads",originalName);
     await writeFile(originalPath,originalBytes,{flag:"wx"});
     const relativeOriginal=`uploads/${originalName}`;
@@ -71,8 +72,8 @@ export async function POST(request:NextRequest) {
       if(recent>=5)throw new Error("USER_RATE_LIMIT");
       const debit=await tx.user.updateMany({where:{id:session.user.id,credits:{gte:1}},data:{credits:{decrement:1}}});
       if(debit.count!==1)throw new Error("INSUFFICIENT_CREDITS");
-      await tx.creditTransaction.create({data:{userId:session.user.id,amount:-1,type:"background_removal",description:"AI 背景移除",idempotencyKey:debitKey,jobId}});
-      await tx.removalJob.create({data:{id:jobId!,userId:session.user.id,originalName:file.name.slice(0,255),originalPath:relativeOriginal,resultPath:null,maskPath:null,mimeType:file.type,status:"processing",provider:"photoroom"}});
+      await tx.creditTransaction.create({data:{userId:session.user.id,amount:-1,type:"background_removal",description:"AI 背景移除",idempotencyKey:debitKey,jobId:currentJobId}});
+      await tx.removalJob.create({data:{id:currentJobId,userId:session.user.id,originalName:file.name.slice(0,255),originalPath:relativeOriginal,resultPath:null,maskPath:null,mimeType:file.type,status:"processing",provider:"photoroom"}});
     });
     reserved=true;
     const upstream=new FormData();
@@ -90,12 +91,12 @@ export async function POST(request:NextRequest) {
     const output=await response.arrayBuffer();
     const outputBytes=Buffer.from(output);
     if(outputBytes.length<24||outputBytes[0]!==0x89||outputBytes[1]!==0x50||outputBytes[2]!==0x4e||outputBytes[3]!==0x47)throw new Error("INVALID_UPSTREAM_IMAGE");
-    const maskName=`${jobId}-mask.png`;
+    const maskName=`${currentJobId}-mask.png`;
     maskPath=dataPath("results",maskName);
     await writeFile(maskPath,outputBytes,{flag:"wx"});
-    await prisma.removalJob.update({where:{id:jobId},data:{maskPath:`results/${maskName}`,status:"completed"}});
+    await prisma.removalJob.update({where:{id:currentJobId},data:{maskPath:`results/${maskName}`,status:"completed"}});
     const account=await prisma.user.findUnique({where:{id:session.user.id},select:{credits:true}});
-    return new NextResponse(output,{headers:{"Content-Type":"image/png","Content-Disposition":'attachment; filename="nobe-alpha-mask.png"',"Cache-Control":"no-store","X-Nobe-Job-Id":jobId,"X-Nobe-Credits-Remaining":String(account?.credits??0)}});
+    return new NextResponse(output,{headers:{"Content-Type":"image/png","Content-Disposition":'attachment; filename="nobe-alpha-mask.png"',"Cache-Control":"no-store","X-Nobe-Job-Id":currentJobId,"X-Nobe-Credits-Remaining":String(account?.credits??0)}});
   } catch(error) {
     if(jobId&&reserved){
       try{await refund(jobId,session.user.id);}catch(refundError){console.error("Credit refund failed",jobId,refundError);}

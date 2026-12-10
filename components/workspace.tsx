@@ -1,119 +1,55 @@
 "use client";
-
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowDownToLine, ArrowLeft, Check, ChevronDown, Clock3, ImagePlus, Languages, LogOut, Menu, MousePointer2, RotateCcw, Sparkles, Upload, WandSparkles, X } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
-import { useLocale, type Locale } from "@/components/locale-provider";
-
-type Job = { id: string; originalName: string; status: string; createdAt: string };
-type Props = { user: { name: string; email: string; credits: number; jobs: Job[] } };
-
-export function Workspace({ user }: Props) {
-  const { locale, setLocale, t } = useLocale();
-  const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
-  const [result, setResult] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const [mobileMenu, setMobileMenu] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"remove" | "history">("remove");
-  const [credits, setCredits] = useState(user.credits);
-  const languages: { id: Locale; label: string }[] = [{id:"zh-CN",label:"简体中文"},{id:"en",label:"English"},{id:"ja",label:"日本語"}];
-
-  function selectFile(next?: File) {
-    if (!next) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(next.type)) { setError(t.invalid); return; }
-    if (next.size > 20 * 1024 * 1024) { setError(t.tooLarge); return; }
-    setError(""); setResult(""); setFile(next);
-    setPreview(URL.createObjectURL(next));
-    setActiveTab("remove");
-  }
-
-  async function processImage() {
-    if (!file || busy) return;
-    if (credits < 1) { setError(t.noCredits); return; }
-    setBusy(true); setError("");
-    try {
-      const form = new FormData();
-      form.append("image", file);
-      const response = await fetch("/api/remove-background", { method: "POST", body: form });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || t.failed);
-      }
-      const blob = await response.blob();
-      setResult(URL.createObjectURL(blob));
-      setCredits(value => value - 1);
-      router.refresh();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t.failed);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function logout() {
-    await authClient.signOut();
-    router.push("/");
-    router.refresh();
-  }
-
-  return <main className="min-h-screen bg-[#f6f6f8] text-[#191820]">
-    <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-black/[0.06] bg-white/90 px-4 backdrop-blur-xl sm:px-7">
-      <div className="flex items-center gap-3"><Link href="/" className="text-[25px] font-black tracking-[-2px]">nobe<span className="text-violet-600">.</span></Link><span className="hidden h-6 w-px bg-neutral-200 sm:block"/><span className="hidden text-xs font-medium text-neutral-500 sm:block">{t.workspaceTitle}</span></div>
-      <div className="flex items-center gap-2 sm:gap-4">
-        <div className="rounded-full bg-violet-50 px-3 py-2 text-[11px] font-semibold text-violet-700"><Sparkles size={13} className="mr-1 inline"/> {credits} {t.credits}</div>
-        <div className="relative">
-          <button onClick={()=>setLangOpen(!langOpen)} className="flex items-center gap-1 rounded-full px-2 py-2 text-xs text-neutral-500 hover:bg-neutral-100"><Languages size={15}/><span className="hidden sm:inline">{languages.find(x=>x.id===locale)?.label}</span><ChevronDown size={12}/></button>
-          {langOpen && <div className="absolute right-0 top-10 z-40 w-36 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">{languages.map(item=><button key={item.id} onClick={()=>{setLocale(item.id);setLangOpen(false)}} className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-neutral-50">{item.label}</button>)}</div>}
-        </div>
-        <button onClick={logout} className="hidden items-center gap-2 rounded-full border border-neutral-200 px-3 py-2 text-xs text-neutral-500 hover:bg-neutral-50 sm:flex"><LogOut size={14}/>{t.logout}</button>
-        <button onClick={()=>setMobileMenu(!mobileMenu)} className="rounded-lg p-2 text-neutral-500 sm:hidden"><Menu size={19}/></button>
-      </div>
-      {mobileMenu && <div className="absolute right-3 top-[60px] z-40 rounded-xl border border-neutral-200 bg-white p-2 shadow-xl sm:hidden"><button onClick={logout} className="flex items-center gap-2 px-4 py-2 text-xs"><LogOut size={14}/>{t.logout}</button></div>}
-    </header>
-
-    <div className="mx-auto grid max-w-[1500px] gap-5 px-3 py-5 sm:px-6 sm:py-7 lg:grid-cols-[220px_minmax(0,1fr)]">
-      <aside className="hidden lg:block">
-        <div className="sticky top-[92px] rounded-2xl border border-black/[0.05] bg-white p-3 shadow-[0_8px_30px_rgba(20,20,30,0.03)]">
-          <p className="px-3 pb-3 pt-2 text-[10px] font-bold tracking-[0.18em] text-neutral-400">{t.tools}</p>
-          <button onClick={()=>setActiveTab("remove")} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold ${activeTab==="remove"?"bg-violet-50 text-violet-700":"text-neutral-500 hover:bg-neutral-50"}`}><WandSparkles size={17}/>{t.backgroundRemoval}</button>
-          <button onClick={()=>setActiveTab("history")} className={`mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-xs font-semibold ${activeTab==="history"?"bg-violet-50 text-violet-700":"text-neutral-500 hover:bg-neutral-50"}`}><Clock3 size={17}/>{t.history}</button>
-          <div className="mt-6 rounded-xl bg-[#f8f7fb] p-4"><div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-white text-violet-600"><Sparkles size={16}/></div><p className="text-xs font-semibold">{t.hello}, {user.name}</p><p className="mt-1 break-all text-[10px] text-neutral-400">{user.email}</p></div>
-          <Link href="/account" className="mt-3 block rounded-xl px-3 py-3 text-xs text-neutral-500 hover:bg-neutral-50">{t.accountSettings} →</Link>
-        </div>
-      </aside>
-
-      <section className="min-w-0">
-        <div className="mb-5 flex items-end justify-between gap-3"><div><p className="mb-2 text-[10px] font-bold tracking-[0.2em] text-violet-600">NOBE STUDIO</p><h1 className="text-[25px] font-semibold tracking-[-1px] sm:text-[30px]">{activeTab==="remove"?t.editorTitle:t.history}</h1><p className="mt-2 text-xs leading-5 text-neutral-500">{activeTab==="remove"?t.editorSubtitle:t.historySubtitle}</p></div><div className="hidden rounded-full border border-neutral-200 bg-white px-3 py-2 text-[11px] text-neutral-500 sm:block">{t.hi}, {user.name}</div></div>
-        <div className="mb-4 flex gap-2 lg:hidden"><button onClick={()=>setActiveTab("remove")} className={`rounded-full px-4 py-2 text-xs font-semibold ${activeTab==="remove"?"bg-[#201d2b] text-white":"border border-neutral-200 bg-white text-neutral-500"}`}>{t.backgroundRemoval}</button><button onClick={()=>setActiveTab("history")} className={`rounded-full px-4 py-2 text-xs font-semibold ${activeTab==="history"?"bg-[#201d2b] text-white":"border border-neutral-200 bg-white text-neutral-500"}`}>{t.history}</button></div>
-
-        {activeTab==="remove" ? <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_8px_30px_rgba(20,20,30,0.03)]">
-            <div className="flex h-12 items-center justify-between border-b border-neutral-100 px-4"><span className="text-xs font-semibold">{t.canvas}</span><span className="text-[10px] text-neutral-400">{t.supportedFormats}</span></div>
-            <div onDragOver={e=>{e.preventDefault();setDragging(true)}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);selectFile(e.dataTransfer.files?.[0])}} onClick={()=>!file&&inputRef.current?.click()} className={`relative m-3 flex min-h-[390px] items-center justify-center overflow-hidden rounded-xl border border-dashed p-4 transition sm:min-h-[520px] ${dragging?"border-violet-400 bg-violet-50":file?"border-neutral-100 bg-[#f7f7f9]":"cursor-pointer border-neutral-300 bg-[#fafafd] hover:border-violet-300 hover:bg-violet-50/30"}`}>
-              <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={e=>selectFile(e.target.files?.[0])}/>
-              {result ? <div className="grid w-full gap-3"><div className="flex items-center justify-center gap-2 text-xs font-semibold text-emerald-700"><Check size={15}/>{t.completed}</div><div className="rounded-xl bg-[linear-gradient(45deg,#e8e8e8_25%,transparent_25%),linear-gradient(-45deg,#e8e8e8_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e8e8e8_75%),linear-gradient(-45deg,transparent_75%,#e8e8e8_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px] p-4"><img src={result} alt="Transparent result" className="mx-auto max-h-[440px] max-w-full object-contain"/></div></div> : preview ? <div className="grid w-full justify-items-center gap-3"><img src={preview} alt="Original image preview" className="max-h-[460px] max-w-full rounded-lg object-contain"/><span className="rounded-full bg-white px-3 py-1.5 text-[10px] text-neutral-500 shadow-sm">{t.originalImage}</span></div> : <div className="max-w-[320px] text-center"><div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[22px] bg-white text-violet-600 shadow-[0_8px_28px_rgba(20,20,30,0.07)]"><ImagePlus size={27}/></div><h3 className="text-[15px] font-semibold">{t.dropImage}</h3><p className="mt-2 text-xs leading-6 text-neutral-400">{t.dropHint}</p><button onClick={e=>{e.stopPropagation();inputRef.current?.click()}} className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#201d2b] px-5 py-3 text-xs font-semibold text-white hover:bg-violet-700"><Upload size={14}/>{t.chooseFile}</button><p className="mt-4 text-[10px] text-neutral-400">{t.formatLimit}</p></div>}
-            </div>
-            {file && <div className="flex flex-wrap items-center justify-between gap-3 px-4 pb-4"><span className="max-w-[70%] truncate text-[11px] text-neutral-500">{file.name}</span><button onClick={()=>{setFile(null);setPreview("");setResult("");setError("")}} className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-neutral-700"><RotateCcw size={13}/>{t.replaceImage}</button></div>}
-          </div>
-          <aside className="h-fit rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_8px_30px_rgba(20,20,30,0.03)]">
-            <p className="text-[10px] font-bold tracking-[0.18em] text-violet-600">{t.editTools}</p><h2 className="mt-2 text-base font-semibold">{t.backgroundRemoval}</h2><p className="mt-2 text-xs leading-6 text-neutral-500">{t.removeDescription}</p>
-            <div className="mt-5 rounded-xl bg-[#f8f7fb] p-4"><div className="flex items-center justify-between text-xs"><span className="font-medium text-neutral-600">{t.costPerImage}</span><span className="font-semibold text-violet-700">1 {t.credits}</span></div><div className="mt-3 flex items-center justify-between text-[11px] text-neutral-400"><span>{t.availableCredits}</span><span>{credits}</span></div></div>
-            {error && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-[11px] leading-5 text-red-600">{error}</p>}
-            {result ? <a href={result} download="nobe-transparent.png" className="mt-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-violet-600 text-xs font-semibold text-white hover:bg-violet-700"><ArrowDownToLine size={16}/>{t.downloadPng}</a> : <button onClick={processImage} disabled={!file||busy} className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#201d2b] text-xs font-semibold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-40">{busy?<><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"/>{t.processing}</>:<><WandSparkles size={16}/>{t.startRemoval}</>}</button>}
-            <p className="mt-3 text-center text-[10px] leading-5 text-neutral-400">{t.creditNotice}</p>
-            <div className="mt-6 border-t border-neutral-100 pt-5"><p className="text-xs font-semibold">{t.workflow}</p><div className="mt-3 grid gap-3 text-[11px] text-neutral-500"><span className="flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-50 text-[10px] text-violet-700">1</span>{t.workflowOne}</span><span className="flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-50 text-[10px] text-violet-700">2</span>{t.workflowTwo}</span><span className="flex items-center gap-2"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-violet-50 text-[10px] text-violet-700">3</span>{t.workflowThree}</span></div></div>
-          </aside>
-        </div> : <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_8px_30px_rgba(20,20,30,0.03)] sm:p-7"><div className="mb-5 flex items-center gap-2"><Clock3 size={17} className="text-violet-600"/><h2 className="text-sm font-semibold">{t.recentJobs}</h2></div>{user.jobs.length ? <div className="divide-y divide-neutral-100">{user.jobs.map(job=><div key={job.id} className="flex items-center justify-between gap-3 py-4"><div className="flex min-w-0 items-center gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600"><MousePointer2 size={17}/></div><div className="min-w-0"><p className="truncate text-xs font-semibold">{job.originalName}</p><p className="mt-1 text-[10px] text-neutral-400">{new Date(job.createdAt).toLocaleString(locale==="zh-CN"?"zh-CN":locale)}</p></div></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] text-emerald-700">{job.status}</span></div>)}</div>:<div className="py-16 text-center"><Clock3 size={28} className="mx-auto text-neutral-300"/><p className="mt-3 text-xs text-neutral-400">{t.emptyHistory}</p><button onClick={()=>setActiveTab("remove")} className="mt-4 text-xs font-semibold text-violet-700">{t.backToEditor}</button></div>}</div>}
-      </section>
-    </div>
-    <footer className="px-6 pb-6 text-center text-[10px] text-neutral-400">© {new Date().getFullYear()} Nobe Studio</footer>
-  </main>;
+import {useCallback,useEffect,useRef,useState} from "react";
+import {useRouter} from "next/navigation";
+import {ArrowDownToLine,ChevronDown,Languages,LogOut,Redo2,RotateCcw,RotateCw,Sparkles,Undo2,Upload,WandSparkles,SlidersHorizontal,ImagePlus} from "lucide-react";
+import {authClient} from "@/lib/auth-client";
+import {useLocale,type Locale} from "@/components/locale-provider";
+type Job={id:string;originalName:string;status:string;createdAt:string};
+type Props={user:{name:string;email:string;credits:number;jobs:Job[]}};
+type EditState={rotation:number;zoom:number;crop:number;feather:number;background:string};
+type Snapshot={state:EditState};
+const initial:EditState={rotation:0,zoom:1,crop:0,feather:0,background:"transparent"};
+const words={
+"zh-CN":{title:"图片工作台",start:"开始创作",subtitle:"AI 抠图后继续精细调整，导出你需要的图片。",simple:"极简模式",pro:"专业模式",upload:"上传图片",choose:"选择图片",drop:"将图片拖放到这里",hint:"支持 PNG、JPG、WebP，最大 20MB",remove:"AI 移除背景",processing:"正在识别主体…",download:"导出 PNG",original:"原图",result:"抠图结果",history:"处理记录",canvas:"画布",tools:"编辑工具",edge:"边缘羽化",crop:"裁剪",rotate:"旋转",zoom:"缩放",background:"背景预览",transparent:"透明",white:"白色",black:"黑色",gray:"浅灰",undo:"撤销",redo:"重做",reset:"重置",replace:"更换图片",credits:"积分",cost:"成功处理消耗 1 积分",empty:"暂无处理记录",noFile:"请先上传图片",failed:"处理失败，请稍后重试",invalid:"仅支持 PNG、JPG、WebP 图片",large:"图片不能超过 20MB",account:"账户与积分",logout:"退出登录",noCredits:"积分不足",changeMode:"切换模式不会重新上传或重复扣分",selectFirst:"先上传图片，再开始 AI 抠图",recent:"最近处理",back:"返回编辑器",rotateLeft:"向左旋转",rotateRight:"向右旋转",downloadHint:"导出时会应用当前画布设置"},
+en:{title:"Image workspace",start:"Start creating",subtitle:"Refine your AI cutout and export the image you need.",simple:"Simple",pro:"Professional",upload:"Upload image",choose:"Choose image",drop:"Drop an image here",hint:"PNG, JPG, WebP · Up to 20MB",remove:"Remove background",processing:"Detecting subject…",download:"Export PNG",original:"Original",result:"Cutout",history:"History",canvas:"Canvas",tools:"Editing tools",edge:"Edge feather",crop:"Crop",rotate:"Rotate",zoom:"Scale",background:"Background preview",transparent:"Transparent",white:"White",black:"Black",gray:"Light gray",undo:"Undo",redo:"Redo",reset:"Reset",replace:"Replace image",credits:"credits",cost:"1 credit after successful processing",empty:"No processing history",noFile:"Upload an image first",failed:"Processing failed. Please try again.",invalid:"Only PNG, JPG, and WebP are supported",large:"Image must be 20MB or smaller",account:"Account & credits",logout:"Log out",noCredits:"Not enough credits",changeMode:"Switching modes will not upload again or use more credits",selectFirst:"Upload an image before removing its background",recent:"Recent jobs",back:"Back to editor",rotateLeft:"Rotate left",rotateRight:"Rotate right",downloadHint:"Current canvas settings are applied on export"},
+ja:{title:"画像ワークスペース",start:"制作を始める",subtitle:"AI 切り抜きを微調整して、必要な画像を書き出します。",simple:"シンプル",pro:"プロ",upload:"画像をアップロード",choose:"画像を選択",drop:"ここに画像をドロップ",hint:"PNG、JPG、WebP・最大20MB",remove:"背景を削除",processing:"被写体を認識中…",download:"PNGを書き出す",original:"元画像",result:"切り抜き",history:"履歴",canvas:"キャンバス",tools:"編集ツール",edge:"境界をぼかす",crop:"トリミング",rotate:"回転",zoom:"拡大縮小",background:"背景プレビュー",transparent:"透明",white:"白",black:"黒",gray:"ライトグレー",undo:"元に戻す",redo:"やり直し",reset:"リセット",replace:"画像を変更",credits:"クレジット",cost:"成功時に1クレジット消費",empty:"履歴はありません",noFile:"先に画像をアップロードしてください",failed:"処理に失敗しました。再試行してください",invalid:"PNG、JPG、WebP のみ対応",large:"画像は20MB以下にしてください",account:"アカウント・クレジット",logout:"ログアウト",noCredits:"クレジット不足",changeMode:"モードを切り替えても再アップロードや追加消費はありません",selectFirst:"先に画像をアップロードしてください",recent:"最近の処理",back:"エディターに戻る",rotateLeft:"左に回転",rotateRight:"右に回転",downloadHint:"現在の設定を適用して書き出します"}
+} as const;
+export function Workspace({user}:Props){
+ const {locale,setLocale}=useLocale();const t=words[locale];const router=useRouter();
+ const inputRef=useRef<HTMLInputElement>(null);const canvasRef=useRef<HTMLCanvasElement>(null);const originalRef=useRef<HTMLImageElement|null>(null);const maskRef=useRef<HTMLImageElement|null>(null);
+ const [file,setFile]=useState<File|null>(null);const [originalUrl,setOriginalUrl]=useState("");const [maskUrl,setMaskUrl]=useState("");const [ready,setReady]=useState(0);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [credits,setCredits]=useState(user.credits);const [mode,setMode]=useState<"simple"|"pro">("simple");const [tab,setTab]=useState<"editor"|"history">("editor");const [state,setState]=useState<EditState>(initial);const [past,setPast]=useState<Snapshot[]>([]);const [future,setFuture]=useState<Snapshot[]>([]);const [langOpen,setLangOpen]=useState(false);const [showOriginal,setShowOriginal]=useState(false);
+ const languages:{id:Locale;label:string}[]=[{id:"zh-CN",label:"简体中文"},{id:"en",label:"English"},{id:"ja",label:"日本語"}];const hasCutout=Boolean(maskUrl&&originalUrl);
+ const change=useCallback((patch:Partial<EditState>)=>{setPast(v=>[...v.slice(-29),{state:{...state}}]);setFuture([]);setState(v=>({...v,...patch}));},[state]);
+ const undo=()=>{const p=past[past.length-1];if(!p)return;setFuture(v=>[{state:{...state}},...v]);setState(p.state);setPast(v=>v.slice(0,-1));};
+ const redo=()=>{const n=future[0];if(!n)return;setPast(v=>[...v,{state:{...state}}]);setState(n.state);setFuture(v=>v.slice(1));};
+ function selectFile(next?:File){if(!next)return;if(!["image/png","image/jpeg","image/webp"].includes(next.type)){setError(t.invalid);return;}if(next.size>20*1024*1024){setError(t.large);return;}if(originalUrl)URL.revokeObjectURL(originalUrl);if(maskUrl)URL.revokeObjectURL(maskUrl);setFile(next);setOriginalUrl(URL.createObjectURL(next));setMaskUrl("");setState(initial);setPast([]);setFuture([]);setError("");setShowOriginal(true);setTab("editor");}
+ async function processImage(){if(!file||busy){if(!file)setError(t.noFile);return;}if(credits<1){setError(t.noCredits);return;}setBusy(true);setError("");try{const body=new FormData();body.append("image",file);const res=await fetch("/api/remove-background",{method:"POST",body});if(!res.ok){const data=await res.json().catch(()=>({}));throw new Error(data.error||t.failed);}const blob=await res.blob();const url=URL.createObjectURL(blob);if(maskUrl)URL.revokeObjectURL(maskUrl);setMaskUrl(url);setShowOriginal(false);setCredits(v=>v-1);setState(initial);setPast([]);setFuture([]);router.refresh();}catch(e){setError(e instanceof Error?e.message:t.failed);}finally{setBusy(false);}}
+ useEffect(()=>{if(!originalUrl){originalRef.current=null;return;}const img=new Image();img.onload=()=>{originalRef.current=img;setReady(v=>v+1);};img.src=originalUrl;},[originalUrl]);
+ useEffect(()=>{if(!maskUrl){maskRef.current=null;setReady(v=>v+1);return;}const img=new Image();img.onload=()=>{maskRef.current=img;setReady(v=>v+1);};img.src=maskUrl;},[maskUrl]);
+ useEffect(()=>{const canvas=canvasRef.current,original=originalRef.current,mask=maskRef.current;if(!canvas||!original)return;const w=original.naturalWidth,h=original.naturalHeight;const swap=Math.abs(state.rotation%180)===90;canvas.width=swap?h:w;canvas.height=swap?w:h;const ctx=canvas.getContext("2d");if(!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);if(state.background!=="transparent"){ctx.fillStyle=state.background;ctx.fillRect(0,0,canvas.width,canvas.height);}ctx.save();ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(state.rotation*Math.PI/180);ctx.scale(state.zoom,state.zoom);if(!mask||showOriginal){ctx.drawImage(original,-w/2,-h/2,w,h);ctx.restore();return;}
+ const mc=document.createElement("canvas");mc.width=w;mc.height=h;const mx=mc.getContext("2d");if(!mx){ctx.restore();return;}mx.drawImage(mask,0,0,w,h);const im=mx.getImageData(0,0,w,h);for(let i=0;i<im.data.length;i+=4){const a=im.data[i];im.data[i]=255;im.data[i+1]=255;im.data[i+2]=255;im.data[i+3]=a;}mx.putImageData(im,0,0);
+ const soft=document.createElement("canvas");soft.width=w;soft.height=h;const sx=soft.getContext("2d");if(!sx){ctx.restore();return;}sx.filter=state.feather?"blur("+state.feather+"px)":"none";sx.drawImage(mc,0,0);
+ const cut=document.createElement("canvas");cut.width=w;cut.height=h;const cx=cut.getContext("2d");if(!cx){ctx.restore();return;}cx.drawImage(original,0,0,w,h);cx.globalCompositeOperation="destination-in";cx.drawImage(soft,0,0);
+ const inset=state.crop/100;ctx.beginPath();ctx.rect(-w/2+inset*w,-h/2+inset*h,w*(1-2*inset),h*(1-2*inset));ctx.clip();ctx.drawImage(cut,-w/2,-h/2,w,h);ctx.restore();
+ },[ready,originalUrl,maskUrl,state,showOriginal]);
+ async function download(){const canvas=canvasRef.current;if(!canvas)return;const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/png"));if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="nobe-edited.png";a.click();URL.revokeObjectURL(url);}
+ async function logout(){await authClient.signOut();router.push("/");router.refresh();}
+ const controls=<div className="space-y-5">
+ <div><div className="mb-2 flex justify-between text-xs"><span>{t.edge}</span><span className="text-neutral-400">{state.feather}px</span></div><input type="range" min="0" max="18" value={state.feather} onChange={e=>change({feather:Number(e.target.value)})} className="w-full accent-violet-600"/></div>
+ <div><div className="mb-2 flex justify-between text-xs"><span>{t.crop}</span><span className="text-neutral-400">{state.crop}%</span></div><input type="range" min="0" max="20" value={state.crop} onChange={e=>change({crop:Number(e.target.value)})} className="w-full accent-violet-600"/></div>
+ <div><div className="mb-2 flex justify-between text-xs"><span>{t.zoom}</span><span className="text-neutral-400">{state.zoom.toFixed(2)}×</span></div><input type="range" min="0.5" max="2" step="0.05" value={state.zoom} onChange={e=>change({zoom:Number(e.target.value)})} className="w-full accent-violet-600"/></div>
+ <div><p className="mb-2 text-xs">{t.rotate}</p><div className="flex gap-2"><button onClick={()=>change({rotation:(state.rotation+270)%360})} className="flex flex-1 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-xs"><RotateCcw size={14}/>{t.rotateLeft}</button><button onClick={()=>change({rotation:(state.rotation+90)%360})} className="flex flex-1 items-center justify-center gap-2 rounded-lg border px-2 py-2 text-xs"><RotateCw size={14}/>{t.rotateRight}</button></div></div>
+ <div><p className="mb-2 text-xs">{t.background}</p><div className="grid grid-cols-4 gap-2">{[{v:"transparent",l:t.transparent},{v:"#ffffff",l:t.white},{v:"#111111",l:t.black},{v:"#eeeeef",l:t.gray}].map(x=><button key={x.v} onClick={()=>change({background:x.v})} className={"rounded-lg border px-2 py-2 text-[10px] "+(state.background===x.v?"border-violet-500 bg-violet-50 text-violet-700":"border-neutral-200")}>{x.l}</button>)}</div></div></div>;
+ return <main className="min-h-screen bg-[#f6f6f8] text-[#191820]">
+ <header className="sticky top-0 z-30 flex h-[66px] items-center justify-between border-b border-black/[0.06] bg-white/90 px-4 backdrop-blur-xl sm:px-7"><div className="flex items-center gap-3"><Link href="/" className="text-[25px] font-black tracking-[-2px]">nobe<span className="text-violet-600">.</span></Link><span className="hidden h-6 w-px bg-neutral-200 sm:block"/><span className="hidden text-xs text-neutral-500 sm:block">{t.title}</span></div><div className="flex items-center gap-2 sm:gap-4"><span className="rounded-full bg-violet-50 px-3 py-2 text-[11px] font-semibold text-violet-700"><Sparkles size={13} className="mr-1 inline"/>{credits} {t.credits}</span><div className="relative"><button onClick={()=>setLangOpen(!langOpen)} className="flex items-center gap-1 rounded-full px-2 py-2 text-xs text-neutral-500"><Languages size={15}/><ChevronDown size={12}/></button>{langOpen&&<div className="absolute right-0 top-10 z-40 w-36 rounded-xl border bg-white p-1.5 shadow-xl">{languages.map(x=><button key={x.id} onClick={()=>{setLocale(x.id);setLangOpen(false);}} className="block w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-neutral-50">{x.label}</button>)}</div>}</div><button onClick={logout} className="hidden items-center gap-2 rounded-full border px-3 py-2 text-xs text-neutral-500 sm:flex"><LogOut size={14}/>{t.logout}</button></div></header>
+ <div className="mx-auto max-w-[1600px] px-3 py-5 sm:px-6 sm:py-7"><div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p className="mb-2 text-[10px] font-bold tracking-[0.2em] text-violet-600">NOBE STUDIO</p><h1 className="text-[26px] font-semibold tracking-[-1px]">{tab==="editor"?t.start:t.history}</h1><p className="mt-1 text-xs text-neutral-500">{t.subtitle}</p></div><div className="flex gap-2"><button onClick={()=>setTab("editor")} className={"rounded-full px-4 py-2 text-xs "+(tab==="editor"?"bg-[#201d2b] text-white":"border bg-white")}>{t.back}</button><button onClick={()=>setTab("history")} className={"rounded-full px-4 py-2 text-xs "+(tab==="history"?"bg-[#201d2b] text-white":"border bg-white")}>{t.history}</button></div></div>
+ {tab==="history"?<section className="rounded-2xl border bg-white p-6">{user.jobs.length?user.jobs.map(j=><div key={j.id} className="flex justify-between border-b py-4 text-xs"><span>{j.originalName}</span><span className="text-neutral-400">{new Date(j.createdAt).toLocaleString()}</span></div>):<p className="py-12 text-center text-xs text-neutral-400">{t.empty}</p>}</section>:
+ <div className={"grid gap-4 "+(mode==="pro"?"xl:grid-cols-[200px_minmax(0,1fr)_290px]":"xl:grid-cols-[minmax(0,1fr)_290px]")}>
+ {mode==="pro"&&<aside className="rounded-2xl border bg-white p-4"><p className="mb-4 text-[10px] font-bold tracking-widest text-neutral-400">{t.tools}</p><button onClick={()=>inputRef.current?.click()} className="mb-2 flex w-full items-center gap-2 rounded-xl bg-violet-50 px-3 py-3 text-xs text-violet-700"><ImagePlus size={16}/>{t.upload}</button><button onClick={undo} disabled={!past.length} className="mb-2 flex w-full items-center gap-2 rounded-xl px-3 py-3 text-xs hover:bg-neutral-50 disabled:opacity-30"><Undo2 size={16}/>{t.undo}</button><button onClick={redo} disabled={!future.length} className="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-xs hover:bg-neutral-50 disabled:opacity-30"><Redo2 size={16}/>{t.redo}</button><p className="mt-5 text-[10px] leading-5 text-neutral-400">{t.changeMode}</p></aside>}
+ <section className="min-w-0 overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_8px_30px_rgba(20,20,30,0.03)]"><div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3"><div className="flex items-center gap-2"><span className="text-xs font-semibold">{t.canvas}</span><span className="text-[10px] text-neutral-400">{file?.name||t.drop}</span></div><div className="flex gap-1"><button onClick={()=>setMode("simple")} className={"rounded-full px-3 py-1.5 text-[10px] "+(mode==="simple"?"bg-violet-600 text-white":"bg-neutral-100 text-neutral-500")}>{t.simple}</button><button onClick={()=>setMode("pro")} className={"rounded-full px-3 py-1.5 text-[10px] "+(mode==="pro"?"bg-violet-600 text-white":"bg-neutral-100 text-neutral-500")}>{t.pro}</button></div></div>
+ <div onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();selectFile(e.dataTransfer.files?.[0]);}} className="relative flex min-h-[430px] items-center justify-center overflow-hidden bg-[linear-gradient(45deg,#ededf0_25%,transparent_25%),linear-gradient(-45deg,#ededf0_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#ededf0_75%),linear-gradient(-45deg,transparent_75%,#ededf0_75%)] bg-[length:24px_24px] bg-[position:0_0,0_12px,12px_-12px,-12px_0px] p-4 sm:min-h-[620px]">{originalUrl?<><canvas ref={canvasRef} className="max-h-[590px] max-w-full object-contain shadow-sm"/><button onClick={()=>setShowOriginal(v=>!v)} className="absolute bottom-4 left-4 rounded-full border bg-white/90 px-3 py-2 text-[10px] shadow">{showOriginal?t.result:t.original}</button></>:<button onClick={()=>inputRef.current?.click()} className="flex max-w-sm flex-col items-center rounded-2xl border border-dashed border-neutral-300 bg-white/80 px-8 py-12 text-center"><span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Upload size={24}/></span><strong className="text-sm">{t.drop}</strong><span className="mt-2 text-xs text-neutral-400">{t.hint}</span><span className="mt-5 rounded-full bg-[#201d2b] px-5 py-3 text-xs font-semibold text-white">{t.choose}</span></button>}</div>
+ <div className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-3"><div className="flex gap-2"><button onClick={undo} disabled={!past.length} className="rounded-lg border p-2 disabled:opacity-30" title={t.undo}><Undo2 size={15}/></button><button onClick={redo} disabled={!future.length} className="rounded-lg border p-2 disabled:opacity-30" title={t.redo}><Redo2 size={15}/></button><button onClick={()=>{setState(initial);setPast([]);setFuture([]);}} disabled={!hasCutout} className="rounded-lg border px-3 py-2 text-[10px] disabled:opacity-30">{t.reset}</button></div><button onClick={()=>inputRef.current?.click()} className="rounded-lg border px-3 py-2 text-[10px]">{t.replace}</button></div></section>
+ <aside className="h-fit rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_8px_30px_rgba(20,20,30,0.03)]"><div className="mb-4 flex items-center justify-between"><div><p className="text-[10px] font-bold tracking-[0.18em] text-violet-600">{t.tools}</p><h2 className="mt-1 text-sm font-semibold">{t.background}</h2></div><SlidersHorizontal size={17} className="text-neutral-400"/></div>{hasCutout?controls:<p className="rounded-xl bg-neutral-50 p-4 text-xs leading-6 text-neutral-400">{t.selectFirst}</p>}{error&&<p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-[11px] text-red-600">{error}</p>}<div className="mt-5 grid gap-2"><button onClick={processImage} disabled={!file||busy||hasCutout} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#201d2b] text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-40">{busy?<><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"/>{t.processing}</>:<><WandSparkles size={15}/>{t.remove}</>}</button><button onClick={download} disabled={!hasCutout} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-violet-600 text-xs font-semibold text-white hover:bg-violet-700 disabled:opacity-40"><ArrowDownToLine size={15}/>{t.download}</button></div><p className="mt-3 text-center text-[10px] leading-5 text-neutral-400">{t.cost} · {credits} {t.credits}</p><p className="mt-2 text-center text-[10px] text-neutral-400">{t.downloadHint}</p><Link href="/account" className="mt-5 block border-t pt-4 text-xs text-neutral-500">{t.account} →</Link></aside></div>}
+ <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={e=>selectFile(e.target.files?.[0])}/></div><footer className="pb-6 text-center text-[10px] text-neutral-400">© {new Date().getFullYear()} Nobe Studio</footer></main>;
 }

@@ -20,6 +20,6 @@ export async function GET(request:NextRequest,{params}:{params:Promise<{id:strin
   const bytes=await readFile(path.join(process.env.NOBE_DATA_DIR||"/app/data",parts[0],parts[1]));
   const mime=type==="original"?job.mimeType:"image/png";
   const name=type==="original"?job.originalName:`nobe-${type}.png`;
-  return new NextResponse(bytes,{headers:{"Content-Type":mime,"Content-Disposition":`attachment; filename="${encodeURIComponent(name)}"`,"Cache-Control":"private, no-store"}});
+  return new NextResponse(Uint8Array.from(bytes).buffer as ArrayBuffer,{headers:{"Content-Type":mime,"Content-Disposition":`attachment; filename="${encodeURIComponent(name)}"`,"Cache-Control":"private, no-store"}});
  }catch{return NextResponse.json({error:"文件暂时无法读取。"},{status:404});}
 }

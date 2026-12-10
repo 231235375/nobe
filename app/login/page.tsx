@@ -26,7 +26,7 @@ export default function LoginPage() {
     try {
       const result = await authClient.signIn.email({ email, password });
       if (result.error) throw new Error(result.error.message || t.loginError);
-      router.push("/account");
+      router.push("/workspace");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.authGenericError);

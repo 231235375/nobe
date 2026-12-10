@@ -100,7 +100,7 @@ const messages = {
   },
 } as const;
 
-type Messages = typeof messages["zh-CN"];
+type Messages = { [K in keyof typeof messages["zh-CN"]]: string };
 const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void; t: Messages } | null>(null);
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {

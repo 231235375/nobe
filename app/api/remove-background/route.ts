@@ -26,6 +26,9 @@ export async function POST(request: NextRequest) {
     const upstream = new FormData();
     upstream.append("image_file", file, file.name);
     upstream.append("format", "png");
+    // Request the segmentation alpha channel separately so the browser can
+    // composite it over the untouched original RGB pixels.
+    upstream.append("channels", "alpha");
     const response = await fetch(process.env.PHOTOROOM_API_URL || "https://sdk.photoroom.com/v1/segment", {
       method: "POST",
       headers: { "x-api-key": key },

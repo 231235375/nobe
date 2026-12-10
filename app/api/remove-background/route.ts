@@ -30,7 +30,7 @@ export async function POST(request:NextRequest) {
   if(!session)return NextResponse.json({error:"请先登录后再使用工作台。"},{status:401});
   const key=process.env.PHOTOROOM_API_KEY;
   if(!key)return NextResponse.json({error:"抠图服务尚未配置，请联系管理员。"},{status:503});
-  let originalPath:string|undefined,jobId:string|undefined,reserved=false;
+  let originalPath:string|undefined,maskPath:string|undefined,jobId:string|undefined,reserved=false;
   try {
     const form=await request.formData();const file=form.get("image");
     if(!(file instanceof File))return NextResponse.json({error:"请选择一张图片。"},{status:400});
@@ -91,7 +91,8 @@ export async function POST(request:NextRequest) {
     const outputBytes=Buffer.from(output);
     if(outputBytes.length<24||outputBytes[0]!==0x89||outputBytes[1]!==0x50||outputBytes[2]!==0x4e||outputBytes[3]!==0x47)throw new Error("INVALID_UPSTREAM_IMAGE");
     const maskName=`${jobId}-mask.png`;
-    await writeFile(dataPath("results",maskName),outputBytes,{flag:"wx"});
+    maskPath=dataPath("results",maskName);
+    await writeFile(maskPath,outputBytes,{flag:"wx"});
     await prisma.removalJob.update({where:{id:jobId},data:{maskPath:`results/${maskName}`,status:"completed"}});
     const account=await prisma.user.findUnique({where:{id:session.user.id},select:{credits:true}});
     return new NextResponse(output,{headers:{"Content-Type":"image/png","Content-Disposition":'attachment; filename="nobe-alpha-mask.png"',"Cache-Control":"no-store","X-Nobe-Job-Id":jobId,"X-Nobe-Credits-Remaining":String(account?.credits??0)}});
@@ -100,6 +101,7 @@ export async function POST(request:NextRequest) {
       try{await refund(jobId,session.user.id);}catch(refundError){console.error("Credit refund failed",jobId,refundError);}
     }
     if(originalPath){try{await unlink(originalPath);}catch{}}
+    if(maskPath){try{await unlink(maskPath);}catch{}}
     console.error("remove-background failed",error);
     if(error instanceof Error&&error.message==="INSUFFICIENT_CREDITS")return NextResponse.json({error:"积分不足，请刷新后重试。"},{status:402});
     if(error instanceof Error&&error.message==="USER_JOB_IN_PROGRESS")return NextResponse.json({error:"已有图片正在处理，请稍候。"},{status:409});

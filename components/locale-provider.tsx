@@ -1,0 +1,99 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+
+export type Locale = "zh-CN" | "en" | "ja";
+
+const messages = {
+  "zh-CN": {
+    navFeatures: "产品功能", navHow: "使用流程", navLogin: "登录", navSignup: "免费开始",
+    badge: "为创作者打造的 AI 图片工具",
+    titleA: "让每一张图片，", titleB: "呈现该有的质感。",
+    subtitle: "干净利落地移除背景，让主体自然呈现。简单几步，获得可直接用于设计、电商与创作的透明图片。",
+    uploadTitle: "把图片放在这里，开始创作",
+    uploadHint: "拖放图片至此，或点击选择文件",
+    browse: "选择图片", formats: "支持 PNG、JPG、WebP，最大 20MB",
+    remove: "移除背景", processing: "正在处理…", processingDone: "背景已移除",
+    download: "下载透明 PNG", removeFile: "移除图片",
+    feature1: "自然边缘", feature1d: "细致保留主体轮廓",
+    feature2: "轻松上手", feature2d: "无需复杂软件与操作",
+    feature3: "创作就绪", feature3d: "透明 PNG，随时使用",
+    sectionEyebrow: "A CLEANER WORKFLOW", sectionTitle: "专注主体，简化每一步。",
+    sectionText: "从上传到导出，让图片处理回归简单。把时间留给真正重要的创作。",
+    step1: "上传图片", step1d: "选择一张产品、人像或日常图片。",
+    step2: "智能处理", step2d: "让 AI 帮你识别主体并移除背景。",
+    step3: "下载使用", step3d: "导出透明 PNG，放进你的创作流程。",
+    footer: "简洁、清晰、专业的图片工作流。", privacy: "隐私优先",
+    invalid: "请上传 PNG、JPG 或 WebP 图片。", tooLarge: "图片不能超过 20MB。",
+    failed: "处理失败，请稍后重试。", uploading: "正在准备图片…",
+  },
+  en: {
+    navFeatures: "Features", navHow: "How it works", navLogin: "Log in", navSignup: "Get started",
+    badge: "AI image tools made for creators",
+    titleA: "Let every image", titleB: "stand out beautifully.",
+    subtitle: "Remove backgrounds cleanly and keep the focus on what matters. Create transparent images for design, commerce, and creative work in just a few steps.",
+    uploadTitle: "Drop an image to get started",
+    uploadHint: "Drag and drop an image here, or browse files",
+    browse: "Choose image", formats: "PNG, JPG, WebP · Up to 20MB",
+    remove: "Remove background", processing: "Processing…", processingDone: "Background removed",
+    download: "Download transparent PNG", removeFile: "Remove image",
+    feature1: "Natural edges", feature1d: "Carefully preserve subject contours",
+    feature2: "Easy to use", feature2d: "No complex software or workflow",
+    feature3: "Ready to create", feature3d: "Transparent PNG, ready anywhere",
+    sectionEyebrow: "A CLEANER WORKFLOW", sectionTitle: "Focus on the subject. Simplify every step.",
+    sectionText: "From upload to export, image editing should feel effortless. Spend your time on the work that matters.",
+    step1: "Upload", step1d: "Choose a product, portrait, or everyday image.",
+    step2: "Process", step2d: "Let AI identify the subject and remove the background.",
+    step3: "Download", step3d: "Export a transparent PNG and use it in your workflow.",
+    footer: "A clean, clear, professional image workflow.", privacy: "Privacy first",
+    invalid: "Please upload a PNG, JPG, or WebP image.", tooLarge: "Images must be 20MB or smaller.",
+    failed: "Something went wrong. Please try again.", uploading: "Preparing image…",
+  },
+  ja: {
+    navFeatures: "機能", navHow: "使い方", navLogin: "ログイン", navSignup: "無料で始める",
+    badge: "クリエイターのための AI 画像ツール",
+    titleA: "すべての画像を、", titleB: "もっと美しく。",
+    subtitle: "背景をきれいに取り除き、主役を自然に引き立てます。デザインや EC、クリエイティブ制作に使える透過画像を簡単に作成できます。",
+    uploadTitle: "画像をドロップして始めましょう",
+    uploadHint: "ここに画像をドラッグ＆ドロップ、またはファイルを選択",
+    browse: "画像を選択", formats: "PNG、JPG、WebP 対応・最大 20MB",
+    remove: "背景を削除", processing: "処理中…", processingDone: "背景を削除しました",
+    download: "透過 PNG をダウンロード", removeFile: "画像を削除",
+    feature1: "自然な輪郭", feature1d: "被写体の輪郭を丁寧に保持",
+    feature2: "簡単操作", feature2d: "複雑なソフトは不要",
+    feature3: "すぐに使える", feature3d: "透過 PNG ですぐに活用",
+    sectionEyebrow: "A CLEANER WORKFLOW", sectionTitle: "主役に集中。すべての手順をシンプルに。",
+    sectionText: "アップロードから書き出しまで、画像編集をもっと簡単に。大切な創作に時間を使いましょう。",
+    step1: "画像をアップロード", step1d: "商品、人物、日常の画像を選択します。",
+    step2: "AI で処理", step2d: "AI が被写体を認識して背景を削除します。",
+    step3: "ダウンロード", step3d: "透過 PNG を書き出してすぐに利用できます。",
+    footer: "シンプルで、明快で、プロフェッショナルな画像ワークフロー。", privacy: "プライバシー重視",
+    invalid: "PNG、JPG、WebP 画像をアップロードしてください。", tooLarge: "画像は 20MB 以下にしてください。",
+    failed: "処理に失敗しました。もう一度お試しください。", uploading: "画像を準備しています…",
+  },
+} as const;
+
+type Messages = typeof messages["zh-CN"];
+const LocaleContext = createContext<{ locale: Locale; setLocale: (locale: Locale) => void; t: Messages } | null>(null);
+
+export function LocaleProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocale] = useState<Locale>("zh-CN");
+  useEffect(() => {
+    const saved = localStorage.getItem("nobe-locale") as Locale | null;
+    const browser = navigator.language.toLowerCase();
+    const initial = saved && saved in messages ? saved : browser.startsWith("ja") ? "ja" : browser.startsWith("en") ? "en" : "zh-CN";
+    setLocale(initial);
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    localStorage.setItem("nobe-locale", locale);
+  }, [locale]);
+  const value = useMemo(() => ({ locale, setLocale, t: messages[locale] }), [locale]);
+  return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;
+}
+
+export function useLocale() {
+  const context = useContext(LocaleContext);
+  if (!context) throw new Error("useLocale must be used within LocaleProvider");
+  return context;
+}

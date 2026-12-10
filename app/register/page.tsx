@@ -29,7 +29,7 @@ function RegisterForm() {
     try {
       const result = await authClient.signUp.email({ name, email, password });
       if (result.error) throw new Error(result.error.message || t.registerError);
-      router.push("/account");
+      router.push("/workspace");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : t.authGenericError);

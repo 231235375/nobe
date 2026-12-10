@@ -70,3 +70,6 @@ td { padding:14px 10px; border-bottom:1px solid #f2f2f2; color:#555; }
  .panel-grid { grid-template-columns:1fr; }
  .content-panel { padding:18px; }
 }
+
+.logout-button { border:0; padding:7px 10px; border-radius:8px; background:#f3f3f3; color:#666; font-size:12px; cursor:pointer; }
+.logout-button:hover { background:#eee; color:#222; }

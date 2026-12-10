@@ -36,6 +36,11 @@ export async function POST(request:NextRequest) {
     if(!(file instanceof File))return NextResponse.json({error:"请选择一张图片。"},{status:400});
     const ext=allowed.get(file.type);if(!ext)return NextResponse.json({error:"仅支持 PNG、JPG、WebP。"},{status:415});
     if(file.size<=0||file.size>MAX_BYTES)return NextResponse.json({error:"图片为空或超过大小限制。"},{status:413});
+    const originalBytes=Buffer.from(await file.arrayBuffer());
+    const validPng=file.type==="image/png"&&originalBytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    const validJpeg=file.type==="image/jpeg"&&originalBytes[0]===255&&originalBytes[1]===216&&originalBytes[2]===255;
+    const validWebp=file.type==="image/webp"&&originalBytes.toString("ascii",0,4)==="RIFF"&&originalBytes.toString("ascii",8,12)==="WEBP";
+    if(!validPng&&!validJpeg&&!validWebp)return NextResponse.json({error:"图片文件内容与格式不匹配。"},{status:415});
     const idem=request.headers.get("x-idempotency-key")||randomUUID();
     if(!/^[a-zA-Z0-9_-]{12,100}$/.test(idem))return NextResponse.json({error:"无效的请求标识。"},{status:400});
     const debitKey=`remove:${session.user.id}:${idem}`;
@@ -49,13 +54,20 @@ export async function POST(request:NextRequest) {
       }
       return NextResponse.json({error:"该图片请求正在处理或此前处理失败，请重新选择后再试。"},{status:409});
     }
+    const now=new Date();
+    const [pending,recent]=await Promise.all([
+      prisma.removalJob.count({where:{userId:session.user.id,status:"processing",createdAt:{gte:new Date(now.getTime()-10*60*1000)}}}),
+      prisma.removalJob.count({where:{userId:session.user.id,createdAt:{gte:new Date(now.getTime()-60*1000)}}})
+    ]);
+    if(pending>=1)return NextResponse.json({error:"已有图片正在处理，请稍候。"},{status:409});
+    if(recent>=5)return NextResponse.json({error:"操作过于频繁，请一分钟后再试。"},{status:429});
 
     jobId=randomUUID();
     await mkdir(path.join(DATA_ROOT,"uploads"),{recursive:true});
     await mkdir(path.join(DATA_ROOT,"results"),{recursive:true});
     const originalName=`${jobId}-original.${ext}`;
     originalPath=dataPath("uploads",originalName);
-    await writeFile(originalPath,Buffer.from(await file.arrayBuffer()),{flag:"wx"});
+    await writeFile(originalPath,originalBytes,{flag:"wx"});
     const relativeOriginal=`uploads/${originalName}`;
     await prisma.$transaction(async tx=>{
       const debit=await tx.user.updateMany({where:{id:session.user.id,credits:{gte:1}},data:{credits:{decrement:1}}});

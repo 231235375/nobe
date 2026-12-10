@@ -54,14 +54,6 @@ export async function POST(request:NextRequest) {
       }
       return NextResponse.json({error:"该图片请求正在处理或此前处理失败，请重新选择后再试。"},{status:409});
     }
-    const now=new Date();
-    const [pending,recent]=await Promise.all([
-      prisma.removalJob.count({where:{userId:session.user.id,status:"processing",createdAt:{gte:new Date(now.getTime()-10*60*1000)}}}),
-      prisma.removalJob.count({where:{userId:session.user.id,createdAt:{gte:new Date(now.getTime()-60*1000)}}})
-    ]);
-    if(pending>=1)return NextResponse.json({error:"已有图片正在处理，请稍候。"},{status:409});
-    if(recent>=5)return NextResponse.json({error:"操作过于频繁，请一分钟后再试。"},{status:429});
-
     jobId=randomUUID();
     await mkdir(path.join(DATA_ROOT,"uploads"),{recursive:true});
     await mkdir(path.join(DATA_ROOT,"results"),{recursive:true});
@@ -70,6 +62,13 @@ export async function POST(request:NextRequest) {
     await writeFile(originalPath,originalBytes,{flag:"wx"});
     const relativeOriginal=`uploads/${originalName}`;
     await prisma.$transaction(async tx=>{
+      // Serialize jobs per user so parallel requests cannot bypass the in-flight limit.
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${session.user.id}, 0))`;
+      const now=new Date();
+      const pending=await tx.removalJob.count({where:{userId:session.user.id,status:"processing",createdAt:{gte:new Date(now.getTime()-10*60*1000)}}});
+      const recent=await tx.removalJob.count({where:{userId:session.user.id,createdAt:{gte:new Date(now.getTime()-60*1000)}}});
+      if(pending>=1)throw new Error("USER_JOB_IN_PROGRESS");
+      if(recent>=5)throw new Error("USER_RATE_LIMIT");
       const debit=await tx.user.updateMany({where:{id:session.user.id,credits:{gte:1}},data:{credits:{decrement:1}}});
       if(debit.count!==1)throw new Error("INSUFFICIENT_CREDITS");
       await tx.creditTransaction.create({data:{userId:session.user.id,amount:-1,type:"background_removal",description:"AI 背景移除",idempotencyKey:debitKey,jobId}});
@@ -103,6 +102,8 @@ export async function POST(request:NextRequest) {
     if(originalPath){try{await unlink(originalPath);}catch{}}
     console.error("remove-background failed",error);
     if(error instanceof Error&&error.message==="INSUFFICIENT_CREDITS")return NextResponse.json({error:"积分不足，请刷新后重试。"},{status:402});
+    if(error instanceof Error&&error.message==="USER_JOB_IN_PROGRESS")return NextResponse.json({error:"已有图片正在处理，请稍候。"},{status:409});
+    if(error instanceof Error&&error.message==="USER_RATE_LIMIT")return NextResponse.json({error:"操作过于频繁，请一分钟后再试。"},{status:429});
     if(error instanceof Error&&error.message==="UPSTREAM_RATE_LIMIT")return NextResponse.json({error:"服务繁忙，请稍后再试，积分已退还。"},{status:429});
     if(error instanceof Error&&error.message==="UPSTREAM_FAILED")return NextResponse.json({error:"图片处理失败，积分已退还。"},{status:502});
     if(error instanceof Error&&error.name==="TimeoutError")return NextResponse.json({error:"处理超时，积分已退还。"},{status:504});

@@ -25,7 +25,7 @@ export default async function AccountPage() {
   if (!user) redirect("/login");
 
   return <main className="dashboard-shell">
-    <header className="dashboard-header"><Link href="/" className="brand">nobe<span>.</span></Link><nav><Link href="/">工作台</Link><span>{user.email}</span><LogoutButton /></nav></header>
+    <header className="dashboard-header"><Link href="/" className="brand">nobe<span>.</span></Link><nav><Link href="/workspace">工作台</Link><span>{user.email}</span><LogoutButton /></nav></header>
     <section className="dashboard-content">
       <p className="eyebrow">YOUR WORKSPACE</p>
       <h1>你好，{user.name}</h1>

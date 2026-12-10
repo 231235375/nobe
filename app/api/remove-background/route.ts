@@ -50,7 +50,7 @@ export async function POST(request:NextRequest) {
       if(job?.status==="completed"&&job.maskPath){
         const bytes=await readFile(dataPath("results",path.basename(job.maskPath)));
         const account=await prisma.user.findUnique({where:{id:session.user.id},select:{credits:true}});
-        return new NextResponse(bytes,{headers:{"Content-Type":"image/png","Cache-Control":"no-store","X-Nobe-Job-Id":job.id,"X-Nobe-Credits-Remaining":String(account?.credits??0)}});
+        return new NextResponse(Uint8Array.from(bytes).buffer as ArrayBuffer,{headers:{"Content-Type":"image/png","Cache-Control":"no-store","X-Nobe-Job-Id":job.id,"X-Nobe-Credits-Remaining":String(account?.credits??0)}});
       }
       return NextResponse.json({error:"该图片请求正在处理或此前处理失败，请重新选择后再试。"},{status:409});
     }

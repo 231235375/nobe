@@ -11,6 +11,7 @@ export async function DELETE(_request:Request,{params}:{params:Promise<{id:strin
  const {id}=await params;
  const job=await prisma.removalJob.findFirst({where:{id,userId:session.user.id}});
  if(!job)return NextResponse.json({error:"记录不存在。"},{status:404});
+ if(job.status==="processing")return NextResponse.json({error:"图片仍在处理中，请稍后再删除。"},{status:409});
  await prisma.removalJob.delete({where:{id}});
  for(const relative of [job.originalPath,job.maskPath,job.resultPath]){
   if(!relative)continue;const p=relative.split("/");

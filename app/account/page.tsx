@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { LogoutButton } from "./logout-button";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export default async function AccountPage() {
   if (!user) redirect("/login");
 
   return <main className="dashboard-shell">
-    <header className="dashboard-header"><Link href="/" className="brand">nobe<span>.</span></Link><nav><Link href="/">工作台</Link><span>{user.email}</span></nav></header>
+    <header className="dashboard-header"><Link href="/" className="brand">nobe<span>.</span></Link><nav><Link href="/">工作台</Link><span>{user.email}</span><LogoutButton /></nav></header>
     <section className="dashboard-content">
       <p className="eyebrow">YOUR WORKSPACE</p>
       <h1>你好，{user.name}</h1>

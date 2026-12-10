@@ -14,7 +14,7 @@ export default function Home() {
   const languages: { id: Locale; label: string }[] = [
     { id: "zh-CN", label: "简体中文" }, { id: "en", label: "English" }, { id: "ja", label: "日本語" },
   ];
-  const primaryHref = session ? "/account" : "/register";
+  const primaryHref = session ? "/workspace" : "/register";
   const primaryLabel = session ? t.workspace : t.navSignup;
 
   return <main className="min-h-screen overflow-hidden bg-white text-[#171717]">
@@ -33,7 +33,7 @@ export default function Home() {
             {languages.map(item => <button key={item.id} onClick={() => { setLocale(item.id); setLanguageOpen(false); }} className={`block w-full rounded-xl px-3 py-2.5 text-left text-sm transition hover:bg-neutral-50 ${locale === item.id ? "font-semibold text-violet-700" : "text-neutral-600"}`}>{item.label}{locale === item.id ? " ✓" : ""}</button>)}
           </div>}
         </div>
-        {!isPending && (session ? <Link href="/account" className="rounded-full bg-[#171717] px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-violet-700">{t.workspace}</Link> : <>
+        {!isPending && (session ? <Link href="/workspace" className="rounded-full bg-[#171717] px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-violet-700">{t.workspace}</Link> : <>
           <Link href="/login" className="text-[13px] font-medium text-neutral-700 hover:text-violet-700">{t.navLogin}</Link>
           <Link href="/register" className="rounded-full bg-[#171717] px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-violet-700">{t.navSignup}</Link>
         </>)}
@@ -42,7 +42,7 @@ export default function Home() {
       {mobileOpen && <div className="absolute left-4 right-4 top-[72px] rounded-2xl border border-neutral-200 bg-white p-4 shadow-xl md:hidden">
         <div className="flex flex-col gap-4 text-sm"><a href="#features" onClick={() => setMobileOpen(false)}>{t.navFeatures}</a><a href="#how" onClick={() => setMobileOpen(false)}>{t.navHow}</a>
           <div className="flex flex-wrap gap-2">{languages.map(item => <button key={item.id} onClick={() => setLocale(item.id)} className={`rounded-full border px-3 py-2 text-xs ${locale === item.id ? "border-violet-300 bg-violet-50 text-violet-700" : "border-neutral-200"}`}>{item.label}</button>)}</div>
-          {!isPending && <div className="flex gap-3">{session ? <Link href="/account" className="rounded-full bg-black px-4 py-2 text-white">{t.workspace}</Link> : <><Link href="/login" className="py-2">{t.navLogin}</Link><Link href="/register" className="rounded-full bg-black px-4 py-2 text-white">{t.navSignup}</Link></>}</div>}
+          {!isPending && <div className="flex gap-3">{session ? <Link href="/workspace" className="rounded-full bg-black px-4 py-2 text-white">{t.workspace}</Link> : <><Link href="/login" className="py-2">{t.navLogin}</Link><Link href="/register" className="rounded-full bg-black px-4 py-2 text-white">{t.navSignup}</Link></>}</div>}
         </div>
       </div>}
     </header>

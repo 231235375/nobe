@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IconLanguage } from "@tabler/icons-react";
 import { useLanguage, type Language } from "@/components/language-provider";
 
 const languages: { code: Language; label: string; nativeName: string }[] = [
@@ -35,7 +36,7 @@ export default function LanguageToggle() {
         onFocus={() => setOpen(true)}
         className="inline-flex h-9 items-center gap-2 px-1 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:text-primary"
       >
-        <span aria-hidden="true" className="text-[13px] font-bold tracking-tight leading-none">文/A</span>
+        <IconLanguage aria-hidden="true" size={19} stroke={1.8} />
         <span>{current.label}</span>
         <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

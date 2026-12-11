@@ -43,10 +43,6 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
         <>
           <button type="button" aria-label="Close menu" className="fixed inset-0 z-[80] cursor-default bg-transparent" onClick={close} />
           <div id="mobile-header-menu" className="absolute right-0 top-full z-[90] mt-3 max-h-[min(78vh,620px)] w-[min(88vw,350px)] overflow-y-auto rounded-2xl border border-border/70 bg-background p-3 shadow-2xl shadow-black/15">
-            <div className="mb-2 flex items-center justify-between px-2 pb-2">
-              <div><p className="text-sm font-semibold">{t("settings")}</p><p className="text-xs text-muted-foreground">Menu</p></div>
-              <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">{surface === "home" ? "Nobe" : "Workspace"}</span>
-            </div>
             {roots.length > 0 && (
               <nav aria-label="手机版网站导航" className="space-y-1 border-b pb-3">
                 {roots.map((root) => {

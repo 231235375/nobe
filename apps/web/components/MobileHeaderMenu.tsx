@@ -37,7 +37,8 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (target && (triggerRef.current?.contains(target) || menuRef.current?.contains(target))) return;
-      close();
+      setOpen(false);
+      setExpanded(null);
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);

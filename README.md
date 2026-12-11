@@ -20,7 +20,8 @@ Set `PHOTOROOM_API_KEY` in `.env` before testing image processing. Never expose 
 
 1. Copy `.env.example` to `.env`.
 2. Set a strong `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET`.
-3. Build and start the new test stack:
+3. Set `PHOTOROOM_API_KEY` and `ADMIN_EMAIL` in `.env` (the admin email must be the email used by your administrator account).
+4. Build and start the new test stack:
 
 ```bash
 docker compose up -d --build

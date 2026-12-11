@@ -80,7 +80,7 @@ export async function GET() {
     where: { id: "global" },
     create: { id: "global", pointsPerImage: 1, inviterRewardPoints: 10, inviteeRewardPoints: 5 },
     update: {},
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, inviterRewardPoints: true, inviteeRewardPoints: true },
   });
   return NextResponse.json(settings);
 }
@@ -92,10 +92,17 @@ export async function PUT(request: NextRequest) {
   const pointsPerImage = Number(body?.pointsPerImage);
   const briaPointsCost = Number(body?.briaPointsCost ?? pointsPerImage);
   const nanoPointsCost = Number(body?.nanoPointsCost ?? 1);
+  const briaDisplayName = typeof body?.briaDisplayName === "string" ? body.briaDisplayName.trim() : "Bria RMBG 3.0";
+  const briaDescription = typeof body?.briaDescription === "string" ? body.briaDescription.trim() : "快速一键智能抠图，精准识别主体并保留边缘细节。";
+  const nanoDisplayName = typeof body?.nanoDisplayName === "string" ? body.nanoDisplayName.trim() : "Nano Banana 3";
+  const nanoDescription = typeof body?.nanoDescription === "string" ? body.nanoDescription.trim() : "AI 精细抠图，支持自定义描述词与蒙版控制。";
   const inviterRewardPoints = Number(body?.inviterRewardPoints);
   const inviteeRewardPoints = Number(body?.inviteeRewardPoints);
   if (!Number.isSafeInteger(briaPointsCost) || briaPointsCost < 0 || briaPointsCost > 10000 || !Number.isSafeInteger(nanoPointsCost) || nanoPointsCost < 0 || nanoPointsCost > 10000) {
     return NextResponse.json({ error: "各 API 每张图片消耗积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
+  }
+  if (!briaDisplayName || briaDisplayName.length > 80 || !briaDescription || briaDescription.length > 240 || !nanoDisplayName || nanoDisplayName.length > 80 || !nanoDescription || nanoDescription.length > 240) {
+    return NextResponse.json({ error: "API 名称不能为空且最多 80 个字符，描述不能为空且最多 240 个字符。" }, { status: 400 });
   }
   if (!Number.isSafeInteger(inviterRewardPoints) || inviterRewardPoints < 0 || inviterRewardPoints > 10000 ||
       !Number.isSafeInteger(inviteeRewardPoints) || inviteeRewardPoints < 0 || inviteeRewardPoints > 10000) {
@@ -103,9 +110,9 @@ export async function PUT(request: NextRequest) {
   }
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, inviterRewardPoints, inviteeRewardPoints },
-    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, inviterRewardPoints, inviteeRewardPoints },
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, inviterRewardPoints, inviteeRewardPoints },
+    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, inviterRewardPoints, inviteeRewardPoints },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, inviterRewardPoints: true, inviteeRewardPoints: true },
   });
   return NextResponse.json({ success: true, ...settings });
 }

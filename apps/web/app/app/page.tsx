@@ -244,7 +244,7 @@ export default function App() {
         <div className="flex justify-center items-center w-full">
           <div className="flex justify-between items-center w-full max-w-4xl">
             <Link
-              href="#"
+              href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
             >
               <Image src="/logo.png" alt="Nobe" width={28} height={28} />

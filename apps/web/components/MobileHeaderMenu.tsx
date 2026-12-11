@@ -68,7 +68,6 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
             ) : (
               <div className="mt-3 space-y-1">
                 {surface === "home" && <Link href="/app" onClick={close} className={menuLink}>{t("goToApp")}</Link>}
-                {surface === "app" && <Link href="/referrals" onClick={close} className={menuLink}>{t("inviteFriends")}</Link>}
                 {surface === "app" && isAdmin && <Link href="/admin" onClick={close} className={menuLink + " bg-[#111] text-white hover:bg-[#292929]"}>{t("adminTitle")}</Link>}
               </div>
             )}

@@ -7,7 +7,7 @@ import { useLanguage } from "@/components/language-provider";
 import { Button } from "@workspace/ui/components/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@workspace/ui/components/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@workspace/ui/components/dropdown-menu";
-import { IconLogout, IconSettings, IconUserCircle } from "@tabler/icons-react";
+import { IconGift, IconLogout, IconSettings, IconUserCircle } from "@tabler/icons-react";
 
 export default function AvatarDropdown({ session }: { session: NonNullable<ReturnType<typeof authClient.useSession>["data"]> }) {
   const { t } = useLanguage();
@@ -23,6 +23,7 @@ export default function AvatarDropdown({ session }: { session: NonNullable<Retur
       <DropdownMenuSeparator/>
       <DropdownMenuGroup>
         <DropdownMenuItem render={<Link href="/account"/>}><IconUserCircle/>{t("account")}</DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/referrals"/>}><IconGift/>{t("inviteFriends")}</DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/settings"/>}><IconSettings/>{t("settings")}</DropdownMenuItem>
       </DropdownMenuGroup>
       <DropdownMenuSeparator/>

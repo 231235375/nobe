@@ -1,0 +1,18 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import { useLanguage } from "@/components/language-provider";
+import LanguageToggle from "@/components/LanguageToggle";
+import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
+export default function SettingsPage() {
+  const router = useRouter();
+  const { t } = useLanguage();
+  const { data: session, isPending } = authClient.useSession();
+  useEffect(() => { if (!isPending && !session) router.replace("/signin"); }, [isPending, session, router]);
+  if (isPending) return <main className="grid min-h-screen place-items-center">{t("loading")}</main>;
+  if (!session) return null;
+  return <main className="min-h-screen bg-muted/30"><header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8"><Link href="/" className="font-semibold tracking-wide">NOBE</Link><LanguageToggle /></header><div className="mx-auto max-w-3xl p-5 md:p-10"><Link href="/app" className="text-sm text-muted-foreground hover:underline">← 返回工作台</Link><h1 className="mt-5 text-2xl font-bold">{t("settings")}</h1><p className="mt-1 text-sm text-muted-foreground">管理工作台的显示偏好。</p><section className="mt-7 space-y-6 rounded-2xl border bg-background p-6"><div className="flex flex-wrap items-center justify-between gap-4"><div><h2 className="font-semibold">语言 / Language</h2><p className="mt-1 text-sm text-muted-foreground">选择界面显示语言。</p></div><LanguageToggle /></div><div className="flex items-center justify-between gap-4 border-t pt-5"><div><h2 className="font-semibold">外观主题</h2><p className="mt-1 text-sm text-muted-foreground">切换浅色或深色模式。</p></div><AnimatedThemeToggler /></div></section></div></main>;
+}

@@ -42,29 +42,28 @@ export default function ReferralPanel() {
 
   if (!data) return null;
 
-
   return (
-    <section className="w-full max-w-4xl rounded-xl border bg-card p-4 md:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="mt-7 w-full rounded-2xl border bg-background p-5 shadow-sm md:p-6">
+      <div className="flex flex-col gap-5">
         <div>
-          <h2 className="font-semibold">{t("inviteFriends")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {t("friendsInvited")}: {data.invitedCount}
+          <h2 className="text-lg font-semibold">{t("inviteFriends")}</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t("friendsInvited")}: <span className="font-semibold text-foreground">{data.invitedCount}</span>
           </p>
-          <p className="mt-1 text-xs text-muted-foreground">{t("inviteReward")}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{t("inviteReward")}</p>
         </div>
-        <div className="flex w-full gap-2 sm:w-auto">
+        <div className="flex w-full flex-col gap-2 sm:flex-row">
           <input
             readOnly
             value={data.referralUrl}
             aria-label={t("inviteFriends")}
-            className="h-10 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm sm:w-72"
+            className="h-11 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 text-sm"
             onFocus={(event) => event.currentTarget.select()}
           />
           <button
             type="button"
             onClick={copyLink}
-            className="h-10 shrink-0 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"
+            className="h-11 shrink-0 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             {copied ? t("copied") : t("copyLink")}
           </button>

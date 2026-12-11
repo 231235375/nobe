@@ -26,25 +26,36 @@ export async function cleanupExpiredImages() {
     byUser.set(image.userId, ids);
   }
 
+  const failedIds: string[] = [];
   for (const [userId, ids] of byUser) {
     const directory = path.join(storageRoot, userId);
+    let names: string[];
     try {
-      const names = await readdir(directory);
-      const files = names.filter((name) =>
-        ids.some((id) => name === `${id}-result.png` || name.startsWith(`${id}-source.`))
-      );
-      await Promise.all(files.map((name) => unlink(path.join(directory, name)).catch((error: NodeJS.ErrnoException) => {
-        if (error.code !== "ENOENT") throw error;
-      })));
+      names = await readdir(directory);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-        console.error("Failed to clean expired image files:", userId, error);
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") continue;
+      console.error("Failed to list expired image files:", userId, error);
+      failedIds.push(...ids);
+      continue;
+    }
+
+    for (const id of ids) {
+      const files = names.filter((name) =>
+        name === `${id}-result.png` || name.startsWith(`${id}-source.`)
+      );
+      try {
+        await Promise.all(files.map((name) => unlink(path.join(directory, name)).catch((error: NodeJS.ErrnoException) => {
+          if (error.code !== "ENOENT") throw error;
+        })));
+      } catch (error) {
+        console.error("Failed to remove expired image:", id, error);
+        failedIds.push(id);
       }
     }
   }
 
   const deleted = await prisma.processedImage.deleteMany({
-    where: { createdAt: { lte: cutoff } },
+    where: { createdAt: { lte: cutoff }, id: { notIn: failedIds } },
   });
   console.info(`Nobe image retention cleanup removed ${deleted.count} expired records.`);
   return deleted.count;

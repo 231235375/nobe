@@ -14,6 +14,7 @@ import FileSelector from "@/app/app/_components/FileSelector";
 import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
+import DynamicNavigation from "@/components/DynamicNavigation";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
@@ -252,6 +253,7 @@ export default function App() {
             </Link>
 
             <div className="flex justify-center items-center gap-6">
+              <DynamicNavigation surface="app" />
               <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>

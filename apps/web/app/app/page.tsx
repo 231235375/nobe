@@ -341,11 +341,11 @@ export default function App() {
                         : "896px",
                 }}
               >
-                {processedImages.map(({ src, originalName }) => (
+                {processedImages.map(({ src, originalSrc, originalName }) => (
                   <ProcessedImageCard
                     key={src}
                     src={src}
-                    originalSrc={processedImages.find((image) => image.src === src)?.originalSrc}
+                    originalSrc={originalSrc}
                     originalName={originalName}
                   />
                 ))}

@@ -6,17 +6,20 @@ import { Button } from "@workspace/ui/components/button";
 import { IconCloudDownload, IconLoader } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
 import { useLanguage } from "@/components/language-provider";
+import RetentionNotice from "@/components/RetentionNotice";
 
 export default function ProcessedImageCard({
   src,
   originalSrc,
   originalName,
+  expiresAt,
 }: {
   src: string;
   originalSrc?: string;
   originalName: string;
+  expiresAt: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -80,6 +83,7 @@ export default function ProcessedImageCard({
           >
             {originalName}
           </p>
+          <RetentionNotice expiresAt={expiresAt} language={language} />
         </div>
 
         <div className="flex items-center gap-2 mt-2 w-full">

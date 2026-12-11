@@ -108,6 +108,8 @@ model PointsTransaction {
   amount         Int
   type           String
   transactionKey String   @unique
+  description    String?
+  createdById    String?
   createdAt      DateTime @default(now())
   @@index([userId, createdAt])
   @@map("points_transaction")

@@ -32,7 +32,6 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("10");
-  const [pointsPerImage, setPointsPerImage] = useState("1");
   const [briaPointsCost, setBriaPointsCost] = useState("1");
   const [nanoPointsCost, setNanoPointsCost] = useState("1");
   const [inviterRewardPoints, setInviterRewardPoints] = useState("10");
@@ -366,7 +365,6 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/points", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "积分规则加载失败");
-      setPointsPerImage(String(result.pointsPerImage ?? result.briaPointsCost ?? 1));
       setBriaPointsCost(String(result.briaPointsCost ?? result.pointsPerImage ?? 1));
       setNanoPointsCost(String(result.nanoPointsCost ?? 1));
       setInviterRewardPoints(String(result.inviterRewardPoints ?? 10));

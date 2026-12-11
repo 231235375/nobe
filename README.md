@@ -12,7 +12,10 @@ Nobe is an online AI background-removal service being developed from the open-so
 - Email/password registration and login are enabled. New accounts receive 10 points; each successful removal costs 1 point, and failed processing is refunded.
 - Images are stored on a persistent Docker volume and served through authenticated private routes.
 - Referral links are supported. After an invited user completes their first successful removal, the inviter receives 10 points and the invited user receives 5 points.
-- Admin dashboard and additional account protections are still in progress.
+- Admin dashboard includes user/image/invitation summaries and audited manual point adjustments; access is restricted by `ADMIN_EMAIL` or the database admin role.
+- Point balances and transaction records are exposed to the workspace; referral links and reward status are visible to users.
+- Advanced image editing controls (canvas background replacement, crop, rotate, edge refinement) are not yet implemented; the current NoBG workspace remains intentionally simple.
+- CI runs dependency installation, Prisma client generation, TypeScript checks, and a production Next.js build. This does not replace a live Photoroom API integration test.
 
 Set `PHOTOROOM_API_KEY` in `.env` before testing image processing. Never expose this key in browser code or commit it to GitHub.
 

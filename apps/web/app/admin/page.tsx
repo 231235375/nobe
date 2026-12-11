@@ -14,7 +14,8 @@ type Overview = {
 type Settings = { siteName: string; description: string; keywords: string; footerText: string; logoUrl?: string | null };
 type ManagedUser = { id: string; uid: number; name: string; email: string; role: string; banned: boolean; createdAt: string; points: number };
 type NavigationItem = { id: string; label: string; url: string; parentId: string | null; sortOrder: number; showOnHome: boolean; showInApp: boolean; showOnMobile: boolean; active: boolean };
-type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "api";
+type FriendLink = { id: string; name: string; url: string; sortOrder: number; active: boolean };
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "friendLinks" | "api";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
@@ -51,6 +52,10 @@ export default function AdminPage() {
   const [photoroomSource, setPhotoroomSource] = useState<"admin" | "environment" | "none">("none");
   const [photoroomBusy, setPhotoroomBusy] = useState(false);
   const [photoroomMessage, setPhotoroomMessage] = useState("");
+  const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
+  const [friendLinkForm, setFriendLinkForm] = useState({ id: "", name: "", url: "", sortOrder: "0", active: true });
+  const [friendLinkBusy, setFriendLinkBusy] = useState(false);
+  const [friendLinkMessage, setFriendLinkMessage] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -135,6 +140,42 @@ export default function AdminPage() {
       setUserMessage("用户已删除"); await loadUsers(userPage);
     } catch (error) { setUserMessage(error instanceof Error ? error.message : "删除用户失败"); }
     finally { setUserBusy(false); }
+  }
+
+  async function loadFriendLinks() {
+    setFriendLinkBusy(true); setFriendLinkMessage("");
+    try {
+      const response = await fetch("/api/admin/friend-links", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "友情链接加载失败");
+      setFriendLinks(result.items || []);
+    } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "友情链接加载失败"); }
+    finally { setFriendLinkBusy(false); }
+  }
+
+  async function saveFriendLink(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setFriendLinkBusy(true); setFriendLinkMessage("");
+    try {
+      const payload = { ...friendLinkForm, sortOrder: Number(friendLinkForm.sortOrder) };
+      const response = await fetch("/api/admin/friend-links", { method: friendLinkForm.id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存友情链接失败");
+      setFriendLinkForm({ id: "", name: "", url: "", sortOrder: "0", active: true });
+      setFriendLinkMessage("友情链接已保存"); await loadFriendLinks();
+    } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "保存友情链接失败"); }
+    finally { setFriendLinkBusy(false); }
+  }
+
+  async function deleteFriendLink(item: FriendLink) {
+    if (!window.confirm(`确定删除友情链接“${item.name}”吗？`)) return;
+    setFriendLinkBusy(true); setFriendLinkMessage("");
+    try {
+      const response = await fetch("/api/admin/friend-links", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "删除友情链接失败");
+      setFriendLinkMessage("友情链接已删除"); await loadFriendLinks();
+    } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "删除友情链接失败"); }
+    finally { setFriendLinkBusy(false); }
   }
 
   async function loadPhotoroomSettings() {
@@ -253,7 +294,7 @@ export default function AdminPage() {
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
-    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "api", label: "API 配置" },
+    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "api", label: "API 配置" },
   ];
   const panel = "rounded-2xl border bg-card p-5 shadow-sm";
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -269,7 +310,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "api") loadPhotoroomSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadPhotoroomSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -308,6 +349,20 @@ export default function AdminPage() {
             {navigationMessage&&<p role="status" className="mt-3 text-sm">{navigationMessage}</p>}
           </div>
           <div className={panel}><h2 className="mb-4 font-semibold">当前导航列表</h2>{navigationBusy&&<p className="text-sm text-muted-foreground">正在处理…</p>}{navigationItems.filter(item=>!item.parentId).map(root=><div key={root.id} className="border-b py-3 last:border-0"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{root.label} <span className="ml-2 text-xs text-muted-foreground">{root.url}</span></p><p className="mt-1 text-xs text-muted-foreground">{root.showOnHome?"首页":"—"} · {root.showInApp?"工作台":"—"} · {root.showOnMobile?"手机版":"手机隐藏"} · {root.active?"已启用":"已隐藏"} · 排序 {root.sortOrder}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...root,parentId:root.parentId||"",sortOrder:String(root.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(root)}>删除</button></div></div>{navigationItems.filter(child=>child.parentId===root.id).map(child=><div key={child.id} className="ml-6 mt-3 flex flex-wrap items-center justify-between gap-2 border-l-2 pl-3"><div><p className="text-sm">↳ {child.label} <span className="text-xs text-muted-foreground">{child.url}</span></p><p className="text-xs text-muted-foreground">{child.showOnHome?"首页":"—"} · {child.showInApp?"工作台":"—"} · {child.showOnMobile?"手机版":"手机隐藏"} · {child.active?"已启用":"已隐藏"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...child,parentId:child.parentId||"",sortOrder:String(child.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(child)}>删除</button></div></div>)}</div>)}{navigationItems.length===0&&!navigationBusy&&<p className="text-sm text-muted-foreground">暂时没有导航项目，请在上方添加。</p>}</div>
+        </div>}
+        {section === "friendLinks" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="mb-4"><h2 className="font-semibold">添加友情链接</h2><p className="mt-1 text-sm text-muted-foreground">仅启用的链接会显示在电脑端公开首页底部；没有启用的友情链接时，底部区域自动隐藏。手机端和工作台不会显示。</p></div>
+            <form onSubmit={saveFriendLink} className="grid gap-4 md:grid-cols-2">
+              <label className="text-sm">网站名称<input required maxLength={80} value={friendLinkForm.name} onChange={e=>setFriendLinkForm({...friendLinkForm,name:e.target.value})} placeholder="例如：合作伙伴" className={field}/></label>
+              <label className="text-sm">网站链接<input required type="url" maxLength={500} value={friendLinkForm.url} onChange={e=>setFriendLinkForm({...friendLinkForm,url:e.target.value})} placeholder="https://example.com" className={field}/></label>
+              <label className="text-sm">排序（数字越小越靠前）<input type="number" value={friendLinkForm.sortOrder} onChange={e=>setFriendLinkForm({...friendLinkForm,sortOrder:e.target.value})} className={field}/></label>
+              <label className="mt-8 flex items-center gap-2 text-sm"><input type="checkbox" checked={friendLinkForm.active} onChange={e=>setFriendLinkForm({...friendLinkForm,active:e.target.checked})}/>启用并在首页显示</label>
+              <div className="flex gap-2 md:col-span-2"><button disabled={friendLinkBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{friendLinkForm.id?"保存修改":"添加友情链接"}</button>{friendLinkForm.id&&<button type="button" onClick={()=>setFriendLinkForm({id:"",name:"",url:"",sortOrder:"0",active:true})} className="rounded-lg border px-5 py-2.5 text-sm">取消编辑</button>}</div>
+            </form>
+            {friendLinkMessage&&<p role="status" className="mt-3 text-sm">{friendLinkMessage}</p>}
+          </div>
+          <div className={panel}><h2 className="mb-4 font-semibold">友情链接列表</h2>{friendLinkBusy&&<p className="mb-3 text-sm text-muted-foreground">正在处理…</p>}{friendLinks.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3 last:border-0"><div className="min-w-0"><p className="font-medium">{item.name}</p><p className="break-all text-xs text-muted-foreground">{item.url}</p><p className="mt-1 text-xs text-muted-foreground">排序 {item.sortOrder} · {item.active?"已启用":"已隐藏"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setFriendLinkForm({...item,sortOrder:String(item.sortOrder)})}>编辑</button><button disabled={friendLinkBusy} className="text-red-600 underline" onClick={()=>deleteFriendLink(item)}>删除</button></div></div>)}{friendLinks.length===0&&!friendLinkBusy&&<p className="text-sm text-muted-foreground">暂无友情链接，请在上方添加。</p>}</div>
         </div>}
         {section === "api" && <div className="space-y-5">
           <div className={panel}>

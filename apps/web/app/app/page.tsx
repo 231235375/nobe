@@ -263,9 +263,9 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md md:[&_*]:font-sans">
+      <header className="sticky top-0 z-50 w-full max-w-full px-4 sm:px-6 xl:px-8 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md md:[&_*]:font-sans">
         <div className="flex justify-center items-center w-full">
-          <div className="flex justify-between items-center w-full max-w-6xl">
+          <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link
               href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
@@ -274,7 +274,7 @@ export default function App() {
             </Link>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <div className="hidden md:flex items-center gap-5">
+              <div className="hidden xl:flex min-w-0 items-center gap-3 2xl:gap-5">
                 <DynamicNavigation surface="app" />
                 <LanguageToggle />
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
@@ -292,8 +292,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-10 py-8 md:py-12">
-        <section className="flex flex-col items-center w-full max-w-6xl min-h-100">
+      <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-10 py-8 md:py-12">
+        <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-6xl min-h-100">
           {state === "idle" && (
             <div className="flex flex-col items-stretch gap-7 w-full max-w-5xl md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

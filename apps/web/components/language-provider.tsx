@@ -36,7 +36,7 @@ const messages = {
     adminAdjustPoints: "调整用户积分", userId: "用户 ID", adjustPoints: "调整用户积分", targetUserId: "目标用户 ID", submitAdjustment: "提交调整", amount: "积分变动（可为负数）",
     reason: "调整原因", applyAdjustment: "提交调整", adjustmentSuccess: "积分调整成功",
     adjustmentError: "积分调整失败", useUser: "选择此用户", recentInvitations: "最新邀请记录",
-    inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态"
+    inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态", pointHistory: "积分记录", signupBonus: "注册赠送", processingCost: "抠图扣除", processingRefund: "失败退款", referralReward: "邀请奖励", referralBonus: "受邀奖励", adminAdjustment: "管理员调整"
   },
   en: {
     features: "Features", howItWorks: "How It Works", goToApp: "Go to App", signUp: "Sign Up", signIn: "Sign In",
@@ -73,7 +73,7 @@ const messages = {
     userId: "User ID", adjustPoints: "Adjust user points", targetUserId: "Target user ID", submitAdjustment: "Apply adjustment", amount: "Point adjustment (negative allowed)", reason: "Reason",
     applyAdjustment: "Apply adjustment", adjustmentSuccess: "Points updated successfully",
     adjustmentError: "Unable to update points", useUser: "Select user", recentInvitations: "Recent invitations",
-    inviter: "Inviter", invitee: "Invited user", invitationStatus: "Status"
+    inviter: "Inviter", invitee: "Invited user", invitationStatus: "Status", pointHistory: "Points history", signupBonus: "Sign-up bonus", processingCost: "Background removal", processingRefund: "Processing refund", referralReward: "Referral reward", referralBonus: "Invitee bonus", adminAdjustment: "Admin adjustment"
   }
 } as const;
 

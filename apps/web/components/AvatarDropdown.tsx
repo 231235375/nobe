@@ -28,7 +28,7 @@ export default function AvatarDropdown({ session }: { session: NonNullable<Retur
   const initials = (session.user.name || session.user.email || "N").trim().charAt(0).toUpperCase();
 
   return (
-    <div className="hidden md:block" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+    <div className="hidden xl:block" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="User menu" className="rounded-full cursor-pointer" />}>
           <Avatar><AvatarImage src={session.user.image ?? undefined} alt={session.user.name || "User"}/><AvatarFallback className="bg-[#111111] font-semibold text-white">{initials}</AvatarFallback></Avatar>

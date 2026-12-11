@@ -27,7 +27,8 @@ export default function ProcessedImageCard({
 
   const handleDownload = async () => {
     try {
-      const response = await fetch(src);
+      const response = await fetch(src, { credentials: "same-origin", cache: "no-store" });
+      if (!response.ok) throw new Error(`Download failed (${response.status})`);
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -36,7 +37,7 @@ export default function ProcessedImageCard({
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      window.URL.revokeObjectURL(url);
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch (error) {
       console.error("Failed to download image", error);
       window.open(src, "_blank");

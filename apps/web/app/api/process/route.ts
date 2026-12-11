@@ -160,7 +160,8 @@ export async function POST(request: NextRequest) {
     }
 
     const result = Buffer.from(await response.arrayBuffer());
-    if (!result.length || response.headers.get("content-type")?.includes("application/json")) {
+    const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    if (result.length < 8 || !result.subarray(0, 8).equals(pngSignature) || response.headers.get("content-type")?.includes("application/json")) {
       throw new ProcessError("The image service returned an invalid result.", 502);
     }
 

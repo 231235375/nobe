@@ -14,7 +14,7 @@ type Overview = {
 type Settings = { siteName: string; description: string; keywords: string; footerText: string; logoUrl?: string | null };
 type ManagedUser = { id: string; uid: number; name: string; email: string; role: string; banned: boolean; createdAt: string; points: number };
 type NavigationItem = { id: string; label: string; url: string; parentId: string | null; sortOrder: number; showOnHome: boolean; showInApp: boolean; showOnMobile: boolean; active: boolean };
-type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation";
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "api";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
@@ -45,7 +45,7 @@ export default function AdminPage() {
   const [navigationItems, setNavigationItems] = useState<NavigationItem[]>([]);
   const [navigationForm, setNavigationForm] = useState({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, showOnMobile: true, active: true });
   const [navigationMessage, setNavigationMessage] = useState("");
-  const [navigationBusy, setNavigationBusy] = useState(false);
+  const [navigationBusy, setNavigationBusy] = useState(false);\n  const [photoroomKey, setPhotoroomKey] = useState("");\n  const [photoroomConfigured, setPhotoroomConfigured] = useState(false);\n  const [photoroomSource, setPhotoroomSource] = useState<"admin" | "environment" | "none">("none");\n  const [photoroomBusy, setPhotoroomBusy] = useState(false);\n  const [photoroomMessage, setPhotoroomMessage] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -132,7 +132,7 @@ export default function AdminPage() {
     finally { setUserBusy(false); }
   }
 
-  async function loadNavigation() {
+  async function loadPhotoroomSettings() {\n    setPhotoroomMessage("");\n    try {\n      const response = await fetch("/api/admin/photoroom", { cache: "no-store" });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "API 配置读取失败");\n      setPhotoroomConfigured(!!result.configured);\n      setPhotoroomSource(result.source || "none");\n    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "API 配置读取失败"); }\n  }\n\n  async function savePhotoroomKey(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!photoroomKey.trim()) { setPhotoroomMessage("请先输入 API Key。"); return; }\n    setPhotoroomBusy(true); setPhotoroomMessage("");\n    try {\n      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: photoroomKey }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "保存 API Key 失败");\n      setPhotoroomKey(""); setPhotoroomConfigured(true); setPhotoroomSource("admin");\n      setPhotoroomMessage("Photoroom API Key 已安全保存，抠图服务将使用新配置。");\n    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }\n    finally { setPhotoroomBusy(false); }\n  }\n\n  async function clearPhotoroomKey() {\n    if (!window.confirm("确定清除后台保存的 Photoroom API Key 吗？")) return;\n    setPhotoroomBusy(true); setPhotoroomMessage("");\n    try {\n      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "清除 API Key 失败");\n      setPhotoroomConfigured(!!result.configured); setPhotoroomSource(result.source || "none");\n      setPhotoroomMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");\n    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }\n    finally { setPhotoroomBusy(false); }\n  }\n\n  async function loadNavigation() {
     setNavigationBusy(true); setNavigationMessage("");
     try {
       const response = await fetch("/api/admin/navigation", { cache: "no-store" });
@@ -210,7 +210,7 @@ export default function AdminPage() {
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
-    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" },
+    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "api", label: "API 配置" },
   ];
   const panel = "rounded-2xl border bg-card p-5 shadow-sm";
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -226,7 +226,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "api") loadPhotoroomSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -264,6 +264,38 @@ export default function AdminPage() {
             {navigationMessage&&<p role="status" className="mt-3 text-sm">{navigationMessage}</p>}
           </div>
           <div className={panel}><h2 className="mb-4 font-semibold">当前导航列表</h2>{navigationBusy&&<p className="text-sm text-muted-foreground">正在处理…</p>}{navigationItems.filter(item=>!item.parentId).map(root=><div key={root.id} className="border-b py-3 last:border-0"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{root.label} <span className="ml-2 text-xs text-muted-foreground">{root.url}</span></p><p className="mt-1 text-xs text-muted-foreground">{root.showOnHome?"首页":"—"} · {root.showInApp?"工作台":"—"} · {root.showOnMobile?"手机版":"手机隐藏"} · {root.active?"已启用":"已隐藏"} · 排序 {root.sortOrder}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...root,parentId:root.parentId||"",sortOrder:String(root.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(root)}>删除</button></div></div>{navigationItems.filter(child=>child.parentId===root.id).map(child=><div key={child.id} className="ml-6 mt-3 flex flex-wrap items-center justify-between gap-2 border-l-2 pl-3"><div><p className="text-sm">↳ {child.label} <span className="text-xs text-muted-foreground">{child.url}</span></p><p className="text-xs text-muted-foreground">{child.showOnHome?"首页":"—"} · {child.showInApp?"工作台":"—"} · {child.showOnMobile?"手机版":"手机隐藏"} · {child.active?"已启用":"已隐藏"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...child,parentId:child.parentId||"",sortOrder:String(child.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(child)}>删除</button></div></div>)}</div>)}{navigationItems.length===0&&!navigationBusy&&<p className="text-sm text-muted-foreground">暂时没有导航项目，请在上方添加。</p>}</div>
+        </div>}
+        {section === "api" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><h2 className="font-semibold">Photoroom API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">在这里添加或更换 Photoroom API Key。保存后立即用于网站的 AI 抠图服务，无需修改代码或重新部署。</p></div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${photoroomConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{photoroomConfigured ? "已配置" : "尚未配置"}</span>
+            </div>
+            <div className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm">
+              <p className="font-medium">当前密钥来源</p>
+              <p className="mt-1 text-muted-foreground">{photoroomSource === "admin" ? "后台安全存储（已加密）" : photoroomSource === "environment" ? "服务器环境变量 PHOTOROOM_API_KEY" : "未检测到可用的 API Key"}</p>
+              <p className="mt-2 text-xs text-muted-foreground">出于安全考虑，系统不会显示已保存的完整密钥。新密钥使用服务器加密密钥加密后存储。</p>
+            </div>
+            <form onSubmit={savePhotoroomKey} className="mt-5 grid max-w-2xl gap-3">
+              <label className="text-sm font-medium">Photoroom API Key
+                <input type="password" autoComplete="new-password" value={photoroomKey} onChange={e=>setPhotoroomKey(e.target.value)} placeholder={photoroomConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Photoroom API Key"} maxLength={500} className={field}/>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={photoroomBusy || !photoroomKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{photoroomBusy ? "保存中…" : "保存 / 更新 API Key"}</button>
+                {photoroomConfigured && <button type="button" disabled={photoroomBusy} onClick={clearPhotoroomKey} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
+              </div>
+            </form>
+            {photoroomMessage && <p role="status" className="mt-4 text-sm">{photoroomMessage}</p>}
+          </div>
+          <div className={panel}>
+            <h3 className="font-semibold">配置说明</h3>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+              <li>在 Photoroom 开发者平台创建或复制 API Key。</li>
+              <li>将密钥粘贴到上方输入框，点击「保存 / 更新 API Key」。</li>
+              <li>保存成功后，网站后续抠图请求会自动使用新密钥。</li>
+              <li>如果后台密钥被清除，系统会尝试使用服务器环境变量；如果两处都没有配置，抠图功能会提示尚未配置。</li>
+            </ol>
+          </div>
         </div>}
         {section === "website" && <div className="space-y-5">
           <div className={panel}>

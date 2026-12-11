@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 230" role="img" aria-labelledby="title"><title id="title">nobe.</title><defs><linearGradient id="dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24C9E8"/><stop offset="1" stop-color="#7955E8"/></linearGradient></defs><text x="22" y="176" fill="#151827" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="178" font-style="italic" font-weight="600" letter-spacing="-7">nobe</text><circle cx="521" cy="165" r="13" fill="url(#dot)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1490 380" role="img" aria-labelledby="title desc">
+<title id="title">nobe.</title><desc id="desc">Angular geometric Nobe wordmark with a square orange accent.</desc>
+<defs>
+ <linearGradient id="word" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#164B9A"/><stop offset="0.42" stop-color="#101B35"/><stop offset="1" stop-color="#080D18"/></linearGradient>
+ <linearGradient id="dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB52E"/><stop offset="1" stop-color="#F06418"/></linearGradient>
+</defs>
+<g transform="translate(-20 -250)">
+ <path d="M 1125,448 L 1095,547 L 1093,559 L 1096,565 L 1125,598 L 1135,604 L 1327,605 L 1332,603 L 1375,552 L 1172,552 L 1170,550 L 1176,530 L 1178,528 L 1342,528 L 1351,524 L 1379,495 L 1379,394 L 1208,394 L 1196,399 Z M 1191,475 L 1220,452 L 1339,453 L 1335,468 L 1326,476 L 1215,477 Z M 461,561 L 489,595 L 498,603 L 505,605 L 686,605 L 693,603 L 752,555 L 787,445 L 787,440 L 755,399 L 751,396 L 744,394 L 565,394 L 558,396 L 529,418 L 494,448 L 461,553 Z M 538,550 L 565,464 L 575,454 L 579,452 L 710,453 L 684,539 L 674,549 L 667,552 L 545,552 Z M 470,442 L 440,404 L 433,397 L 426,394 L 238,394 L 231,396 L 224,400 L 191,433 L 67,565 L 32,605 L 135,605 L 258,452 L 379,452 L 379,459 L 371,482 L 335,605 L 421,605 L 422,598 L 431,573 Z M 1101,441 L 1065,398 L 1055,394 L 900,394 L 900,385 L 933,274 L 932,273 L 844,332 L 762,604 L 1006,604 L 1012,601 L 1032,585 L 1041,576 L 1063,559 L 1068,553 L 1101,446 Z M 881,454 L 883,452 L 1023,452 L 1024,456 L 997,542 L 988,550 L 982,552 L 854,552 L 852,550 Z" fill="url(#word)" fill-rule="evenodd"/>
+ <rect x="1392" y="518" width="88" height="88" fill="url(#dot)"/>
+</g></svg>

@@ -1,0 +1,36 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+
+type Item = { id: string; label: string; url: string; parentId: string | null };
+export default function DynamicNavigation({ surface }: { surface: "home" | "app" }) {
+  const [items, setItems] = useState<Item[]>([]);
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/navigation?surface=${surface}`, { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { items: [] })
+      .then((data) => { if (active) setItems(Array.isArray(data.items) ? data.items : []); })
+      .catch(() => { if (active) setItems([]); });
+    return () => { active = false; };
+  }, [surface]);
+
+  const roots = items.filter((item) => !item.parentId);
+  if (!roots.length) return null;
+  const linkClass = "whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
+  return (
+    <nav aria-label="网站导航" className="flex min-w-0 items-center gap-1 overflow-x-auto">
+      {roots.map((root) => {
+        const children = items.filter((item) => item.parentId === root.id);
+        return children.length ? (
+          <div key={root.id} className="group relative">
+            <Link href={root.url} className={linkClass}>{root.label}<span className="ml-1 text-[10px]">▾</span></Link>
+            <div className="invisible absolute left-0 top-full z-[60] min-w-40 translate-y-1 rounded-xl border bg-background p-1 opacity-0 shadow-xl transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              {children.map((child) => <Link key={child.id} href={child.url} className="block rounded-lg px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted hover:text-foreground">{child.label}</Link>)}
+            </div>
+          </div>
+        ) : <Link key={root.id} href={root.url} className={linkClass}>{root.label}</Link>;
+      })}
+    </nav>
+  );
+}

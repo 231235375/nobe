@@ -81,3 +81,6 @@ INSERT INTO "points_transaction" ("id", "userId", "amount", "type", "transaction
 SELECT gen_random_uuid()::text, "id", 10, 'signup_bonus', 'signup:' || "id", CURRENT_TIMESTAMP
 FROM "user"
 ON CONFLICT ("transactionKey") DO NOTHING;
+
+ALTER TABLE "points_transaction" ADD COLUMN "description" TEXT;
+ALTER TABLE "points_transaction" ADD COLUMN "createdById" TEXT;

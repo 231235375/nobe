@@ -18,6 +18,12 @@ model User {
   sessions      Session[]
   accounts      Account[]
   processedImages ProcessedImage[]
+  role          String    @default("user")
+  referralCode  String    @unique @default(cuid())
+  pointsAccount PointsAccount?
+  pointsTransactions PointsTransaction[]
+  sentInvitations Invitation[] @relation("Inviter")
+  receivedInvitation Invitation? @relation("Invitee")
 
   @@unique([email])
   @@map("user")
@@ -30,6 +36,7 @@ model ProcessedImage {
   originalName String
   sourceUrl    String
   resultUrl    String
+  taskId       String?  @unique
   createdAt    DateTime @default(now())
 
   @@index([userId])
@@ -82,4 +89,40 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model PointsAccount {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("points_account")
+}
+
+model PointsTransaction {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount         Int
+  type           String
+  transactionKey String   @unique
+  createdAt      DateTime @default(now())
+  @@index([userId, createdAt])
+  @@map("points_transaction")
+}
+
+model Invitation {
+  id             String   @id @default(cuid())
+  inviterId      String
+  inviter        User     @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitedUserId  String   @unique
+  invitedUser    User     @relation("Invitee", fields: [invitedUserId], references: [id], onDelete: Cascade)
+  referralCode   String
+  status         String   @default("pending")
+  createdAt      DateTime @default(now())
+  rewardedAt     DateTime?
+  @@index([inviterId, createdAt])
+  @@map("invitation")
 }

@@ -29,7 +29,7 @@ function extensionFor(file: File) {
   return file.type === "image/png" ? ".png" : file.type === "image/webp" ? ".webp" : ".jpg";
 }
 
-async function chargePoints(userId: string, taskId: string, amount: number) {
+async function chargePoints(userId: string, taskId: string, amount: number, apiModel: string) {
   if (amount === 0) return;
   await prisma.$transaction(async (tx) => {
     const account = await tx.pointsAccount.updateMany({
@@ -44,6 +44,7 @@ async function chargePoints(userId: string, taskId: string, amount: number) {
         userId,
         amount: -amount,
         type: "background_removal",
+        apiModel,
         transactionKey: `process:${userId}:${taskId}`,
       },
     });
@@ -100,7 +101,7 @@ async function rewardReferralAfterFirstSuccessfulProcess(tx: Prisma.TransactionC
     });
 }
 
-async function refundPoints(userId: string, taskId: string, amount: number) {
+async function refundPoints(userId: string, taskId: string, amount: number, apiModel: string) {
   if (amount === 0) return;
   await prisma.$transaction(async (tx) => {
     const key = `refund:process:${userId}:${taskId}`;
@@ -111,7 +112,7 @@ async function refundPoints(userId: string, taskId: string, amount: number) {
       data: { balance: { increment: amount } },
     });
     await tx.pointsTransaction.create({
-      data: { userId, amount, type: "processing_refund", transactionKey: key },
+      data: { userId, amount, type: "processing_refund", apiModel, transactionKey: key },
     });
   });
 }
@@ -141,6 +142,7 @@ export async function POST(request: NextRequest) {
   let resultPath: string | undefined;
   let chargedPoints = 0;
   let taskId: string | undefined;
+  const apiModel = "bria_rmbg_3";
 
   try {
     const form = await request.formData();
@@ -170,7 +172,7 @@ export async function POST(request: NextRequest) {
     }
     const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { pointsPerImage: true, briaPointsCost: true } });
     const pointsCost = pointSettings?.briaPointsCost ?? pointSettings?.pointsPerImage ?? 1;
-    await chargePoints(session.user.id, taskId, pointsCost);
+    await chargePoints(session.user.id, taskId, pointsCost, apiModel);
     chargedPoints = pointsCost;
 
     const imageBase64 = Buffer.from(await file.arrayBuffer()).toString("base64");
@@ -272,6 +274,7 @@ export async function POST(request: NextRequest) {
         data: {
           id: imageId,
           taskId,
+          apiModel,
           userId: session.user.id,
           originalName: file.name.slice(0, 255),
           sourceUrl: `/api/images/${imageId}?variant=source`,
@@ -297,7 +300,7 @@ export async function POST(request: NextRequest) {
     if (resultPath) await unlink(resultPath).catch(() => undefined);
     if (chargedPoints > 0 && taskId) {
       try {
-        await refundPoints(session.user.id, taskId, chargedPoints);
+        await refundPoints(session.user.id, taskId, chargedPoints, apiModel);
       } catch (refundError) {
         console.error("Failed to refund processing point:", refundError);
       }

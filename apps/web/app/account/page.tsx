@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/components/language-provider";
-import LanguageToggle from "@/components/LanguageToggle";
+import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@workspace/ui/components/button";
 
 type Profile = { id: string; uid: number; name: string; email: string; image: string | null; createdAt: string; role: string };
@@ -110,9 +110,9 @@ export default function AccountPage() {
   const initials = (profile?.name || session.user.name || session.user.email).trim().charAt(0).toUpperCase();
 
   return <main className="min-h-screen bg-muted/30">
-    <header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8"><Link href="/" className="font-semibold tracking-wide">NOBE</Link><LanguageToggle /></header>
+    <SiteHeader />
     <div className="mx-auto max-w-3xl p-5 md:p-10">
-      <Link href="/app" className="text-sm text-muted-foreground hover:underline">← 返回工作台</Link>
+      <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/app" />} nativeButton={false}>← {t("goToApp")}</Button>
       <h1 className="mt-5 text-2xl font-bold">{t("account")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">管理你的个人资料、头像和账户安全。</p>
 

@@ -47,11 +47,11 @@ export default function AdminPage() {
   const [navigationForm, setNavigationForm] = useState({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, showOnMobile: true, active: true });
   const [navigationMessage, setNavigationMessage] = useState("");
   const [navigationBusy, setNavigationBusy] = useState(false);
-  const [photoroomKey, setPhotoroomKey] = useState("");
-  const [photoroomConfigured, setPhotoroomConfigured] = useState(false);
-  const [photoroomSource, setPhotoroomSource] = useState<"admin" | "environment" | "none">("none");
-  const [photoroomBusy, setPhotoroomBusy] = useState(false);
-  const [photoroomMessage, setPhotoroomMessage] = useState("");
+  const [briaKey, setBria RMBG 3.0Key] = useState("");
+  const [briaConfigured, setBria RMBG 3.0Configured] = useState(false);
+  const [briaSource, setBria RMBG 3.0Source] = useState<"admin" | "environment" | "none">("none");
+  const [briaBusy, setBria RMBG 3.0Busy] = useState(false);
+  const [briaMessage, setBria RMBG 3.0Message] = useState("");
   const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
   const [friendLinkForm, setFriendLinkForm] = useState({ id: "", name: "", url: "", sortOrder: "0", active: true });
   const [friendLinkBusy, setFriendLinkBusy] = useState(false);
@@ -178,42 +178,42 @@ export default function AdminPage() {
     finally { setFriendLinkBusy(false); }
   }
 
-  async function loadPhotoroomSettings() {
-    setPhotoroomMessage("");
+  async function loadBria RMBG 3.0Settings() {
+    setBria RMBG 3.0Message("");
     try {
-      const response = await fetch("/api/admin/photoroom", { cache: "no-store" });
+      const response = await fetch("/api/admin/bria", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 配置读取失败");
-      setPhotoroomConfigured(!!result.configured);
-      setPhotoroomSource(result.source || "none");
-    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "API 配置读取失败"); }
+      setBria RMBG 3.0Configured(!!result.configured);
+      setBria RMBG 3.0Source(result.source || "none");
+    } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "API 配置读取失败"); }
   }
 
-  async function savePhotoroomKey(event: FormEvent<HTMLFormElement>) {
+  async function saveBria RMBG 3.0Key(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!photoroomKey.trim()) { setPhotoroomMessage("请先输入 API Key。"); return; }
-    setPhotoroomBusy(true); setPhotoroomMessage("");
+    if (!briaKey.trim()) { setBria RMBG 3.0Message("请先输入 API Key。"); return; }
+    setBria RMBG 3.0Busy(true); setBria RMBG 3.0Message("");
     try {
-      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: photoroomKey }) });
+      const response = await fetch("/api/admin/bria", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: briaKey }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存 API Key 失败");
-      setPhotoroomKey(""); setPhotoroomConfigured(true); setPhotoroomSource("admin");
-      setPhotoroomMessage("Photoroom API Key 已安全保存，抠图服务将使用新配置。");
-    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
-    finally { setPhotoroomBusy(false); }
+      setBria RMBG 3.0Key(""); setBria RMBG 3.0Configured(true); setBria RMBG 3.0Source("admin");
+      setBria RMBG 3.0Message("Bria RMBG 3.0 API Key 已安全保存，抠图服务将使用新配置。");
+    } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    finally { setBria RMBG 3.0Busy(false); }
   }
 
-  async function clearPhotoroomKey() {
-    if (!window.confirm("确定清除后台保存的 Photoroom API Key 吗？")) return;
-    setPhotoroomBusy(true); setPhotoroomMessage("");
+  async function clearBria RMBG 3.0Key() {
+    if (!window.confirm("确定清除后台保存的 Bria RMBG 3.0 API Key 吗？")) return;
+    setBria RMBG 3.0Busy(true); setBria RMBG 3.0Message("");
     try {
-      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
+      const response = await fetch("/api/admin/bria", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "清除 API Key 失败");
-      setPhotoroomConfigured(!!result.configured); setPhotoroomSource(result.source || "none");
-      setPhotoroomMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");
-    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }
-    finally { setPhotoroomBusy(false); }
+      setBria RMBG 3.0Configured(!!result.configured); setBria RMBG 3.0Source(result.source || "none");
+      setBria RMBG 3.0Message(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");
+    } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "清除失败，请重试。"); }
+    finally { setBria RMBG 3.0Busy(false); }
   }
 
   async function loadNavigation() {
@@ -310,7 +310,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadPhotoroomSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadBria RMBG 3.0Settings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -367,29 +367,29 @@ export default function AdminPage() {
         {section === "api" && <div className="space-y-5">
           <div className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h2 className="font-semibold">Photoroom API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">在这里添加或更换 Photoroom API Key。保存后立即用于网站的 AI 抠图服务，无需修改代码或重新部署。</p></div>
-              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${photoroomConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{photoroomConfigured ? "已配置" : "尚未配置"}</span>
+              <div><h2 className="font-semibold">Bria RMBG 3.0 API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">在这里添加或更换 Bria RMBG 3.0 API Key。保存后立即用于网站的 AI 抠图服务，无需修改代码或重新部署。</p></div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${briaConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{briaConfigured ? "已配置" : "尚未配置"}</span>
             </div>
             <div className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm">
               <p className="font-medium">当前密钥来源</p>
-              <p className="mt-1 text-muted-foreground">{photoroomSource === "admin" ? "后台安全存储（已加密）" : photoroomSource === "environment" ? "服务器环境变量 PHOTOROOM_API_KEY" : "未检测到可用的 API Key"}</p>
+              <p className="mt-1 text-muted-foreground">{briaSource === "admin" ? "后台安全存储（已加密）" : briaSource === "environment" ? "服务器环境变量 BRIA_API_KEY" : "未检测到可用的 API Key"}</p>
               <p className="mt-2 text-xs text-muted-foreground">出于安全考虑，系统不会显示已保存的完整密钥。新密钥使用服务器加密密钥加密后存储。</p>
             </div>
-            <form onSubmit={savePhotoroomKey} className="mt-5 grid max-w-2xl gap-3">
-              <label className="text-sm font-medium">Photoroom API Key
-                <input type="password" autoComplete="new-password" value={photoroomKey} onChange={e=>setPhotoroomKey(e.target.value)} placeholder={photoroomConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Photoroom API Key"} maxLength={500} className={field}/>
+            <form onSubmit={saveBria RMBG 3.0Key} className="mt-5 grid max-w-2xl gap-3">
+              <label className="text-sm font-medium">Bria RMBG 3.0 API Key
+                <input type="password" autoComplete="new-password" value={briaKey} onChange={e=>setBria RMBG 3.0Key(e.target.value)} placeholder={briaConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Bria RMBG 3.0 API Key"} maxLength={500} className={field}/>
               </label>
               <div className="flex flex-wrap gap-2">
-                <button type="submit" disabled={photoroomBusy || !photoroomKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{photoroomBusy ? "保存中…" : "保存 / 更新 API Key"}</button>
-                {photoroomConfigured && <button type="button" disabled={photoroomBusy} onClick={clearPhotoroomKey} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
+                <button type="submit" disabled={briaBusy || !briaKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{briaBusy ? "保存中…" : "保存 / 更新 API Key"}</button>
+                {briaConfigured && <button type="button" disabled={briaBusy} onClick={clearBria RMBG 3.0Key} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
               </div>
             </form>
-            {photoroomMessage && <p role="status" className="mt-4 text-sm">{photoroomMessage}</p>}
+            {briaMessage && <p role="status" className="mt-4 text-sm">{briaMessage}</p>}
           </div>
           <div className={panel}>
             <h3 className="font-semibold">配置说明</h3>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-              <li>在 Photoroom 开发者平台创建或复制 API Key。</li>
+              <li>在 Bria Console 创建或复制 API Key。</li>
               <li>将密钥粘贴到上方输入框，点击「保存 / 更新 API Key」。</li>
               <li>保存成功后，网站后续抠图请求会自动使用新密钥。</li>
               <li>如果后台密钥被清除，系统会尝试使用服务器环境变量；如果两处都没有配置，抠图功能会提示尚未配置。</li>

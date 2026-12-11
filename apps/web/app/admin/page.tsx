@@ -16,7 +16,8 @@ type Settings = { siteName: string; description: string; keywords: string; foote
 type ManagedUser = { id: string; uid: number; name: string; email: string; role: string; banned: boolean; createdAt: string; points: number };
 type NavigationItem = { id: string; label: string; url: string; parentId: string | null; sortOrder: number; showOnHome: boolean; showInApp: boolean; showOnMobile: boolean; active: boolean };
 type FriendLink = { id: string; name: string; url: string; sortOrder: number; active: boolean };
-type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "friendLinks" | "api";
+type Announcement = { id: string; title: string; content: string; style: "banner" | "modal"; buttonText: string; active: boolean; startsAt: string | null; endsAt: string | null };
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "friendLinks" | "announcements" | "api";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
@@ -57,6 +58,10 @@ export default function AdminPage() {
   const [friendLinkForm, setFriendLinkForm] = useState({ id: "", name: "", url: "", sortOrder: "0", active: true });
   const [friendLinkBusy, setFriendLinkBusy] = useState(false);
   const [friendLinkMessage, setFriendLinkMessage] = useState("");
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [announcementForm, setAnnouncementForm] = useState({ id: "", title: "", content: "", style: "banner" as "banner" | "modal", buttonText: "知道了", active: true, startsAt: "", endsAt: "" });
+  const [announcementBusy, setAnnouncementBusy] = useState(false);
+  const [announcementMessage, setAnnouncementMessage] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -181,6 +186,42 @@ export default function AdminPage() {
       setFriendLinkMessage("友情链接已删除"); await loadFriendLinks();
     } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "删除友情链接失败"); }
     finally { setFriendLinkBusy(false); }
+  }
+
+  async function loadAnnouncements() {
+    setAnnouncementBusy(true); setAnnouncementMessage("");
+    try {
+      const response = await fetch("/api/admin/announcements", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "公告加载失败");
+      setAnnouncements(result.items || []);
+    } catch (error) { setAnnouncementMessage(error instanceof Error ? error.message : "公告加载失败"); }
+    finally { setAnnouncementBusy(false); }
+  }
+
+  async function saveAnnouncement(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setAnnouncementBusy(true); setAnnouncementMessage("");
+    try {
+      const payload = { ...announcementForm, startsAt: announcementForm.startsAt ? new Date(announcementForm.startsAt).toISOString() : null, endsAt: announcementForm.endsAt ? new Date(announcementForm.endsAt).toISOString() : null };
+      const response = await fetch("/api/admin/announcements", { method: announcementForm.id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存公告失败");
+      setAnnouncementForm({ id: "", title: "", content: "", style: "banner", buttonText: "知道了", active: true, startsAt: "", endsAt: "" });
+      setAnnouncementMessage("公告已保存"); await loadAnnouncements();
+    } catch (error) { setAnnouncementMessage(error instanceof Error ? error.message : "保存公告失败"); }
+    finally { setAnnouncementBusy(false); }
+  }
+
+  async function deleteAnnouncement(item: Announcement) {
+    if (!window.confirm(`确定删除公告“${item.title}”吗？`)) return;
+    setAnnouncementBusy(true); setAnnouncementMessage("");
+    try {
+      const response = await fetch("/api/admin/announcements", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "删除公告失败");
+      setAnnouncementMessage("公告已删除"); await loadAnnouncements();
+    } catch (error) { setAnnouncementMessage(error instanceof Error ? error.message : "删除公告失败"); }
+    finally { setAnnouncementBusy(false); }
   }
 
   async function loadBriaSettings() {
@@ -312,7 +353,7 @@ export default function AdminPage() {
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
-    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "api", label: "API 配置" },
+    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "announcements", label: "站内公告" }, { id: "api", label: "API 配置" },
   ];
   const panel = "rounded-2xl border bg-card p-5 shadow-sm";
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -328,7 +369,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -381,6 +422,23 @@ export default function AdminPage() {
             {friendLinkMessage&&<p role="status" className="mt-3 text-sm">{friendLinkMessage}</p>}
           </div>
           <div className={panel}><h2 className="mb-4 font-semibold">友情链接列表</h2>{friendLinkBusy&&<p className="mb-3 text-sm text-muted-foreground">正在处理…</p>}{friendLinks.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 border-b py-3 last:border-0"><div className="min-w-0"><p className="font-medium">{item.name}</p><p className="break-all text-xs text-muted-foreground">{item.url}</p><p className="mt-1 text-xs text-muted-foreground">排序 {item.sortOrder} · {item.active?"已启用":"已隐藏"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setFriendLinkForm({...item,sortOrder:String(item.sortOrder)})}>编辑</button><button disabled={friendLinkBusy} className="text-red-600 underline" onClick={()=>deleteFriendLink(item)}>删除</button></div></div>)}{friendLinks.length===0&&!friendLinkBusy&&<p className="text-sm text-muted-foreground">暂无友情链接，请在上方添加。</p>}</div>
+        </div>}
+        {section === "announcements" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="mb-5"><h2 className="font-semibold">发布站内公告</h2><p className="mt-1 text-sm text-muted-foreground">公告会显示在公开首页和工作台。用户关闭后，同一条公告不会再次打扰；修改公告后会重新展示。</p></div>
+            <form onSubmit={saveAnnouncement} className="grid gap-4 md:grid-cols-2">
+              <label className="text-sm md:col-span-2">公告标题<input required maxLength={120} value={announcementForm.title} onChange={e=>setAnnouncementForm({...announcementForm,title:e.target.value})} placeholder="例如：系统维护通知" className={field}/></label>
+              <label className="text-sm md:col-span-2">公告内容<textarea required maxLength={5000} rows={5} value={announcementForm.content} onChange={e=>setAnnouncementForm({...announcementForm,content:e.target.value})} placeholder="输入公告正文，支持换行。" className={field}/></label>
+              <label className="text-sm">展示风格<select value={announcementForm.style} onChange={e=>setAnnouncementForm({...announcementForm,style:e.target.value as "banner"|"modal"})} className={field}><option value="banner">顶部横幅</option><option value="modal">弹窗公告</option></select></label>
+              <label className="text-sm">按钮文字<input required maxLength={30} value={announcementForm.buttonText} onChange={e=>setAnnouncementForm({...announcementForm,buttonText:e.target.value})} className={field}/></label>
+              <label className="text-sm">开始展示时间（可留空）<input type="datetime-local" value={announcementForm.startsAt} onChange={e=>setAnnouncementForm({...announcementForm,startsAt:e.target.value})} className={field}/></label>
+              <label className="text-sm">结束展示时间（可留空）<input type="datetime-local" value={announcementForm.endsAt} onChange={e=>setAnnouncementForm({...announcementForm,endsAt:e.target.value})} className={field}/></label>
+              <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={announcementForm.active} onChange={e=>setAnnouncementForm({...announcementForm,active:e.target.checked})}/>立即启用公告</label>
+              <div className="flex flex-wrap gap-2 md:col-span-2"><button disabled={announcementBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{announcementForm.id?"保存修改":"发布公告"}</button>{announcementForm.id&&<button type="button" onClick={()=>setAnnouncementForm({id:"",title:"",content:"",style:"banner",buttonText:"知道了",active:true,startsAt:"",endsAt:""})} className="rounded-lg border px-5 py-2.5 text-sm">取消编辑</button>}</div>
+            </form>
+            {announcementMessage&&<p role="status" className="mt-3 text-sm">{announcementMessage}</p>}
+          </div>
+          <div className={panel}><h2 className="mb-4 font-semibold">公告列表</h2>{announcementBusy&&<p className="mb-3 text-sm text-muted-foreground">正在处理…</p>}{announcements.map(item=><div key={item.id} className="flex flex-wrap items-start justify-between gap-3 border-b py-4 last:border-0"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{item.title}</p><span className="rounded-full bg-muted px-2 py-1 text-xs">{item.style==="banner"?"顶部横幅":"弹窗公告"}</span><span className={item.active?"text-xs text-green-600":"text-xs text-muted-foreground"}>{item.active?"已启用":"已停用"}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{item.content}</p><p className="mt-2 text-xs text-muted-foreground">开始：{item.startsAt?date(item.startsAt):"立即"} · 结束：{item.endsAt?date(item.endsAt):"长期"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setAnnouncementForm({...item,startsAt:item.startsAt?new Date(item.startsAt).toISOString().slice(0,16):"",endsAt:item.endsAt?new Date(item.endsAt).toISOString().slice(0,16):""})}>编辑</button><button disabled={announcementBusy} className="text-red-600 underline" onClick={()=>deleteAnnouncement(item)}>删除</button></div></div>)}{announcements.length===0&&!announcementBusy&&<p className="text-sm text-muted-foreground">暂无公告。</p>}</div>
         </div>}
         {section === "api" && <div className="space-y-5">
           <div className={panel}>

@@ -60,8 +60,6 @@ export default function App() {
   >([]);
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  const [accountInfo, setAccountInfo] = useState<{ balance: number; referralUrl: string; invitedCount: number } | null>(null);
-  const [copiedInvite, setCopiedInvite] = useState(false);
   const [processingError, setProcessingError] = useState("");
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
@@ -77,7 +75,6 @@ export default function App() {
       const res = await axios.get("/api/account/points");
       const balance = Number(res.data.balance) || 0;
       setPointsBalance(balance);
-      setAccountInfo((current) => current ? { ...current, balance } : current);
     } catch (error) {
       console.error("Failed to fetch points balance:", error);
     }
@@ -193,7 +190,6 @@ export default function App() {
     if (session) {
       fetchHistory();
       fetchPoints();
-      axios.get("/api/referrals").then((res) => setAccountInfo(res.data)).catch((error) => console.error("Failed to load points:", error));
     }
   }, [session]);
 
@@ -255,24 +251,6 @@ export default function App() {
 
       <main className="flex flex-col justify-center items-center min-h-[calc(100vh-70px)] w-full px-6 md:px-10 py-4 md:py-6">
         <ReferralPanel />
-        {accountInfo && (
-          <section className="mb-8 flex w-full max-w-4xl flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-              <div><p className="text-xs text-muted-foreground">{t("points")}</p><p className="text-2xl font-semibold tabular-nums">{accountInfo.balance}</p></div>
-              <div><p className="text-xs text-muted-foreground">{t("friendsInvited")}</p><p className="text-2xl font-semibold tabular-nums">{accountInfo.invitedCount}</p></div>
-            </div>
-            <Button variant="outline" onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(accountInfo.referralUrl);
-                setCopiedInvite(true);
-              } catch (error) {
-                console.error("Could not copy invite link:", error);
-              }
-            }}>
-              {copiedInvite ? t("copied") : t("copyLink")}
-            </Button>
-          </section>
-        )}
         <section className="flex flex-col justify-center items-center w-full min-h-100">
           {state === "idle" && (
             <div className="flex flex-col items-center gap-6 w-full">

@@ -36,7 +36,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
   const menuLink = "flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:bg-muted";
 
   return (
-    <div className="relative md:hidden">
+    <div className="relative xl:hidden">
       <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-header-menu" onClick={() => setOpen((value) => !value)} className="flex h-10 min-w-10 items-center justify-center rounded-xl border border-border/70 bg-background/80 text-foreground shadow-sm transition-all hover:bg-muted hover:shadow active:scale-95">
         {open ? <IconX className="size-5" /> : <IconDots className="size-6" />}
       </button>

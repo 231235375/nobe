@@ -15,7 +15,7 @@ CREATE UNIQUE INDEX "user_referralCode_key" ON "user"("referralCode");
 ALTER TABLE "processed_image"
   ADD COLUMN "taskId" TEXT;
 
-CREATE UNIQUE INDEX "processed_image_taskId_key" ON "processed_image"("taskId");
+CREATE UNIQUE INDEX "processed_image_userId_taskId_key" ON "processed_image"("userId", "taskId");
 
 CREATE TABLE "points_account" (
   "id" TEXT NOT NULL,

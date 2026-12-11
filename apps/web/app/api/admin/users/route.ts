@@ -84,6 +84,7 @@ export async function PATCH(request: Request) {
       const password = typeof body.password === "string" ? body.password : "";
       if (password.length < 8 || password.length > 128) return NextResponse.json({ error: "密码需为 8–128 位" }, { status: 400 });
       await auth.api.setUserPassword({ body: { userId, newPassword: password }, headers: await headers() });
+      await auth.api.revokeUserSessions({ body: { userId }, headers: await headers() });
       return NextResponse.json({ success: true });
     }
 

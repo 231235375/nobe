@@ -23,7 +23,7 @@ export default function HistoryCard({
   onToggleOriginal: () => void;
   onDeleteHistory: (id: string) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const displaySrc =
     isShowingOriginal && item.sourceUrl ? item.sourceUrl : item.resultUrl;
 
@@ -84,7 +84,7 @@ export default function HistoryCard({
             {item.originalName}
           </p>
           <p className="text-xs text-muted-foreground">
-            {new Date(item.createdAt).toLocaleString("en-GB", {
+            {new Date(item.createdAt).toLocaleString(language === "zh" ? "zh-CN" : "en-GB", {
               day: "2-digit",
               month: "2-digit",
               year: "numeric",
@@ -101,7 +101,8 @@ export default function HistoryCard({
             className="flex-1 cursor-pointer text-xs"
             onClick={async () => {
               try {
-                const response = await fetch(item.resultUrl);
+                const response = await fetch(item.resultUrl, { credentials: "same-origin", cache: "no-store" });
+                if (!response.ok) throw new Error(`Download failed (${response.status})`);
                 const blob = await response.blob();
                 const url = window.URL.createObjectURL(blob);
                 const link = document.createElement("a");
@@ -113,7 +114,7 @@ export default function HistoryCard({
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
-                window.URL.revokeObjectURL(url);
+                window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
               } catch (error) {
                 console.error("Failed to download image", error);
                 window.open(item.resultUrl, "_blank");

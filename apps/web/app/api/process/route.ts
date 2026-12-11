@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { getPhotoroomApiKey } from "@/lib/photoroom";
+import { getBriaApiKey } from "@/lib/bria";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
@@ -111,7 +111,7 @@ export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const apiKey = await getPhotoroomApiKey();
+  const apiKey = await getBriaApiKey();
   if (!apiKey) return NextResponse.json({ error: "Image processing is not configured yet." }, { status: 503 });
 
   try {
@@ -163,30 +163,39 @@ export async function POST(request: NextRequest) {
     await chargeOnePoint(session.user.id, taskId);
     charged = true;
 
-    const body = new FormData();
-    body.append("image_file", file, file.name);
-    body.append("format", "png");
-
-    const response = await fetch("https://sdk.photoroom.com/v1/segment", {
+    const response = await fetch("https://engine.prod.bria-api.com/v2/image/edit/remove_background", {
       method: "POST",
-      headers: { "x-api-key": apiKey },
-      body,
+      headers: { "api_token": apiKey, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        image: Buffer.from(await file.arrayBuffer()).toString("base64"),
+        model: "RMBG3",
+        preserve_alpha: true,
+        sync: true,
+      }),
       signal: AbortSignal.timeout(150000),
       cache: "no-store",
     });
 
     if (!response.ok) {
       const detail = await response.text().catch(() => "");
-      console.error("Photoroom API failed:", response.status, detail.slice(0, 500));
+      console.error("Bria RMBG 3.0 API failed:", response.status, detail.slice(0, 500));
       if (response.status === 429) throw new ProcessError("Image service is busy. Please try again shortly.", 429);
-      if (response.status === 401 || response.status === 403) throw new ProcessError("Image service authentication failed. Please contact support.", 502);
+      if (response.status === 401 || response.status === 403) throw new ProcessError("Bria API authentication failed. Please check the API Key in admin settings.", 502);
+      if (response.status === 413) throw new ProcessError("The image is too large for the image service.", 413);
       throw new ProcessError("Image processing failed. Your point will be refunded.", 502);
     }
 
-    const result = Buffer.from(await response.arrayBuffer());
+    const briaResponse = await response.json().catch(() => null) as { result?: { image_url?: string } } | null;
+    const resultUrl = briaResponse?.result?.image_url;
+    if (typeof resultUrl !== "string" || !resultUrl.startsWith("https://")) {
+      throw new ProcessError("Bria returned an invalid result URL.", 502);
+    }
+    const resultResponse = await fetch(resultUrl, { signal: AbortSignal.timeout(30000), cache: "no-store" });
+    if (!resultResponse.ok) throw new ProcessError("Unable to download the processed image from Bria.", 502);
+    const result = Buffer.from(await resultResponse.arrayBuffer());
     const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-    if (result.length < 8 || !result.subarray(0, 8).equals(pngSignature) || response.headers.get("content-type")?.includes("application/json")) {
-      throw new ProcessError("The image service returned an invalid result.", 502);
+    if (result.length < 8 || !result.subarray(0, 8).equals(pngSignature)) {
+      throw new ProcessError("Bria returned an invalid PNG result.", 502);
     }
 
     const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);

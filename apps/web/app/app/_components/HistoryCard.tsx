@@ -11,6 +11,7 @@ import {
 import { cn } from "@workspace/ui/lib/utils";
 import type { HistoryItem } from "@/app/app/page";
 import { useLanguage } from "@/components/language-provider";
+import ImageEditor from "@/components/ImageEditor";
 
 export default function HistoryCard({
   item,
@@ -28,6 +29,7 @@ export default function HistoryCard({
     isShowingOriginal && item.sourceUrl ? item.sourceUrl : item.resultUrl;
 
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const isLoading = loadedSrc !== displaySrc;
@@ -39,6 +41,7 @@ export default function HistoryCard({
   }, [displaySrc]);
 
   return (
+    <>
     <div className="flex flex-col justify-between border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow relative group">
       <div className="relative aspect-square w-full rounded-lg overflow-hidden border bg-accent/20 flex items-center justify-center mb-3">
         {isLoading && (
@@ -94,7 +97,7 @@ export default function HistoryCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 mt-2">
+        <div className="flex items-center gap-2 mt-2">\n          <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>{t("editImage")}</Button>
           <Button
             size="sm"
             variant="outline"
@@ -137,5 +140,7 @@ export default function HistoryCard({
         </div>
       </div>
     </div>
+    {editorOpen && <ImageEditor src={item.resultUrl} originalName={item.originalName} onClose={() => setEditorOpen(false)} />}
+    </>
   );
 }

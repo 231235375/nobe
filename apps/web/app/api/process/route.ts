@@ -163,30 +163,80 @@ export async function POST(request: NextRequest) {
     await chargeOnePoint(session.user.id, taskId);
     charged = true;
 
-    const response = await fetch("https://engine.prod.bria-api.com/v2/image/edit/remove_background", {
+    const imageBase64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+    const submitResponse = await fetch("https://engine.prod.bria-api.com/v2/image/edit/remove_background", {
       method: "POST",
       headers: { "api_token": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
-        image: Buffer.from(await file.arrayBuffer()).toString("base64"),
+        image: imageBase64,
         model: "RMBG3",
         preserve_alpha: true,
-        sync: true,
       }),
-      signal: AbortSignal.timeout(150000),
+      signal: AbortSignal.timeout(30000),
       cache: "no-store",
     });
 
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error("Bria RMBG 3.0 API failed:", response.status, detail.slice(0, 500));
-      if (response.status === 429) throw new ProcessError("Image service is busy. Please try again shortly.", 429);
-      if (response.status === 401 || response.status === 403) throw new ProcessError("Bria API authentication failed. Please check the API Key in admin settings.", 502);
-      if (response.status === 413) throw new ProcessError("The image is too large for the image service.", 413);
-      throw new ProcessError("Image processing failed. Your point will be refunded.", 502);
+    if (!submitResponse.ok) {
+      const detail = await submitResponse.text().catch(() => "");
+      console.error("Bria RMBG 3.0 submission failed:", submitResponse.status, detail.slice(0, 500));
+      if (submitResponse.status === 429) throw new ProcessError("Image service is busy. Please try again shortly.", 429);
+      if (submitResponse.status === 401 || submitResponse.status === 403) throw new ProcessError("Bria API authentication failed. Please check the API Key in admin settings.", 502);
+      if (submitResponse.status === 413) throw new ProcessError("The image is too large for the image service.", 413);
+      if (submitResponse.status === 415) throw new ProcessError("Bria only accepts JPEG, PNG and WEBP images.", 415);
+      throw new ProcessError("Image processing could not be started. Your point will be refunded.", 502);
     }
 
-    const briaResponse = await response.json().catch(() => null) as { result?: { image_url?: string } } | null;
-    const resultUrl = briaResponse?.result?.image_url;
+    const submission = await submitResponse.json().catch(() => null) as {
+      request_id?: string;
+      result?: { image_url?: string };
+    } | null;
+    let resultUrl = submission?.result?.image_url;
+
+    if (!resultUrl && submission?.request_id) {
+      const requestId = submission.request_id;
+      const deadline = Date.now() + 110000;
+      let completed = false;
+
+      while (Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        const statusResponse = await fetch(
+          `https://engine.prod.bria-api.com/v2/status/${encodeURIComponent(requestId)}`,
+          {
+            method: "GET",
+            headers: { "api_token": apiKey },
+            signal: AbortSignal.timeout(15000),
+            cache: "no-store",
+          },
+        );
+
+        if (!statusResponse.ok) {
+          const detail = await statusResponse.text().catch(() => "");
+          console.error("Bria RMBG 3.0 status check failed:", statusResponse.status, detail.slice(0, 300));
+          throw new ProcessError("Unable to check image processing status. Your point will be refunded.", 502);
+        }
+
+        const status = await statusResponse.json().catch(() => null) as {
+          status?: string;
+          result?: { image_url?: string };
+          error?: { message?: string };
+        } | null;
+
+        if (status?.status === "COMPLETED") {
+          resultUrl = status.result?.image_url;
+          completed = true;
+          break;
+        }
+        if (status?.status === "ERROR" || status?.status === "UNKNOWN") {
+          console.error("Bria RMBG 3.0 job failed:", requestId, status.error?.message || status.status);
+          throw new ProcessError("Bria could not process this image. Your point will be refunded.", 502);
+        }
+      }
+
+      if (!completed) {
+        throw new ProcessError("Image processing timed out. Your point will be refunded.", 504);
+      }
+    }
+
     if (typeof resultUrl !== "string" || !resultUrl.startsWith("https://")) {
       throw new ProcessError("Bria returned an invalid result URL.", 502);
     }

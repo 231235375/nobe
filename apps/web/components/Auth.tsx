@@ -181,16 +181,16 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
         <CardFooter>
           {type === "signin" ? (
             <p>
-              Don&apos;t have an account?{" "}
+              {t("noAccount")}{" "}
               <Link href="/signup" className="underline hover:cursor-pointer">
-                Sign Up
+                {t("signUp")}
               </Link>
             </p>
           ) : (
             <p>
               {t("alreadyAccount")}{" "}
               <Link href="/signin" className="underline hover:cursor-pointer">
-                Sign In
+                {t("signIn")}
               </Link>
             </p>
           )}

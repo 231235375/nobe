@@ -35,7 +35,25 @@ export const auth = betterAuth({
       return value;
     },
   },
+  session: {
+    // Keep sessions in both Redis and PostgreSQL so single-device revocation
+    // can enumerate and invalidate sessions across all app instances.
+    storeSessionInDatabase: true,
+  },
   databaseHooks: {
+    session: {
+      create: {
+        after: async (session, ctx) => {
+          const activeSessions = await ctx.context.internalAdapter.listSessions(session.userId);
+          const previousTokens = activeSessions
+            .filter((activeSession) => activeSession.token !== session.token)
+            .map((activeSession) => activeSession.token);
+          if (previousTokens.length > 0) {
+            await ctx.context.internalAdapter.deleteSessions(previousTokens);
+          }
+        },
+      },
+    },
     user: {
       create: {
         after: async (user) => {

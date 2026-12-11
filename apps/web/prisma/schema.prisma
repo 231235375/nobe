@@ -146,6 +146,8 @@ model SiteSetting {
   photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?
   pointsPerImage Int @default(1)
+  inviterRewardPoints Int @default(10)
+  inviteeRewardPoints Int @default(5)
   updatedAt   DateTime @updatedAt
 
   @@map("site_setting")

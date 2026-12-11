@@ -138,6 +138,7 @@ export default function App() {
 
         const form = new FormData();
         form.append("file", file);
+        form.append("taskId", crypto.randomUUID());
         const response = await axios.post("/api/process", form, {
           timeout: 180000,
           onUploadProgress: (event) => {

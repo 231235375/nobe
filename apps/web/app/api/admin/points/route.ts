@@ -80,7 +80,7 @@ export async function GET() {
     where: { id: "global" },
     create: { id: "global", pointsPerImage: 1, inviterRewardPoints: 10, inviteeRewardPoints: 5 },
     update: {},
-    select: { pointsPerImage: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, inviterRewardPoints: true, inviteeRewardPoints: true },
   });
   return NextResponse.json(settings);
 }
@@ -90,10 +90,12 @@ export async function PUT(request: NextRequest) {
   if ("error" in access) return access.error;
   const body = await request.json().catch(() => null);
   const pointsPerImage = Number(body?.pointsPerImage);
+  const briaPointsCost = Number(body?.briaPointsCost ?? pointsPerImage);
+  const nanoPointsCost = Number(body?.nanoPointsCost ?? 1);
   const inviterRewardPoints = Number(body?.inviterRewardPoints);
   const inviteeRewardPoints = Number(body?.inviteeRewardPoints);
-  if (!Number.isSafeInteger(pointsPerImage) || pointsPerImage < 0 || pointsPerImage > 10000) {
-    return NextResponse.json({ error: "每张图片消耗积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
+  if (!Number.isSafeInteger(briaPointsCost) || briaPointsCost < 0 || briaPointsCost > 10000 || !Number.isSafeInteger(nanoPointsCost) || nanoPointsCost < 0 || nanoPointsCost > 10000) {
+    return NextResponse.json({ error: "各 API 每张图片消耗积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
   }
   if (!Number.isSafeInteger(inviterRewardPoints) || inviterRewardPoints < 0 || inviterRewardPoints > 10000 ||
       !Number.isSafeInteger(inviteeRewardPoints) || inviteeRewardPoints < 0 || inviteeRewardPoints > 10000) {
@@ -101,9 +103,9 @@ export async function PUT(request: NextRequest) {
   }
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", pointsPerImage, inviterRewardPoints, inviteeRewardPoints },
-    update: { pointsPerImage, inviterRewardPoints, inviteeRewardPoints },
-    select: { pointsPerImage: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, inviterRewardPoints, inviteeRewardPoints },
+    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, inviterRewardPoints, inviteeRewardPoints },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, inviterRewardPoints: true, inviteeRewardPoints: true },
   });
   return NextResponse.json({ success: true, ...settings });
 }

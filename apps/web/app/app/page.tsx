@@ -63,11 +63,21 @@ export default function App() {
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
+  const [pointsBalance, setPointsBalance] = useState(0);
   const [showOriginalMap, setShowOriginalMap] = useState<
     Record<string, boolean>
   >({});
 
   const { data: session, isPending } = authClient.useSession();
+
+  const fetchPoints = async () => {
+    try {
+      const res = await axios.get("/api/account/points");
+      setPointsBalance(Number(res.data.balance) || 0);
+    } catch (error) {
+      console.error("Failed to fetch points balance:", error);
+    }
+  };
 
   const fetchHistory = async () => {
     setIsLoadingHistory(true);
@@ -154,6 +164,7 @@ export default function App() {
       }
 
       setProcessedImages(completed);
+      await fetchPoints();
       setProcessingState(null);
       setState("done");
     } catch (error) {
@@ -225,6 +236,7 @@ export default function App() {
             <div className="flex justify-center items-center gap-6">
               <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
+              <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
               <AvatarDropdown session={session} />
             </div>
           </div>

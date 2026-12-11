@@ -15,6 +15,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
+import Footer from "@/components/Footer";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
@@ -427,6 +428,7 @@ export default function App() {
           )}
         </section>
       </main>
+      <Footer showFriendLinks={false} alwaysShow />
     </>
   );
 }

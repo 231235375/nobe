@@ -6,7 +6,6 @@ import { useLanguage } from "@/components/language-provider";
 type ReferralData = {
   referralUrl: string;
   invitedCount: number;
-  transactions: { id: string; amount: number; type: string; createdAt: string }[];
 };
 
 export default function ReferralPanel() {
@@ -43,14 +42,6 @@ export default function ReferralPanel() {
 
   if (!data) return null;
 
-  const labels: Record<string, string> = {
-    signup_bonus: t("signupBonus"),
-    background_removal: t("processingCost"),
-    processing_refund: t("processingRefund"),
-    referral_reward: t("referralReward"),
-    referral_bonus: t("referralBonus"),
-    admin_adjustment: t("adminAdjustment"),
-  };
 
   return (
     <section className="w-full max-w-4xl rounded-xl border bg-card p-4 md:p-5">
@@ -79,19 +70,7 @@ export default function ReferralPanel() {
           </button>
         </div>
       </div>
-      {data.transactions?.length > 0 && (
-        <div className="mt-4 border-t pt-3">
-          <h3 className="mb-2 text-sm font-medium">{t("pointHistory")}</h3>
-          <div className="space-y-2">
-            {data.transactions.slice(0, 6).map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-muted-foreground">{labels[item.type] || item.type} · {new Date(item.createdAt).toLocaleDateString()}</span>
-                <span className={item.amount > 0 ? "font-semibold text-green-600" : "font-semibold"}>{item.amount > 0 ? "+" : ""}{item.amount}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+}
     </section>
   );
 }

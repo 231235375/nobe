@@ -61,6 +61,7 @@ export default function App() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [accountInfo, setAccountInfo] = useState<{ balance: number; referralUrl: string; invitedCount: number } | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
+  const [processingError, setProcessingError] = useState("");
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [pointsBalance, setPointsBalance] = useState(0);
@@ -73,7 +74,9 @@ export default function App() {
   const fetchPoints = async () => {
     try {
       const res = await axios.get("/api/account/points");
-      setPointsBalance(Number(res.data.balance) || 0);
+      const balance = Number(res.data.balance) || 0;
+      setPointsBalance(balance);
+      setAccountInfo((current) => current ? { ...current, balance } : current);
     } catch (error) {
       console.error("Failed to fetch points balance:", error);
     }
@@ -131,6 +134,7 @@ export default function App() {
 
   const uploadFiles = async (files: File[]) => {
     setIsUploading(true);
+    setProcessingError("");
     setUploadProgress(0);
     setTotalUploadCount(files.length);
     setCurrentUploadIndex(1);
@@ -169,6 +173,8 @@ export default function App() {
       setState("done");
     } catch (error) {
       console.error("Image processing failed:", error);
+      const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
+      setProcessingError(typeof message === "string" ? message : t("errorTitle"));
       setState("error");
     } finally {
       setIsUploading(false);
@@ -184,6 +190,7 @@ export default function App() {
   useEffect(() => {
     if (session) {
       fetchHistory();
+      fetchPoints();
       axios.get("/api/referrals").then((res) => setAccountInfo(res.data)).catch((error) => console.error("Failed to load points:", error));
     }
   }, [session]);
@@ -306,6 +313,7 @@ export default function App() {
                 className="hover:cursor-pointer"
                 onClick={() => {
                   setProcessedImages([]);
+                  setProcessingError("");
                   setProcessingState(null);
                   setState("idle");
                 }}
@@ -346,7 +354,7 @@ export default function App() {
             <div className="flex flex-col items-center gap-4">
               <IconAlertOctagon className="size-10 text-red-600" />
               <p className="text-lg font-medium">
-                {t("errorTitle")}
+                {processingError || t("errorTitle")}
               </p>
               <Button
                 variant="secondary"

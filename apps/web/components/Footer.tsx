@@ -6,7 +6,7 @@ import { IconArrowUpRight, IconLink } from "@tabler/icons-react";
 type FriendLink = { id: string; name: string; url: string };
 type SiteSettings = { footerText?: string; siteName?: string };
 
-export default function Footer({ showFriendLinks = true, alwaysShow = false }: { showFriendLinks?: boolean; alwaysShow?: boolean }) {
+export default function Footer({ showFriendLinks = true, alwaysShow = false, showOnMobile = false }: { showFriendLinks?: boolean; alwaysShow?: boolean; showOnMobile?: boolean }) {
   const [items, setItems] = useState<FriendLink[]>([]);
   const [footerText, setFooterText] = useState("");
 
@@ -24,7 +24,7 @@ export default function Footer({ showFriendLinks = true, alwaysShow = false }: {
   if (!alwaysShow && items.length === 0 && !footerText) return null;
 
   return (
-    <div className="relative left-1/2 w-screen -translate-x-1/2 hidden md:block">
+    <div className={`relative left-1/2 w-screen -translate-x-1/2 ${showOnMobile ? "block" : "hidden md:block"}`}>
       {showFriendLinks && items.length > 0 && (
         <section className="w-full border-t border-border/60 bg-background px-6 py-7">
           <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4">

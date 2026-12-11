@@ -13,5 +13,5 @@ export default function SiteLogo() {
       .catch(() => undefined);
     return () => { mounted = false; };
   }, []);
-  return <Image src={logoUrl} alt="Nobe" width={28} height={28} unoptimized className="size-7 object-contain" />;
+  return <Image src={logoUrl} alt="Nobe" width={240} height={80} unoptimized className="h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px]" />;
 }

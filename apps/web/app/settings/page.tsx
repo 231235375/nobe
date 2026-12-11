@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import { useLanguage } from "@/components/language-provider";
 import SiteHeader from "@/components/SiteHeader";
+import LanguageToggle from "@/components/LanguageToggle";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 export default function SettingsPage() {
   const router = useRouter();

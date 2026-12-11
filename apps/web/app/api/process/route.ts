@@ -168,8 +168,8 @@ export async function POST(request: NextRequest) {
     if (previousImage) {
       return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt, expiresAt: getImageExpiresAt(previousImage.createdAt).toISOString() } });
     }
-    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { pointsPerImage: true } });
-    const pointsCost = pointSettings?.pointsPerImage ?? 1;
+    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { pointsPerImage: true, briaPointsCost: true } });
+    const pointsCost = pointSettings?.briaPointsCost ?? pointSettings?.pointsPerImage ?? 1;
     await chargePoints(session.user.id, taskId, pointsCost);
     chargedPoints = pointsCost;
 

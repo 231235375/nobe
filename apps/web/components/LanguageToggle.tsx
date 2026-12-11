@@ -34,7 +34,7 @@ export default function LanguageToggle() {
         aria-label="Select language"
         onClick={() => setOpen((value) => !value)}
         onFocus={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-2 px-1 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:text-primary"
+        className="inline-flex h-9 items-center gap-2 rounded-xl border border-border/70 bg-background px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-border hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <IconLanguage aria-hidden="true" size={19} stroke={1.8} />
         <span>{current.label}</span>

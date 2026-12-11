@@ -69,8 +69,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
               </div>
             )}
             <div className="mt-3 space-y-2 border-t pt-3">
-              <div className="flex items-center justify-between rounded-xl bg-muted/40 px-3 py-2.5">
-                <span className="flex items-center gap-2 text-sm font-semibold"><span className="grid size-7 place-items-center rounded-lg bg-primary/10 text-xs font-bold text-primary">文A</span><span>切换语言 / Language</span></span>
+              <div className="flex items-center justify-end rounded-xl bg-muted/40 px-3 py-2.5">
                 <LanguageToggle />
               </div>
               <div className="flex items-center justify-between rounded-xl px-3 py-2.5">

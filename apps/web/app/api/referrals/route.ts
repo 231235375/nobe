@@ -78,6 +78,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Failed to apply referral code:", error);
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+      return NextResponse.json({ error: "A referral code has already been applied to this account" }, { status: 409 });
+    }
     return NextResponse.json({ error: "Unable to apply referral code" }, { status: 500 });
   }
 }

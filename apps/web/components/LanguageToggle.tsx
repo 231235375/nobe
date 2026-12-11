@@ -5,11 +5,11 @@ import { useLanguage, type Language } from "@/components/language-provider";
 
 const languages: { code: Language; label: string; nativeName: string }[] = [
   { code: "zh", label: "简体中文", nativeName: "中文" },
-  { code: "en", label: "English", nativeName: "EN" },
+  { code: "en", label: "English", nativeName: "English" },
   { code: "ja", label: "日本語", nativeName: "日本語" },
   { code: "ko", label: "한국어", nativeName: "한국어" },
-  { code: "fr", label: "Français", nativeName: "FR" },
-  { code: "de", label: "Deutsch", nativeName: "DE" },
+  { code: "fr", label: "Français", nativeName: "Français" },
+  { code: "de", label: "Deutsch", nativeName: "Deutsch" },
 ];
 
 export default function LanguageToggle() {

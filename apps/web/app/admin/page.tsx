@@ -303,7 +303,7 @@ export default function AdminPage() {
                 <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showOnMobile} onChange={e=>setNavigationForm({...navigationForm,showOnMobile:e.target.checked})}/>在手机版菜单显示</label>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.active} onChange={e=>setNavigationForm({...navigationForm,active:e.target.checked})}/>启用导航</label>
               </div>
-              <div className="flex gap-2 md:col-span-2"><button disabled={navigationBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{navigationForm.id?"保存修改":"添加导航"}</button>{navigationForm.id&&<button type="button" onClick={()=>setNavigationForm({id:"",label:"",url:"",parentId:"",sortOrder:"0",showOnHome:true,showInApp:false,active:true})} className="rounded-lg border px-5 py-2.5 text-sm">取消编辑</button>}</div>
+              <div className="flex gap-2 md:col-span-2"><button disabled={navigationBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{navigationForm.id?"保存修改":"添加导航"}</button>{navigationForm.id&&<button type="button" onClick={()=>setNavigationForm({id:"",label:"",url:"",parentId:"",sortOrder:"0",showOnHome:true,showInApp:false,showOnMobile:true,active:true})} className="rounded-lg border px-5 py-2.5 text-sm">取消编辑</button>}</div>
             </form>
             {navigationMessage&&<p role="status" className="mt-3 text-sm">{navigationMessage}</p>}
           </div>

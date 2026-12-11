@@ -97,7 +97,8 @@ export default function HistoryCard({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 mt-2">\n          <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>{t("editImage")}</Button>
+        <div className="flex items-center gap-2 mt-2">
+          <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>{t("editImage")}</Button>
           <Button
             size="sm"
             variant="outline"

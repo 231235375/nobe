@@ -281,9 +281,13 @@ export default function App() {
         <section className="flex flex-col items-center w-full max-w-6xl min-h-100">
           {state === "idle" && (
             <div className="flex flex-col items-stretch gap-7 w-full max-w-5xl">
-              <div className="text-center space-y-2">
-                <p className="text-xl font-semibold tracking-tight">{t("addImages")}</p>
-                <p className="text-sm text-muted-foreground">Choose the AI engine that fits your image.</p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div className="space-y-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE CREATIVE STUDIO</div>
+                  <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("addImages")}</h1>
+                  <p className="max-w-xl text-sm leading-6 text-muted-foreground">A focused workspace for clean cutouts, precise details and beautiful results.</p>
+                </div>
+                <div className="flex items-center gap-2 self-start rounded-xl border bg-card/70 px-3 py-2 text-xs text-muted-foreground shadow-sm sm:self-auto"><IconShieldCheck size={16} className="text-emerald-500" /><span>Private workspace</span><span className="mx-1 h-3 w-px bg-border" /><span>{t("points")}: <strong className="text-foreground">{pointsBalance}</strong></span></div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">
@@ -294,8 +298,8 @@ export default function App() {
                   className={cn(
                     "group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300",
                     selectedEngine === "bria"
-                      ? "border-foreground bg-muted/70 shadow-sm ring-1 ring-foreground/10"
-                      : "border-border bg-card hover:border-foreground/30 hover:bg-muted/30"
+                      ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
+                      : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -320,8 +324,8 @@ export default function App() {
                   className={cn(
                     "group relative rounded-2xl border p-5 text-left transition-all duration-200",
                     selectedEngine === "nano"
-                      ? "border-foreground bg-muted/70 shadow-sm ring-1 ring-foreground/10"
-                      : "border-border bg-card hover:border-foreground/30 hover:bg-muted/30"
+                      ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
+                      : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">

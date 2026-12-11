@@ -15,7 +15,6 @@ import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/language-provider";
-import ReferralPanel from "@/components/ReferralPanel";
 import {
   IconCloudUpload,
   IconDots,
@@ -244,6 +243,7 @@ export default function App() {
               <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
+              <Link href="/referrals" className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">{t("inviteFriends")}</Link>
               <Link href="/admin" className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">{t("adminTitle")}</Link>
               <AvatarDropdown session={session} />
             </div>
@@ -252,7 +252,6 @@ export default function App() {
       </header>
 
       <main className="flex flex-col justify-center items-center min-h-[calc(100vh-70px)] w-full px-6 md:px-10 py-4 md:py-6">
-        <ReferralPanel />
         <section className="mt-6 w-full max-w-4xl rounded-xl border bg-card p-4 md:p-5">
           <h2 className="mb-3 font-semibold">{t("pointHistory")}</h2>
           {pointsHistory.length === 0 ? (

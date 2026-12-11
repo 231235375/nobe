@@ -15,6 +15,9 @@ export default function AccountPage() {
   const { t } = useLanguage();
   const { data: session, isPending } = authClient.useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [pointsBalance, setPointsBalance] = useState(0);
+  const [pointsHistory, setPointsHistory] = useState<{ id: string; amount: number; type: string; description: string | null; createdAt: string }[]>([]);
+  const [pointsError, setPointsError] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -24,6 +27,19 @@ export default function AccountPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  async function loadPoints() {
+    try {
+      const response = await fetch("/api/account/points", { cache: "no-store" });
+      if (!response.ok) throw new Error("无法加载积分记录");
+      const data = await response.json();
+      setPointsBalance(Number(data.balance) || 0);
+      setPointsHistory(Array.isArray(data.transactions) ? data.transactions : []);
+      setPointsError("");
+    } catch (error) {
+      setPointsError(error instanceof Error ? error.message : "无法加载积分记录");
+    }
+  }
 
   async function loadProfile() {
     const response = await fetch("/api/account/profile", { cache: "no-store" });
@@ -35,7 +51,10 @@ export default function AccountPage() {
 
   useEffect(() => {
     if (!isPending && !session) router.replace("/signin");
-    if (session) loadProfile().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "无法加载账户信息"));
+    if (session) {
+      loadProfile().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "无法加载账户信息"));
+      loadPoints();
+    }
   }, [isPending, session, router]);
 
   async function save(event: FormEvent) {
@@ -118,6 +137,50 @@ export default function AccountPage() {
           <Button type="submit" disabled={busy || name.trim() === profile?.name}>{busy ? "保存中…" : "保存资料"}</Button>
           {message && <p role="status" className="text-sm">{message}</p>}
         </form>
+      </section>
+
+      <section className="mt-6 rounded-2xl border bg-background p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">{t("pointHistory")}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">当前可用积分</p>
+          </div>
+          <div className="rounded-xl bg-muted/60 px-5 py-3 text-right">
+            <p className="text-xs text-muted-foreground">积分余额</p>
+            <p className="text-2xl font-bold">{pointsBalance}</p>
+          </div>
+        </div>
+        <div className="mt-5">
+          {pointsError ? (
+            <p role="alert" className="text-sm text-red-600">{pointsError}</p>
+          ) : pointsHistory.length === 0 ? (
+            <p className="py-4 text-sm text-muted-foreground">暂无积分记录</p>
+          ) : (
+            <div className="divide-y">
+              {pointsHistory.map((entry) => {
+                const label = entry.type === "signup_bonus" ? t("signupBonus")
+                  : entry.type === "background_removal" ? t("processingCost")
+                  : entry.type === "processing_refund" ? t("processingRefund")
+                  : entry.type === "referral_reward" ? t("referralReward")
+                  : entry.type === "referral_bonus" ? t("referralBonus")
+                  : entry.type === "admin_adjustment" ? t("adminAdjustment")
+                  : entry.type;
+                return (
+                  <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                    <div className="min-w-0">
+                      <p className="font-medium">{label}</p>
+                      <p className="text-xs text-muted-foreground">{entry.description || new Date(entry.createdAt).toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(entry.createdAt).toLocaleString()}</p>
+                    </div>
+                    <span className={entry.amount > 0 ? "shrink-0 font-semibold text-green-600" : "shrink-0 font-semibold"}>
+                      {entry.amount > 0 ? "+" : ""}{entry.amount}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
 
       <section className="mt-6 rounded-2xl border bg-background p-6">

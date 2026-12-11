@@ -25,6 +25,9 @@ import {
   IconHistory,
   IconTrash,
   IconPlus,
+  IconSparkles,
+  IconCpu,
+  IconShieldCheck,
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -246,7 +249,7 @@ export default function App() {
     <>
       <header className="sticky top-0 z-50 w-full px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md">
         <div className="flex justify-center items-center w-full">
-          <div className="flex justify-between items-center w-full max-w-4xl">
+          <div className="flex justify-between items-center w-full max-w-6xl">
             <Link
               href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
@@ -274,22 +277,22 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex flex-col justify-center items-center min-h-[calc(100vh-70px)] w-full px-6 md:px-10 py-4 md:py-6">
-        <section className="flex flex-col justify-center items-center w-full min-h-100">
+      <main className="relative isolate flex flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-10 py-8 md:py-12">
+        <section className="flex flex-col items-center w-full max-w-6xl min-h-100">
           {state === "idle" && (
-            <div className="flex flex-col items-center gap-7 w-full max-w-3xl">
+            <div className="flex flex-col items-stretch gap-7 w-full max-w-5xl">
               <div className="text-center space-y-2">
                 <p className="text-xl font-semibold tracking-tight">{t("addImages")}</p>
                 <p className="text-sm text-muted-foreground">Choose the AI engine that fits your image.</p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">
                 <button
                   type="button"
                   onClick={() => setSelectedEngine("bria")}
                   aria-pressed={selectedEngine === "bria"}
                   className={cn(
-                    "group relative rounded-2xl border p-5 text-left transition-all duration-200",
+                    "group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300",
                     selectedEngine === "bria"
                       ? "border-foreground bg-muted/70 shadow-sm ring-1 ring-foreground/10"
                       : "border-border bg-card hover:border-foreground/30 hover:bg-muted/30"
@@ -297,7 +300,7 @@ export default function App() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-base font-semibold">Bria RMBG 3.0</div>
+                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><IconCpu size={19} /></span>Bria RMBG 3.0</div>
                       <p className="mt-1 text-sm text-muted-foreground">Fast, one-click background removal</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "bria" ? "border-foreground" : "border-muted-foreground/50")}>
@@ -323,7 +326,7 @@ export default function App() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-base font-semibold">Nano Banana 3</div>
+                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>Nano Banana 3</div>
                       <p className="mt-1 text-sm text-muted-foreground">AI-assisted precision cutout</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>
@@ -338,16 +341,16 @@ export default function App() {
               </div>
 
               {selectedEngine === "bria" ? (
-                <div className="flex flex-col items-center gap-5 w-full">
+                <div className="flex flex-col items-center gap-4 w-full rounded-2xl border border-dashed border-primary/25 bg-card/55 p-4 sm:p-6">
                   <FileSelector
                     filesListRef={filesListRef}
                     setState={setState}
                     className="w-full max-w-lg"
                   />
-                  <p className="text-xs text-muted-foreground">Bria keeps the current one-click workflow.</p>
+                  <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> Original details preserved</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> One-click AI processing</span></div>
                 </div>
               ) : (
-                <div className="w-full rounded-2xl border bg-card p-5 sm:p-6 space-y-6">
+                <div className="w-full rounded-2xl border border-primary/15 bg-card/80 p-5 shadow-xl shadow-primary/[0.03] backdrop-blur sm:p-7 space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">Nano Banana 3 · Advanced settings</h3>
@@ -435,7 +438,7 @@ export default function App() {
           )}
 
           {state === "processing" && (
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex w-full max-w-xl flex-col items-center gap-5 rounded-3xl border bg-card/80 px-6 py-12 text-center shadow-xl shadow-primary/5 backdrop-blur">
               {processingState === "uploading" && (
                 <IconCloudUpload className="size-10 animate-bounce text-gray-800 dark:text-gray-200" />
               )}
@@ -457,7 +460,7 @@ export default function App() {
           )}
 
           {state === "done" && (
-            <div className="flex flex-col items-center gap-6 w-full">
+            <div className="flex w-full flex-col items-center gap-6 rounded-3xl border border-emerald-500/20 bg-card/75 p-5 shadow-xl shadow-emerald-500/5 sm:p-8">
               <p className="text-lg font-medium">{t("done")}</p>
               <Button
                 variant="secondary"
@@ -522,8 +525,8 @@ export default function App() {
           )}
         </section>
 
-        <section className="flex flex-col items-center w-full max-w-4xl py-12 border-t mt-12">
-          <div className="flex items-center justify-between w-full mb-8">
+        <section className="mt-16 flex w-full max-w-6xl flex-col items-center border-t border-border/70 py-10 sm:mt-20 sm:py-14">
+          <div className="mb-7 flex w-full items-center justify-between gap-4">
             <div className="flex items-center gap-1.5">
               <IconHistory className="size-5 text-primary" />
               <h2 className="text-xl">{t("processedImages")} ({history.length})</h2>
@@ -551,7 +554,7 @@ export default function App() {
               <IconLoader className="size-8 animate-spin text-muted-foreground" />
             </div>
           ) : history.length === 0 ? (
-            <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-xl w-full text-center text-muted-foreground">
+            <div className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/40 p-12 text-center text-muted-foreground">
               <IconHistory className="size-10 mb-2 opacity-50" />
               <p className="font-medium">{t("noHistory")}</p>
               <p className="text-sm mt-1">
@@ -559,7 +562,7 @@ export default function App() {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
+            <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {history.map((item) => (
                 <HistoryCard
                   key={item.id}

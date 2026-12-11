@@ -129,3 +129,15 @@ model Invitation {
   @@index([inviterId, createdAt])
   @@map("invitation")
 }
+
+
+model SiteSetting {
+  id          String   @id @default("global")
+  siteName    String   @default("Nobe")
+  description String   @default("Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.")
+  keywords    String   @default("AI background remover, background removal, transparent PNG, image editing")
+  footerText  String   @default("Powered by Nobe")
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_setting")
+}

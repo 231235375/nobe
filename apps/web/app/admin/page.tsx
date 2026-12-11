@@ -7,7 +7,8 @@ import SiteLogo from "@/components/SiteLogo";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 
 type Overview = {
-  stats: { users: number; processedImages: number; invitations: number; outstandingPoints: number };
+  stats: { users: number; processedImages: number; invitations: number; outstandingPoints: number; totalPointsConsumed: number };
+  modelUsage: { apiModel: string; name: string; calls: number; pointsConsumed: number }[];
   recentUsers: { id: string; name: string; email: string; role: string; createdAt: string }[];
   recentImages: { id: string; originalName: string; userId: string; createdAt: string }[];
   recentInvitations: { id: string; status: string; createdAt: string; rewardedAt: string | null; inviter: { email: string }; invitedUser: { email: string } }[];
@@ -493,7 +494,7 @@ export default function AdminPage() {
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
         <div className="mb-7"><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Nobe / Admin</p><h1 className="mt-2 text-2xl font-bold">{nav.find(x => x.id === section)?.label}</h1></div>
-        {section === "overview" && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["用户总数",data.stats.users],["处理图片",data.stats.processedImages],["邀请总数",data.stats.invitations],["积分余额总量",data.stats.outstandingPoints]].map(([label,value]) => <div className={panel} key={String(label)}><p className="text-sm text-muted-foreground">{label}</p><p className="mt-3 text-3xl font-semibold">{value}</p></div>)}</div>}
+        {section === "overview" && <div className="space-y-5"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">{[["用户总数",data.stats.users],["处理图片",data.stats.processedImages],["邀请总数",data.stats.invitations],["积分余额总量",data.stats.outstandingPoints],["总消耗积分",data.stats.totalPointsConsumed]].map(([label,value]) => <div className={panel} key={String(label)}><p className="text-sm text-muted-foreground">{label}</p><p className="mt-3 text-3xl font-semibold">{Number(value).toLocaleString()}</p></div>)}</div><div className={panel}><div className="mb-4"><h2 className="font-semibold">API 模型使用统计</h2><p className="mt-1 text-sm text-muted-foreground">统计成功处理次数及扣除退款后的实际积分消耗。</p></div>{data.modelUsage.length===0?<p className="text-sm text-muted-foreground">暂无 API 调用记录。</p>:<div className="grid gap-3 md:grid-cols-2">{data.modelUsage.map(model=><div key={model.apiModel} className="rounded-xl border bg-muted/20 p-4"><p className="font-semibold">{model.name}</p><div className="mt-4 grid grid-cols-2 gap-3"><div><p className="text-xs text-muted-foreground">成功调用次数</p><p className="mt-1 text-2xl font-semibold">{model.calls.toLocaleString()}</p></div><div><p className="text-xs text-muted-foreground">实际消耗积分</p><p className="mt-1 text-2xl font-semibold">{model.pointsConsumed.toLocaleString()}</p></div></div></div>)}</div>}</div></div>}
         {section === "users" && <div className="space-y-5">
           <div className={panel}>
             <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">用户列表</h2><p className="mt-1 text-sm text-muted-foreground">共 {userTotal} 个账户，可按 UID、昵称或邮箱搜索。</p></div><form className="flex gap-2" onSubmit={e=>{e.preventDefault();loadUsers(1);}}><input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="搜索 UID / 昵称 / 邮箱" className="w-56 max-w-full rounded-lg border bg-background px-3 py-2 text-sm"/><button className="rounded-lg bg-[#111] px-4 py-2 text-sm text-white">搜索</button></form></div>

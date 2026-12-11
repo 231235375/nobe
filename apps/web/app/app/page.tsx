@@ -56,7 +56,7 @@ export default function App() {
   const filesListRef = useRef<File[]>([]);
 
   const [processedImages, setProcessedImages] = useState<
-    { src: string; originalName: string }[]
+    { src: string; originalSrc?: string; originalName: string }[]
   >([]);
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -162,7 +162,7 @@ export default function App() {
 
         const image = response.data.image;
         if (!image?.resultUrl) throw new Error("The processing service returned no image.");
-        completed.push({ src: image.resultUrl, originalName: image.originalName || file.name });
+        completed.push({ src: image.resultUrl, originalSrc: image.sourceUrl, originalName: image.originalName || file.name });
         setProcessedImages([...completed]);
       }
 
@@ -345,6 +345,7 @@ export default function App() {
                   <ProcessedImageCard
                     key={src}
                     src={src}
+                    originalSrc={processedImages.find((image) => image.src === src)?.originalSrc}
                     originalName={originalName}
                   />
                 ))}

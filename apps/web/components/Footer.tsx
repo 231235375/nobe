@@ -1,28 +1,31 @@
 "use client";
 
-import Link from "next/link";
-import { IconBrandGithub } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
-import { useLanguage } from "@/components/language-provider";
+
+type FriendLink = { id: string; name: string; url: string };
 
 export default function Footer() {
-  const { t } = useLanguage();
-  const [footerText, setFooterText] = useState(t("footer"));
+  const [items, setItems] = useState<FriendLink[]>([]);
+
   useEffect(() => {
-    fetch("/api/site-settings", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((data) => { if (data?.footerText) setFooterText(data.footerText); }).catch(() => undefined);
+    fetch("/api/friend-links", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => setItems(Array.isArray(data?.items) ? data.items : []))
+      .catch(() => setItems([]));
   }, []);
+
+  if (items.length === 0) return null;
+
   return (
-    <footer className="flex flex-col justify-center items-center gap-2 px-6 py-4 w-full text-sm border-t text-gray-700 dark:text-gray-300">
-      <div>{footerText}</div>
-      <Link
-        href="https://github.com/231235375/nobe"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-center gap-1 underline"
-      >
-        <IconBrandGithub className="size-3.5" />
-        <span>231235375/nobe</span>
-      </Link>
+    <footer className="hidden md:flex w-full flex-col items-center justify-center border-t px-6 py-5 text-sm text-muted-foreground">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider">友情链接</h2>
+      <nav aria-label="友情链接" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+        {items.map((item) => (
+          <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground hover:underline">
+            {item.name}
+          </a>
+        ))}
+      </nav>
     </footer>
   );
 }

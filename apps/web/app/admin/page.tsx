@@ -89,10 +89,10 @@ export default function AdminPage() {
           </section>
 
           <section className="mt-8 rounded-xl border p-5">
-            <h2 className="mb-4 font-semibold">{t("adjustPoints")}</h2>
+            <h2 className="mb-4 font-semibold">{t("adminAdjustPoints")}</h2>
             <form onSubmit={submitAdjustment} className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-sm">
-                {t("targetUserId")}
+                {t("userId")}
                 <input required value={userId} onChange={(event) => setUserId(event.target.value)} className="h-10 rounded-md border bg-background px-3" />
               </label>
               <label className="flex flex-col gap-1 text-sm">
@@ -104,7 +104,7 @@ export default function AdminPage() {
                 <input required maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} className="h-10 rounded-md border bg-background px-3" />
               </label>
               <div className="flex items-center gap-3 sm:col-span-2">
-                <button type="submit" disabled={adjusting} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{adjusting ? t("loading") : t("submitAdjustment")}</button>
+                <button type="submit" disabled={adjusting} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{adjusting ? t("loading") : t("applyAdjustment")}</button>
                 {adjustMessage && <p role="status" className="text-sm text-muted-foreground">{adjustMessage}</p>}
               </div>
             </form>

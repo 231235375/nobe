@@ -40,7 +40,7 @@ async function chargeOnePoint(userId: string, taskId: string) {
         userId,
         amount: -1,
         type: "background_removal",
-        transactionKey: `process:${taskId}`,
+        transactionKey: `process:${userId}:${taskId}`,
       },
     });
   });
@@ -92,7 +92,7 @@ async function rewardReferralAfterFirstSuccessfulProcess(tx: Prisma.TransactionC
 
 async function refundOnePoint(userId: string, taskId: string) {
   await prisma.$transaction(async (tx) => {
-    const key = `refund:process:${taskId}`;
+    const key = `refund:process:${userId}:${taskId}`;
     const existing = await tx.pointsTransaction.findUnique({ where: { transactionKey: key } });
     if (existing) return;
     await tx.pointsAccount.update({
@@ -140,7 +140,7 @@ export async function POST(request: NextRequest) {
 
     const submittedTaskId = form.get("taskId");
     taskId = typeof submittedTaskId === "string" && /^[a-zA-Z0-9_-]{8,128}$/.test(submittedTaskId) ? submittedTaskId : randomUUID();
-    const previousImage = await prisma.processedImage.findFirst({ where: { id: taskId, userId: session.user.id } });
+    const previousImage = await prisma.processedImage.findFirst({ where: { userId: session.user.id, taskId } });
     if (previousImage) {
       return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt } });
     }
@@ -175,8 +175,9 @@ export async function POST(request: NextRequest) {
 
     const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
     await mkdir(userDir, { recursive: true });
-    sourcePath = path.join(userDir, taskId + "-source" + extensionFor(file));
-    resultPath = path.join(userDir, taskId + "-result.png");
+    const imageId = randomUUID();
+    sourcePath = path.join(userDir, imageId + "-source" + extensionFor(file));
+    resultPath = path.join(userDir, imageId + "-result.png");
 
     await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
     await writeFile(resultPath, result, { flag: "wx" });
@@ -184,12 +185,12 @@ export async function POST(request: NextRequest) {
     const image = await prisma.$transaction(async (tx) => {
       const savedImage = await tx.processedImage.create({
         data: {
-          id: taskId,
+          id: imageId,
           taskId,
           userId: session.user.id,
           originalName: file.name.slice(0, 255),
-          sourceUrl: `/api/images/${taskId}?variant=source`,
-          resultUrl: `/api/images/${taskId}?variant=result`,
+          sourceUrl: `/api/images/${imageId}?variant=source`,
+          resultUrl: `/api/images/${imageId}?variant=result`,
         },
       });
       await rewardReferralAfterFirstSuccessfulProcess(tx, session.user.id);

@@ -39,6 +39,10 @@ export const auth = betterAuth({
       create: {
         after: async (user) => {
           await prisma.$transaction(async (tx) => {
+            const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+            if (adminEmail && user.email.toLowerCase() === adminEmail) {
+              await tx.user.update({ where: { id: user.id }, data: { role: "admin" } });
+            }
             await tx.pointsAccount.upsert({
               where: { userId: user.id },
               create: { userId: user.id, balance: 10 },

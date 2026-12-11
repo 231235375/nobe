@@ -41,6 +41,7 @@ export type HistoryItem = {
   sourceUrl: string;
   resultUrl: string;
   createdAt: string;
+  expiresAt: string;
 };
 
 export default function App() {
@@ -57,7 +58,7 @@ export default function App() {
   const filesListRef = useRef<File[]>([]);
 
   const [processedImages, setProcessedImages] = useState<
-    { src: string; originalSrc?: string; originalName: string }[]
+    { src: string; originalSrc?: string; originalName: string; expiresAt: string }[]
   >([]);
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -166,7 +167,7 @@ export default function App() {
 
         const image = response.data.image;
         if (!image?.resultUrl) throw new Error("The processing service returned no image.");
-        completed.push({ src: image.resultUrl, originalSrc: image.sourceUrl, originalName: image.originalName || file.name });
+        completed.push({ src: image.resultUrl, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt: image.expiresAt || new Date(new Date(image.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() });
         setProcessedImages([...completed]);
       }
 
@@ -489,12 +490,13 @@ export default function App() {
                         : "896px",
                 }}
               >
-                {processedImages.map(({ src, originalSrc, originalName }) => (
+                {processedImages.map(({ src, originalSrc, originalName, expiresAt }) => (
                   <ProcessedImageCard
                     key={src}
                     src={src}
                     originalSrc={originalSrc}
                     originalName={originalName}
+                    expiresAt={expiresAt}
                   />
                 ))}
               </div>

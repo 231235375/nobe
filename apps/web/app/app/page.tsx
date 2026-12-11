@@ -245,6 +245,7 @@ export default function App() {
               <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
+              <Link href="/admin" className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">{t("adminTitle")}</Link>
               <AvatarDropdown session={session} />
             </div>
           </div>

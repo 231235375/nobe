@@ -31,11 +31,11 @@ export default function LanguageToggle() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Select language"
-        onClick={() => setOpen(true)}
+        onClick={() => setOpen((value) => !value)}
         onFocus={() => setOpen(true)}
-        className="inline-flex h-9 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-9 items-center gap-2 px-1 text-sm font-medium text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:text-primary"
       >
-        <span aria-hidden="true" className="text-sm font-bold tracking-tight">文/A</span>
+        <span aria-hidden="true" className="text-[13px] font-bold tracking-tight leading-none">文/A</span>
         <span>{current.label}</span>
         <svg aria-hidden="true" viewBox="0 0 12 12" className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

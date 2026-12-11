@@ -15,7 +15,11 @@ export default function DynamicNavigation({ surface }: { surface: "home" | "app"
     return () => { active = false; };
   }, [surface]);
 
-  const visibleItems = surface === "app" ? items.filter((item) => item.url !== "/") : items;
+  const isHomeLink = (url: string) => {
+    const normalized = url.trim().replace(/\\/$/, "").toLowerCase();
+    return normalized === "" || normalized === "/" || normalized === "https://www.nobe.cc" || normalized === "https://nobe.cc";
+  };
+  const visibleItems = surface === "app" ? items.filter((item) => !isHomeLink(item.url) && item.label.trim().toLowerCase() !== "nobe") : items;
   const roots = visibleItems.filter((item) => !item.parentId);
   if (!roots.length) return null;
   const linkClass = "whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";

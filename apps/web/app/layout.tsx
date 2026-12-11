@@ -20,6 +20,8 @@ const geistMono = Geist_Mono({
   variable: "--font-mono",
 });
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await prisma.siteSetting.findUnique({ where: { id: "global" } }).catch(() => null);
   const siteName = settings?.siteName || "Nobe";

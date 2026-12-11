@@ -45,7 +45,7 @@ export async function GET() {
     prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaDisplayName: true, nanoDisplayName: true } }),
   ]);
 
-  const modelKeys = new Set([...modelImages.map((item) => item.apiModel), ...modelPointTotals.map((item) => item.apiModel).filter((item): item is string => item !== null)]);
+  const modelKeys = new Set(["bria_rmbg_3", "nano_banana_3", ...modelImages.map((item) => item.apiModel), ...modelPointTotals.map((item) => item.apiModel).filter((item): item is string => item !== null)]);
   const modelNames: Record<string, string> = {
     bria_rmbg_3: modelSettings?.briaDisplayName ?? "Bria RMBG 3.0",
     nano_banana_3: modelSettings?.nanoDisplayName ?? "Nano Banana 3",

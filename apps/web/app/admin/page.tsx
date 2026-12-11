@@ -418,7 +418,7 @@ export default function AdminPage() {
             <h2 className="font-semibold">网站 Logo</h2>
             <p className="mt-1 text-sm text-muted-foreground">建议尺寸：1200 × 400 像素（横向 3:1，包含图形和品牌文字的完整 Logo）；支持 PNG、JPG、WEBP，文件最大 5MB。推荐使用透明背景 PNG。上传图片会完整替换网站原有图标和旁边的“Nobe”文字。</p>
             <div className="mt-4 flex flex-wrap items-center gap-5">
-              <div className="grid size-20 place-items-center rounded-xl border bg-muted/40 p-2">{settings.logoUrl ? <img src={settings.logoUrl} alt="当前网站 Logo" className="max-h-full max-w-full object-contain" /> : <img src="/nobe-logo-light.svg" alt="默认 Nobe Logo" className="max-h-full max-w-full object-contain" />}</div>
+              <div className="grid size-20 place-items-center rounded-xl border bg-muted/40 p-2">{settings.logoUrl ? <img src={settings.logoUrl} alt="当前网站 Logo" className="max-h-full max-w-full object-contain" /> : <img src="/nobe-logo-light.svg" alt="默认 nobe. Logo" className="max-h-full max-w-full object-contain" />}</div>
               <label className="inline-flex cursor-pointer items-center rounded-lg bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#292929]">
                 {logoUploading ? "上传中…" : "上传 / 更换 Logo"}
                 <input type="file" accept="image/png,image/jpeg,image/webp" disabled={logoUploading} onChange={uploadSiteLogo} className="sr-only" />

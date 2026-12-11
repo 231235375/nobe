@@ -13,11 +13,10 @@ export default function SiteLogo() {
       .catch(() => undefined);
     return () => { mounted = false; };
   }, []);
-
   return (
     <>
-      <Image src={logoUrl || "/nobe-logo-light.svg"} alt="Nobe" width={300} height={100} unoptimized className={`h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px] ${logoUrl ? "" : "dark:hidden"}`} />
-      {!logoUrl && <Image src="/nobe-logo-dark.svg" alt="Nobe" width={300} height={100} unoptimized className="hidden h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px] dark:block" />}
+      <Image src={logoUrl || "/nobe-logo-light.svg"} alt="nobe." width={240} height={94} unoptimized className={`h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px] ${logoUrl ? "" : "dark:hidden"}`} />
+      {!logoUrl && <Image src="/nobe-logo-dark.svg" alt="nobe." width={240} height={94} unoptimized className="hidden h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px] dark:block" />}
     </>
   );
 }

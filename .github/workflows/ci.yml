@@ -59,6 +59,8 @@ jobs:
         run: pnpm --filter web prisma:migrate-deploy
       - name: Validate Docker Compose
         run: docker compose config --quiet
+      - name: Build production Docker image
+        run: docker build -t nobe-ci .
       - name: Type check
         run: pnpm --filter web typecheck
       - name: Build web app

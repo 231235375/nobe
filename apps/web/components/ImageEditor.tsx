@@ -255,11 +255,14 @@ export default function ImageEditor({ src, originalSrc, originalName, onClose }:
 
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_280px]">
           <div className="flex min-h-[260px] items-center justify-center overflow-auto rounded-xl border bg-[linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px] p-3 dark:bg-muted">
-            {loading ? <p className="text-sm text-muted-foreground">{t("loading")}</p> : showOriginal && originalSrc ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={originalSrc} alt={t("original")} className="max-h-[62vh] max-w-full object-contain shadow-sm" />
-            ) : (
-              <canvas ref={canvasRef} className="max-h-[62vh] max-w-full object-contain shadow-sm" />
+            {loading ? <p className="text-sm text-muted-foreground">{t("loading")}</p> : (
+              <>
+                {showOriginal && originalSrc && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={originalSrc} alt={t("original")} className="max-h-[62vh] max-w-full object-contain shadow-sm" />
+                )}
+                <canvas ref={canvasRef} className="max-h-[62vh] max-w-full object-contain shadow-sm" style={{ display: showOriginal && originalSrc ? "none" : "block" }} />
+              </>
             )}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           </div>

@@ -4,6 +4,7 @@ import path from "node:path";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { IMAGE_RETENTION_MS } from "@/lib/image-retention";
 
 export const runtime = "nodejs";
 
@@ -17,9 +18,9 @@ export async function GET(
   const { id } = await context.params;
   const image = await prisma.processedImage.findFirst({
     where: { id, userId: session.user.id },
-    select: { id: true },
+    select: { id: true, createdAt: true },
   });
-  if (!image) return NextResponse.json({ error: "Image not found" }, { status: 404 });
+  if (!image || image.createdAt.getTime() <= Date.now() - IMAGE_RETENTION_MS) return NextResponse.json({ error: "Image has expired or was not found" }, { status: 404 });
 
   const variant = request.nextUrl.searchParams.get("variant");
   if (variant !== "source" && variant !== "result") {

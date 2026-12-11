@@ -47,7 +47,7 @@ export default function AdminPage() {
   const [navigationForm, setNavigationForm] = useState({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, showOnMobile: true, active: true });
   const [navigationMessage, setNavigationMessage] = useState("");
   const [navigationBusy, setNavigationBusy] = useState(false);
-  const [briaKey, setBria RMBG 3.0Key] = useState("");
+  const [briaKey, setBriaKey] = useState("");
   const [briaConfigured, setBria RMBG 3.0Configured] = useState(false);
   const [briaSource, setBria RMBG 3.0Source] = useState<"admin" | "environment" | "none">("none");
   const [briaBusy, setBria RMBG 3.0Busy] = useState(false);
@@ -189,7 +189,7 @@ export default function AdminPage() {
     } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "API 配置读取失败"); }
   }
 
-  async function saveBria RMBG 3.0Key(event: FormEvent<HTMLFormElement>) {
+  async function saveBriaKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!briaKey.trim()) { setBria RMBG 3.0Message("请先输入 API Key。"); return; }
     setBria RMBG 3.0Busy(true); setBria RMBG 3.0Message("");
@@ -197,13 +197,13 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/bria", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: briaKey }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存 API Key 失败");
-      setBria RMBG 3.0Key(""); setBria RMBG 3.0Configured(true); setBria RMBG 3.0Source("admin");
+      setBriaKey(""); setBria RMBG 3.0Configured(true); setBria RMBG 3.0Source("admin");
       setBria RMBG 3.0Message("Bria RMBG 3.0 API Key 已安全保存，抠图服务将使用新配置。");
     } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setBria RMBG 3.0Busy(false); }
   }
 
-  async function clearBria RMBG 3.0Key() {
+  async function clearBriaKey() {
     if (!window.confirm("确定清除后台保存的 Bria RMBG 3.0 API Key 吗？")) return;
     setBria RMBG 3.0Busy(true); setBria RMBG 3.0Message("");
     try {
@@ -375,13 +375,13 @@ export default function AdminPage() {
               <p className="mt-1 text-muted-foreground">{briaSource === "admin" ? "后台安全存储（已加密）" : briaSource === "environment" ? "服务器环境变量 BRIA_API_KEY" : "未检测到可用的 API Key"}</p>
               <p className="mt-2 text-xs text-muted-foreground">出于安全考虑，系统不会显示已保存的完整密钥。新密钥使用服务器加密密钥加密后存储。</p>
             </div>
-            <form onSubmit={saveBria RMBG 3.0Key} className="mt-5 grid max-w-2xl gap-3">
+            <form onSubmit={saveBriaKey} className="mt-5 grid max-w-2xl gap-3">
               <label className="text-sm font-medium">Bria RMBG 3.0 API Key
-                <input type="password" autoComplete="new-password" value={briaKey} onChange={e=>setBria RMBG 3.0Key(e.target.value)} placeholder={briaConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Bria RMBG 3.0 API Key"} maxLength={500} className={field}/>
+                <input type="password" autoComplete="new-password" value={briaKey} onChange={e=>setBriaKey(e.target.value)} placeholder={briaConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Bria RMBG 3.0 API Key"} maxLength={500} className={field}/>
               </label>
               <div className="flex flex-wrap gap-2">
                 <button type="submit" disabled={briaBusy || !briaKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{briaBusy ? "保存中…" : "保存 / 更新 API Key"}</button>
-                {briaConfigured && <button type="button" disabled={briaBusy} onClick={clearBria RMBG 3.0Key} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
+                {briaConfigured && <button type="button" disabled={briaBusy} onClick={clearBriaKey} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
               </div>
             </form>
             {briaMessage && <p role="status" className="mt-4 text-sm">{briaMessage}</p>}

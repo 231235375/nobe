@@ -16,9 +16,12 @@ import {
 import { Button } from "@workspace/ui/components/button";
 import Google from "@/assets/Google";
 import GitHub from "@/assets/GitHub";
+import LanguageToggle from "@/components/LanguageToggle";
+import { useLanguage } from "@/components/language-provider";
 
 export default function Auth({ type }: { type: "signin" | "signup" }) {
   const router = useRouter();
+  const { t } = useLanguage();
 
   const { data: session, isPending } = authClient.useSession();
 
@@ -89,7 +92,8 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   }
 
   return (
-    <main className="flex flex-col justify-center items-center gap-6 h-screen w-full">
+    <main className="relative flex flex-col justify-center items-center gap-6 h-screen w-full">
+      <div className="absolute right-5 top-5"><LanguageToggle /></div>
       <Link
         href="/"
         className="flex justify-between items-center gap-2 hover:opacity-90"
@@ -102,13 +106,13 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
         <CardHeader>
           <CardTitle>
             {type === "signin"
-              ? "Sign In to Your Account"
-              : "Create a New Account"}
+              ? t("signInTitle")
+              : t("createAccount")}
           </CardTitle>
           <CardDescription>
             {type === "signin"
-              ? "Welcome back! Please choose a provider to access your account."
-              : "Join us today! Choose a provider to get started."}
+              ? t("welcomeBack")
+              : t("joinToday")}
           </CardDescription>
         </CardHeader>
 
@@ -123,23 +127,23 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
           >
             <Google />
             <span>
-              {buttonStateGoogle === "loading" && "Loading..."}
+              {buttonStateGoogle === "loading" && t("loading")}
               {buttonStateGoogle === "idle" &&
                 (type === "signin"
-                  ? "Sign In with Google"
-                  : "Sign Up with Google")}
+                  ? t("signInGoogle")
+                  : t("signUpGoogle"))}
               {buttonStateGoogle === "processing" &&
                 (type === "signin"
-                  ? "Signing In with Google..."
-                  : "Signing Up with Google...")}
+                  ? t("signingInGoogle")
+                  : t("signingUpGoogle"))}
               {buttonStateGoogle === "done" &&
                 (type === "signin"
-                  ? "Sign In successful! Redirecting..."
-                  : "Sign Up successful! Redirecting...")}
+                  ? t("authSuccess")
+                  : t("authSuccess"))}
               {buttonStateGoogle === "error" &&
                 (type === "signin"
-                  ? "Error signing In with Google"
-                  : "Error signing Up with Google")}
+                  ? t("authError")
+                  : t("authError"))}
             </span>
           </Button>
 
@@ -153,23 +157,23 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
           >
             <GitHub />
             <span>
-              {buttonStateGitHub === "loading" && "Loading..."}
+              {buttonStateGitHub === "loading" && t("loading")}
               {buttonStateGitHub === "idle" &&
                 (type === "signin"
-                  ? "Sign In with GitHub"
-                  : "Sign Up with GitHub")}
+                  ? t("signInGithub")
+                  : t("signUpGithub"))}
               {buttonStateGitHub === "processing" &&
                 (type === "signin"
-                  ? "Signing In with GitHub..."
-                  : "Signing Up with GitHub...")}
+                  ? t("signingInGithub")
+                  : t("signingUpGithub"))}
               {buttonStateGitHub === "done" &&
                 (type === "signin"
-                  ? "Sign In successful! Redirecting..."
-                  : "Sign Up successful! Redirecting...")}
+                  ? t("authSuccess")
+                  : t("authSuccess"))}
               {buttonStateGitHub === "error" &&
                 (type === "signin"
-                  ? "Error signing In with GitHub"
-                  : "Error signing Up with GitHub")}
+                  ? t("authError")
+                  : t("authError"))}
             </span>
           </Button>
         </CardContent>
@@ -184,7 +188,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
             </p>
           ) : (
             <p>
-              Already have an account?{" "}
+              {t("alreadyAccount")}{" "}
               <Link href="/signin" className="underline hover:cursor-pointer">
                 Sign In
               </Link>

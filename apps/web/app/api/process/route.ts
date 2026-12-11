@@ -45,6 +45,52 @@ async function chargeOnePoint(userId: string, taskId: string) {
   });
 }
 
+
+async function rewardReferralAfterFirstSuccessfulProcess(userId: string) {
+  await prisma.$transaction(async (tx) => {
+    const invitation = await tx.invitation.findFirst({
+      where: { invitedUserId: userId, status: "pending" },
+      select: { id: true, inviterId: true, invitedUserId: true },
+    });
+    if (!invitation) return;
+
+    const claimed = await tx.invitation.updateMany({
+      where: { id: invitation.id, status: "pending" },
+      data: { status: "rewarded", rewardedAt: new Date() },
+    });
+    if (claimed.count !== 1) return;
+
+    await tx.pointsAccount.upsert({
+      where: { userId: invitation.inviterId },
+      create: { userId: invitation.inviterId, balance: 10 },
+      update: { balance: { increment: 10 } },
+    });
+    await tx.pointsAccount.upsert({
+      where: { userId: invitation.invitedUserId },
+      create: { userId: invitation.invitedUserId, balance: 5 },
+      update: { balance: { increment: 5 } },
+    });
+
+    await tx.pointsTransaction.createMany({
+      data: [
+        {
+          userId: invitation.inviterId,
+          amount: 10,
+          type: "referral_reward",
+          transactionKey: `referral:inviter:${invitation.id}`,
+        },
+        {
+          userId: invitation.invitedUserId,
+          amount: 5,
+          type: "referral_bonus",
+          transactionKey: `referral:invitee:${invitation.id}`,
+        },
+      ],
+      skipDuplicates: true,
+    });
+  });
+}
+
 async function refundOnePoint(userId: string, taskId: string) {
   await prisma.$transaction(async (tx) => {
     const key = `refund:process:${taskId}`;
@@ -131,6 +177,7 @@ export async function POST(request: NextRequest) {
         resultUrl: `/api/images/${taskId}?variant=result`,
       },
     });
+    await rewardReferralAfterFirstSuccessfulProcess(session.user.id);
 
     return NextResponse.json({
       image: {

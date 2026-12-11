@@ -1,0 +1,68 @@
+import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+async function requireAdmin() {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { email: true, role: true },
+  });
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (user?.role !== "admin" && !(adminEmail && user?.email.toLowerCase() === adminEmail)) {
+    return { error: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  return { adminId: session.user.id };
+}
+
+export async function POST(request: NextRequest) {
+  const access = await requireAdmin();
+  if ("error" in access) return access.error;
+
+  try {
+    const body = await request.json();
+    const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+    const amount = Number(body.amount);
+    const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 200) : "";
+    if (!userId || !Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 10000 || !reason) {
+      return NextResponse.json({ error: "Provide a user ID, a non-zero whole-number adjustment (up to 10,000), and a reason." }, { status: 400 });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (amount > 0) {
+        await tx.pointsAccount.upsert({
+          where: { userId },
+          create: { userId, balance: amount },
+          update: { balance: { increment: amount } },
+        });
+      } else {
+        const result = await tx.pointsAccount.updateMany({
+          where: { userId, balance: { gte: Math.abs(amount) } },
+          data: { balance: { decrement: Math.abs(amount) } },
+        });
+        if (result.count !== 1) throw new Error("USER_NOT_FOUND_OR_INSUFFICIENT_POINTS");
+      }
+
+      await tx.pointsTransaction.create({
+        data: {
+          userId,
+          amount,
+          type: "admin_adjustment",
+          transactionKey: `admin:${access.adminId}:${randomUUID()}`,
+        },
+      });
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    if (error instanceof Error && error.message === "USER_NOT_FOUND_OR_INSUFFICIENT_POINTS") {
+      return NextResponse.json({ error: "User not found or balance is insufficient." }, { status: 400 });
+    }
+    console.error("Admin points adjustment failed:", error);
+    return NextResponse.json({ error: "Unable to adjust points." }, { status: 500 });
+  }
+}

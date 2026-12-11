@@ -71,3 +71,33 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Unable to adjust points." }, { status: 500 });
   }
 }
+
+
+export async function GET() {
+  const access = await requireAdmin();
+  if ("error" in access) return access.error;
+  const settings = await prisma.siteSetting.upsert({
+    where: { id: "global" },
+    create: { id: "global", pointsPerImage: 1 },
+    update: {},
+    select: { pointsPerImage: true },
+  });
+  return NextResponse.json(settings);
+}
+
+export async function PUT(request: NextRequest) {
+  const access = await requireAdmin();
+  if ("error" in access) return access.error;
+  const body = await request.json().catch(() => null);
+  const pointsPerImage = Number(body?.pointsPerImage);
+  if (!Number.isSafeInteger(pointsPerImage) || pointsPerImage < 0 || pointsPerImage > 10000) {
+    return NextResponse.json({ error: "每张图片消耗积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
+  }
+  const settings = await prisma.siteSetting.upsert({
+    where: { id: "global" },
+    create: { id: "global", pointsPerImage },
+    update: { pointsPerImage },
+    select: { pointsPerImage: true },
+  });
+  return NextResponse.json({ success: true, ...settings });
+}

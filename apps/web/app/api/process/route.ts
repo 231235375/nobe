@@ -115,8 +115,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const rateKey = `nobe:process-rate:${session.user.id}`;
-    const attempts = await redis.incr(rateKey);
-    if (attempts === 1) await redis.expire(rateKey, 60);
+    const [attempts] = await redis.multi().incr(rateKey).expire(rateKey, 60, "NX").execTyped();
     if (attempts > 20) {
       return NextResponse.json(
         { error: "Too many images submitted. Please wait a minute and try again." },

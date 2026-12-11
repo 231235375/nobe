@@ -15,6 +15,7 @@ import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/language-provider";
+import ReferralPanel from "@/components/ReferralPanel";
 import {
   IconCloudUpload,
   IconDots,
@@ -251,6 +252,7 @@ export default function App() {
       </header>
 
       <main className="flex flex-col justify-center items-center min-h-[calc(100vh-70px)] w-full px-6 md:px-10 py-4 md:py-6">
+        <ReferralPanel />
         {accountInfo && (
           <section className="mb-8 flex w-full max-w-4xl flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
             <div className="flex flex-wrap items-center gap-x-8 gap-y-2">

@@ -51,7 +51,7 @@ export default function FileSelector({
       .filter((file): file is File => file instanceof File);
   }, [files, filesListRef]);
 
-  const handle{t("continue")} = () => {
+  const handleContinue = () => {
     setState("processing");
   };
 
@@ -180,7 +180,7 @@ export default function FileSelector({
                 className="leading-tight hover:cursor-pointer"
                 onClick={handleContinue}
               >
-                <span>Continue</span>
+                <span>{t("continue")}</span>
                 <IconArrowNarrowRight className="size-4" aria-hidden="true" />
               </Button>
             </div>

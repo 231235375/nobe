@@ -23,7 +23,7 @@ Set `PHOTOROOM_API_KEY` in `.env` before testing image processing. Never expose 
 ## Run with Docker Compose
 
 1. Copy `.env.example` to `.env`.
-2. Set a strong `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET`.
+2. Set a strong `POSTGRES_PASSWORD` and `BETTER_AUTH_SECRET`. Use a hex-only database password (for example, `openssl rand -hex 24`) because the password is embedded in the PostgreSQL connection URL; a base64 password may contain URL-special characters.
 3. Set `PHOTOROOM_API_KEY` and `ADMIN_EMAIL` in `.env` (the admin email must be the email used by your administrator account).
 4. Build and start the new test stack:
 

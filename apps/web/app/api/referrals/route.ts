@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
   ]);
 
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
-  const referralUrl = new URL("/signup", request.url);
+  const referralUrl = new URL("/signup", process.env.BETTER_AUTH_URL || request.url);
   referralUrl.searchParams.set("ref", user.referralCode);
 
   return NextResponse.json({

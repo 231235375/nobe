@@ -160,6 +160,7 @@ model NavigationItem {
   sortOrder   Int      @default(0)
   showOnHome  Boolean  @default(true)
   showInApp   Boolean  @default(false)
+  showOnMobile Boolean @default(true)
   active      Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

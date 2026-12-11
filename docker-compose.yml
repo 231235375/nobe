@@ -46,7 +46,7 @@ services:
       DATABASE_URL: postgresql://nobe:${POSTGRES_PASSWORD}@db:5432/nobe?schema=public
       REDIS_URL: redis://redis:6379
       PHOTOROOM_API_KEY: ${PHOTOROOM_API_KEY:-}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-2700@88.com}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       NOBE_STORAGE_DIR: /data/nobe-images
     volumes:
       - nobe_next_images:/data/nobe-images

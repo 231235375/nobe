@@ -48,10 +48,10 @@ export default function AdminPage() {
   const [navigationMessage, setNavigationMessage] = useState("");
   const [navigationBusy, setNavigationBusy] = useState(false);
   const [briaKey, setBriaKey] = useState("");
-  const [briaConfigured, setBria RMBG 3.0Configured] = useState(false);
-  const [briaSource, setBria RMBG 3.0Source] = useState<"admin" | "environment" | "none">("none");
-  const [briaBusy, setBria RMBG 3.0Busy] = useState(false);
-  const [briaMessage, setBria RMBG 3.0Message] = useState("");
+  const [briaConfigured, setBriaConfigured] = useState(false);
+  const [briaSource, setBriaSource] = useState<"admin" | "environment" | "none">("none");
+  const [briaBusy, setBriaBusy] = useState(false);
+  const [briaMessage, setBriaMessage] = useState("");
   const [friendLinks, setFriendLinks] = useState<FriendLink[]>([]);
   const [friendLinkForm, setFriendLinkForm] = useState({ id: "", name: "", url: "", sortOrder: "0", active: true });
   const [friendLinkBusy, setFriendLinkBusy] = useState(false);
@@ -69,6 +69,10 @@ export default function AdminPage() {
     }).catch((error) => console.error("Admin dashboard error:", error)).finally(() => setLoading(false));
   }, []);
 
+
+  useEffect(() => {
+    if (section === "api") void loadBriaSettings();
+  }, [section]);
 
   async function loadUsers(page = 1) {
     setUsersLoading(true); setUserMessage("");
@@ -178,42 +182,42 @@ export default function AdminPage() {
     finally { setFriendLinkBusy(false); }
   }
 
-  async function loadBria RMBG 3.0Settings() {
-    setBria RMBG 3.0Message("");
+  async function loadBriaSettings() {
+    setBriaMessage("");
     try {
       const response = await fetch("/api/admin/bria", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 配置读取失败");
-      setBria RMBG 3.0Configured(!!result.configured);
-      setBria RMBG 3.0Source(result.source || "none");
-    } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "API 配置读取失败"); }
+      setBriaConfigured(!!result.configured);
+      setBriaSource(result.source || "none");
+    } catch (error) { setBriaMessage(error instanceof Error ? error.message : "API 配置读取失败"); }
   }
 
   async function saveBriaKey(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!briaKey.trim()) { setBria RMBG 3.0Message("请先输入 API Key。"); return; }
-    setBria RMBG 3.0Busy(true); setBria RMBG 3.0Message("");
+    if (!briaKey.trim()) { setBriaMessage("请先输入 API Key。"); return; }
+    setBriaBusy(true); setBriaMessage("");
     try {
       const response = await fetch("/api/admin/bria", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: briaKey }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存 API Key 失败");
-      setBriaKey(""); setBria RMBG 3.0Configured(true); setBria RMBG 3.0Source("admin");
-      setBria RMBG 3.0Message("Bria RMBG 3.0 API Key 已安全保存，抠图服务将使用新配置。");
-    } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "保存失败，请重试。"); }
-    finally { setBria RMBG 3.0Busy(false); }
+      setBriaKey(""); setBriaConfigured(true); setBriaSource("admin");
+      setBriaMessage("Bria RMBG 3.0 API Key 已安全保存，抠图服务将使用新配置。");
+    } catch (error) { setBriaMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    finally { setBriaBusy(false); }
   }
 
   async function clearBriaKey() {
-    if (!window.confirm("确定清除后台保存的 Bria RMBG 3.0 API Key 吗？")) return;
-    setBria RMBG 3.0Busy(true); setBria RMBG 3.0Message("");
+    if (!window.confirm("确定清除后台保存的 Bria API Key 吗？")) return;
+    setBriaBusy(true); setBriaMessage("");
     try {
       const response = await fetch("/api/admin/bria", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "清除 API Key 失败");
-      setBria RMBG 3.0Configured(!!result.configured); setBria RMBG 3.0Source(result.source || "none");
-      setBria RMBG 3.0Message(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");
-    } catch (error) { setBria RMBG 3.0Message(error instanceof Error ? error.message : "清除失败，请重试。"); }
-    finally { setBria RMBG 3.0Busy(false); }
+      setBriaConfigured(!!result.configured); setBriaSource(result.source || "none");
+      setBriaMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");
+    } catch (error) { setBriaMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }
+    finally { setBriaBusy(false); }
   }
 
   async function loadNavigation() {
@@ -310,7 +314,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadBria RMBG 3.0Settings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -367,7 +371,7 @@ export default function AdminPage() {
         {section === "api" && <div className="space-y-5">
           <div className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <div><h2 className="font-semibold">Bria RMBG 3.0 API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">在这里添加或更换 Bria RMBG 3.0 API Key。保存后立即用于网站的 AI 抠图服务，无需修改代码或重新部署。</p></div>
+              <div><h2 className="font-semibold">Bria RMBG 3.0 API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">在这里添加或更换 Bria API Key。保存后立即用于网站的 AI 抠图服务，无需修改代码或重新部署。</p></div>
               <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${briaConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{briaConfigured ? "已配置" : "尚未配置"}</span>
             </div>
             <div className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm">
@@ -376,8 +380,8 @@ export default function AdminPage() {
               <p className="mt-2 text-xs text-muted-foreground">出于安全考虑，系统不会显示已保存的完整密钥。新密钥使用服务器加密密钥加密后存储。</p>
             </div>
             <form onSubmit={saveBriaKey} className="mt-5 grid max-w-2xl gap-3">
-              <label className="text-sm font-medium">Bria RMBG 3.0 API Key
-                <input type="password" autoComplete="new-password" value={briaKey} onChange={e=>setBriaKey(e.target.value)} placeholder={briaConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Bria RMBG 3.0 API Key"} maxLength={500} className={field}/>
+              <label className="text-sm font-medium">Bria API Key
+                <input type="password" autoComplete="new-password" value={briaKey} onChange={e=>setBriaKey(e.target.value)} placeholder={briaConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 Bria API Key"} maxLength={500} className={field}/>
               </label>
               <div className="flex flex-wrap gap-2">
                 <button type="submit" disabled={briaBusy || !briaKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{briaBusy ? "保存中…" : "保存 / 更新 API Key"}</button>

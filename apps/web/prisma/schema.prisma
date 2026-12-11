@@ -144,6 +144,7 @@ model SiteSetting {
   footerText  String   @default("Powered by Nobe")
   logoUrl     String?
   photoroomApiKeyEncrypted String?
+  briaApiKeyEncrypted String?
   updatedAt   DateTime @updatedAt
 
   @@map("site_setting")

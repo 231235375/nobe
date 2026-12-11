@@ -32,6 +32,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Provide a user ID, a non-zero whole-number adjustment (up to 10,000), and a reason." }, { status: 400 });
     }
 
+    const targetUser = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (!targetUser) return NextResponse.json({ error: "User not found." }, { status: 404 });
+
     await prisma.$transaction(async (tx) => {
       if (amount > 0) {
         await tx.pointsAccount.upsert({

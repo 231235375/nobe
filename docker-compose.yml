@@ -48,10 +48,6 @@ services:
       PHOTOROOM_API_KEY: ${PHOTOROOM_API_KEY:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-2700@88.com}
       NOBE_STORAGE_DIR: /data/nobe-images
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
-      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
-      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
     volumes:
       - nobe_next_images:/data/nobe-images
     ports:

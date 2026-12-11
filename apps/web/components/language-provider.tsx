@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
-type Language = "zh" | "en";
+export type Language = "zh" | "en" | "ja" | "ko" | "fr" | "de";
 
 const messages = {
   zh: {
@@ -77,6 +77,108 @@ const messages = {
   }
 } as const;
 
+const localeOverrides: Record<Exclude<Language, "zh" | "en">, Partial<Record<keyof typeof messages.en, string>>> = {
+  ja: {
+    features:"機能", howItWorks:"使い方", goToApp:"ワークスペースへ", signUp:"新規登録", signIn:"ログイン",
+    heroTitle:"背景をワンクリックで削除。", heroDesc:"画像の被写体を簡単に切り抜き。アップロードして数秒でダウンロード。", noCard:"クレジットカード不要",
+    getStarted:"無料で始める", pixelTitle:"ピクセル単位の精度", pixelDesc:"髪の毛など複雑な輪郭もAIで精密に処理。", autoTitle:"全自動処理",
+    autoDesc:"手動で輪郭をなぞる必要はありません。画像をアップロードするだけ。", cloudTitle:"クラウド同期",
+    cloudDesc:"ワークスペースで処理結果と履歴をいつでも確認。", step1:"ステップ 1", upload:"画像をアップロード",
+    uploadDesc:"被写体がはっきりした画像を選択。", step2:"ステップ 2", process:"AI処理", processDesc:"AIが被写体を検出して背景を削除。",
+    step3:"ステップ 3", download:"画像をダウンロード", downloadDesc:"透過PNG画像をすぐに保存。", ready:"画像の背景を削除しましょうか？",
+    readyDesc:"クレジットカード不要。無料で背景削除をお試しください。", getStartedFree:"無料で始める",
+    signInTitle:"アカウントにログイン", createAccount:"アカウントを作成", welcomeBack:"お帰りなさい。ログインしてください。",
+    joinToday:"アカウントを作成して始めましょう。", loading:"読み込み中…", authSuccess:"成功しました。移動しています…",
+    authError:"エラーが発生しました。もう一度お試しください。", noAccount:"アカウントをお持ちでないですか？",
+    alreadyAccount:"すでにアカウントをお持ちですか？", addImages:"下のエリアをクリックするか、画像をドラッグ＆ドロップしてください。",
+    uploading:"アップロード中", queued:"処理待ち…", removing:"背景を削除中…", done:"完了！画像をダウンロードしてください。",
+    newImages:"新しい画像を処理", tryAgain:"再試行", processedImages:"処理済み画像", deleteAll:"すべて削除",
+    noHistory:"処理履歴はありません。", footer:"Nobe 提供", addImage:"画像を追加", dragDrop:"画像をドラッグ＆ドロップ、またはクリックして選択",
+    maxFiles:"最大10ファイル", each:"1ファイル最大50MB", removeAll:"すべて削除", continue:"続行", original:"オリジナル",
+    deleteHistory:"履歴から削除", account:"アカウント", settings:"設定", signOut:"ログアウト", email:"メールアドレス",
+    password:"パスワード", name:"名前", submitSignIn:"ログイン", submitSignUp:"アカウントを作成", processing:"処理中…",
+    passwordHint:"パスワードは8文字以上", points:"ポイント残高", inviteFriends:"友達を招待", copyLink:"招待リンクをコピー",
+    copied:"コピーしました", friendsInvited:"招待した友達", adminTitle:"管理画面", editImage:"画像を編集", close:"閉じる",
+    opacity:"不透明度", background:"背景色", transparentBackground:"透明な背景", rotation:"回転", scale:"拡大・縮小",
+    crop:"トリミング", edgeAdjust:"エッジの拡張 / 縮小", edgeFeather:"エッジをぼかす", exportPng:"PNGを書き出す", reset:"リセット"
+  },
+  ko: {
+    features:"기능", howItWorks:"사용 방법", goToApp:"작업 공간으로", signUp:"회원가입", signIn:"로그인",
+    heroTitle:"배경을 한 번에 제거하세요.", heroDesc:"이미지의 피사체를 간편하게 분리하세요. 업로드 후 몇 초 만에 다운로드할 수 있습니다.", noCard:"신용카드 불필요",
+    getStarted:"무료로 시작하기", pixelTitle:"픽셀 단위의 정밀도", pixelDesc:"머리카락과 털처럼 복잡한 가장자리도 AI로 정밀하게 처리합니다.",
+    autoTitle:"자동 처리", autoDesc:"직접 윤곽을 그릴 필요 없이 이미지를 업로드하면 AI가 처리합니다.", cloudTitle:"클라우드 동기화",
+    cloudDesc:"작업 공간에서 결과와 기록을 언제든 확인하세요.", step1:"1단계", upload:"이미지 업로드", uploadDesc:"피사체가 선명한 이미지를 선택하세요.",
+    step2:"2단계", process:"AI 처리", processDesc:"AI가 피사체를 감지하고 배경을 제거합니다.", step3:"3단계", download:"이미지 다운로드",
+    downloadDesc:"투명 PNG 이미지를 바로 저장하세요.", ready:"이미지 배경을 제거할 준비가 되셨나요?", readyDesc:"신용카드 없이 무료로 배경 제거를 체험하세요.",
+    getStartedFree:"무료로 시작하기", signInTitle:"계정에 로그인", createAccount:"새 계정 만들기", welcomeBack:"다시 오신 것을 환영합니다. 로그인하세요.",
+    joinToday:"계정을 만들고 시작하세요.", loading:"불러오는 중…", authSuccess:"성공했습니다. 이동 중…", authError:"오류가 발생했습니다. 다시 시도하세요.",
+    noAccount:"계정이 없으신가요?", alreadyAccount:"이미 계정이 있으신가요?", addImages:"아래 영역을 클릭하거나 이미지를 끌어다 놓으세요.",
+    uploading:"업로드 중", queued:"처리 대기 중…", removing:"배경 제거 중…", done:"완료! 이미지를 다운로드하세요.",
+    newImages:"새 이미지 처리", tryAgain:"다시 시도", processedImages:"처리된 이미지", deleteAll:"모두 삭제", noHistory:"처리 기록이 없습니다.",
+    footer:"Nobe 제공", addImage:"이미지 추가", dragDrop:"이미지를 끌어다 놓거나 클릭하여 선택", maxFiles:"최대 10개 파일",
+    each:"파일당 최대 50MB", removeAll:"모두 제거", continue:"계속", original:"원본", deleteHistory:"기록에서 삭제",
+    account:"계정", settings:"설정", signOut:"로그아웃", email:"이메일 주소", password:"비밀번호", name:"이름",
+    submitSignIn:"로그인", submitSignUp:"계정 만들기", processing:"처리 중…", passwordHint:"비밀번호는 8자 이상",
+    points:"포인트 잔액", inviteFriends:"친구 초대", copyLink:"초대 링크 복사", copied:"복사됨", friendsInvited:"초대한 친구",
+    adminTitle:"관리자 대시보드", editImage:"이미지 편집", close:"닫기", opacity:"불투명도", background:"배경색",
+    transparentBackground:"투명 배경", rotation:"회전", scale:"크기 조정", crop:"자르기", edgeAdjust:"가장자리 확장 / 축소",
+    edgeFeather:"가장자리 페더링", exportPng:"PNG 내보내기", reset:"초기화"
+  },
+  fr: {
+    features:"Fonctionnalités", howItWorks:"Comment ça marche", goToApp:"Ouvrir l’espace de travail", signUp:"S’inscrire", signIn:"Se connecter",
+    heroTitle:"Le fond disparaît en un clic.", heroDesc:"Détoupez facilement le sujet de vos images. Importez, traitez et téléchargez en quelques secondes.", noCard:"Aucune carte bancaire requise",
+    getStarted:"Commencer gratuitement", pixelTitle:"Une précision au pixel près", pixelDesc:"L’IA traite avec précision les contours complexes, comme les cheveux et les poils.",
+    autoTitle:"Traitement automatique", autoDesc:"Aucun détourage manuel : importez simplement une image et laissez l’IA travailler.",
+    cloudTitle:"Synchronisation cloud", cloudDesc:"Retrouvez vos résultats et votre historique à tout moment dans votre espace.",
+    step1:"Étape 1", upload:"Importer une image", uploadDesc:"Choisissez une image avec un sujet bien visible.", step2:"Étape 2",
+    process:"Traitement intelligent", processDesc:"L’IA détecte le sujet et supprime automatiquement l’arrière-plan.",
+    step3:"Étape 3", download:"Télécharger l’image", downloadDesc:"Enregistrez immédiatement votre PNG transparent.",
+    ready:"Prêt à supprimer l’arrière-plan ?", readyDesc:"Aucune carte bancaire requise. Essayez gratuitement.",
+    getStartedFree:"Commencer gratuitement", signInTitle:"Connectez-vous à votre compte", createAccount:"Créer un compte",
+    welcomeBack:"Ravi de vous revoir. Connectez-vous pour continuer.", joinToday:"Créez un compte pour commencer.",
+    loading:"Chargement…", authSuccess:"Réussi ! Redirection…", authError:"Une erreur est survenue. Veuillez réessayer.",
+    noAccount:"Vous n’avez pas de compte ?", alreadyAccount:"Vous avez déjà un compte ?", addImages:"Cliquez ci-dessous ou glissez-déposez vos images.",
+    uploading:"Téléchargement", queued:"En attente de traitement…", removing:"Suppression de l’arrière-plan…", done:"Terminé ! Téléchargez vos images.",
+    newImages:"Traiter de nouvelles images", tryAgain:"Réessayer", processedImages:"Images traitées", deleteAll:"Tout supprimer",
+    noHistory:"Aucun historique pour le moment.", footer:"Propulsé par Nobe", addImage:"Ajouter une image",
+    dragDrop:"Glissez-déposez une image ou cliquez pour parcourir", maxFiles:"10 fichiers maximum", each:"50 Mo maximum par fichier",
+    removeAll:"Tout retirer", continue:"Continuer", original:"Original", deleteHistory:"Supprimer de l’historique",
+    account:"Compte", settings:"Paramètres", signOut:"Se déconnecter", email:"Adresse e-mail", password:"Mot de passe",
+    name:"Nom", submitSignIn:"Se connecter", submitSignUp:"Créer un compte", processing:"Traitement…", passwordHint:"8 caractères minimum",
+    points:"Solde de points", inviteFriends:"Inviter des amis", copyLink:"Copier le lien d’invitation", copied:"Copié",
+    friendsInvited:"Amis invités", adminTitle:"Administration", editImage:"Modifier l’image", close:"Fermer", opacity:"Opacité",
+    background:"Couleur d’arrière-plan", transparentBackground:"Arrière-plan transparent", rotation:"Rotation", scale:"Échelle",
+    crop:"Recadrer", edgeAdjust:"Étendre / réduire les contours", edgeFeather:"Adoucir les contours", exportPng:"Exporter en PNG", reset:"Réinitialiser"
+  },
+  de: {
+    features:"Funktionen", howItWorks:"So funktioniert’s", goToApp:"Zum Arbeitsbereich", signUp:"Registrieren", signIn:"Anmelden",
+    heroTitle:"Hintergrund mit einem Klick entfernen.", heroDesc:"Motiv einfach freistellen. Bild hochladen, in Sekunden bearbeiten und herunterladen.", noCard:"Keine Kreditkarte erforderlich",
+    getStarted:"Kostenlos starten", pixelTitle:"Präzision bis auf Pixelebene", pixelDesc:"KI verarbeitet auch komplexe Kanten wie Haare und Fell präzise.",
+    autoTitle:"Automatische Verarbeitung", autoDesc:"Kein manuelles Nachzeichnen. Bild hochladen und die KI erledigt den Rest.",
+    cloudTitle:"Cloud-Synchronisierung", cloudDesc:"Ergebnisse und Verlauf jederzeit im Arbeitsbereich ansehen.",
+    step1:"Schritt 1", upload:"Bild hochladen", uploadDesc:"Wähle ein Bild mit einem klar erkennbaren Motiv.", step2:"Schritt 2",
+    process:"Intelligente Verarbeitung", processDesc:"Die KI erkennt das Motiv und entfernt automatisch den Hintergrund.",
+    step3:"Schritt 3", download:"Bild herunterladen", downloadDesc:"Transparentes PNG sofort speichern.",
+    ready:"Bereit, den Bildhintergrund zu entfernen?", readyDesc:"Keine Kreditkarte erforderlich. Jetzt kostenlos testen.",
+    getStartedFree:"Kostenlos starten", signInTitle:"Bei deinem Konto anmelden", createAccount:"Neues Konto erstellen",
+    welcomeBack:"Willkommen zurück. Melde dich an, um fortzufahren.", joinToday:"Erstelle ein Konto und leg los.",
+    loading:"Wird geladen…", authSuccess:"Erfolgreich! Weiterleitung…", authError:"Etwas ist schiefgelaufen. Bitte erneut versuchen.",
+    noAccount:"Noch kein Konto?", alreadyAccount:"Du hast bereits ein Konto?", addImages:"Klicke auf den Bereich oder ziehe Bilder hierher.",
+    uploading:"Wird hochgeladen", queued:"Wartet auf Verarbeitung…", removing:"Hintergrund wird entfernt…", done:"Fertig! Lade deine Bilder herunter.",
+    newImages:"Neue Bilder verarbeiten", tryAgain:"Erneut versuchen", processedImages:"Bearbeitete Bilder", deleteAll:"Alle löschen",
+    noHistory:"Noch keine bearbeiteten Bilder.", footer:"Unterstützt von Nobe", addImage:"Bild hinzufügen",
+    dragDrop:"Bild hierher ziehen oder zum Durchsuchen klicken", maxFiles:"Maximal 10 Dateien", each:"Bis zu 50 MB pro Datei",
+    removeAll:"Alle entfernen", continue:"Weiter", original:"Original", deleteHistory:"Aus dem Verlauf löschen",
+    account:"Konto", settings:"Einstellungen", signOut:"Abmelden", email:"E-Mail-Adresse", password:"Passwort", name:"Name",
+    submitSignIn:"Anmelden", submitSignUp:"Konto erstellen", processing:"Wird verarbeitet…", passwordHint:"Mindestens 8 Zeichen",
+    points:"Punktestand", inviteFriends:"Freunde einladen", copyLink:"Einladungslink kopieren", copied:"Kopiert",
+    friendsInvited:"Eingeladene Freunde", adminTitle:"Admin-Dashboard", editImage:"Bild bearbeiten", close:"Schließen",
+    opacity:"Deckkraft", background:"Hintergrundfarbe", transparentBackground:"Transparenter Hintergrund", rotation:"Drehung",
+    scale:"Skalierung", crop:"Zuschneiden", edgeAdjust:"Kanten erweitern / verkleinern", edgeFeather:"Kanten weichzeichnen",
+    exportPng:"PNG exportieren", reset:"Zurücksetzen"
+  }
+};
+
 type MessageKey = keyof typeof messages.en;
 type LanguageContextValue = {
   language: Language;
@@ -90,7 +192,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("zh");
   useEffect(() => {
     const saved = localStorage.getItem("nobe-language");
-    if (saved === "zh" || saved === "en") setLanguage(saved);
+    if (saved === "zh" || saved === "en" || saved === "ja" || saved === "ko" || saved === "fr" || saved === "de") setLanguage(saved);
   }, []);
   useEffect(() => {
     document.documentElement.lang = language;
@@ -100,7 +202,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     language,
     setLanguage,
     toggleLanguage: () => setLanguage((current) => current === "zh" ? "en" : "zh"),
-    t: (key: MessageKey) => messages[language][key],
+    t: (key: MessageKey) => language === "zh" || language === "en" ? messages[language][key] : localeOverrides[language][key] ?? messages.en[key],
   }), [language]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }

@@ -40,7 +40,7 @@ export default function FileSelector({
     },
   ] = useFileUpload({
     multiple: true,
-    accept: "image/jpeg,image/png,image/webp,image/heic",
+    accept: "image/jpeg,image/png,image/webp",
     maxFiles: 10,
     maxSize: 50 * 1024 * 1024, // 50 MB
   });

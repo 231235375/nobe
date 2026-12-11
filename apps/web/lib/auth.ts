@@ -34,6 +34,31 @@ export const auth = betterAuth({
       return value;
     },
   },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          await prisma.$transaction(async (tx) => {
+            await tx.pointsAccount.upsert({
+              where: { userId: user.id },
+              create: { userId: user.id, balance: 10 },
+              update: {},
+            });
+            await tx.pointsTransaction.upsert({
+              where: { transactionKey: `signup:${user.id}` },
+              create: {
+                userId: user.id,
+                amount: 10,
+                type: "signup_bonus",
+                transactionKey: `signup:${user.id}`,
+              },
+              update: {},
+            });
+          });
+        },
+      },
+    },
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

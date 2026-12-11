@@ -135,6 +135,24 @@ model Invitation {
   @@map("invitation")
 }
 
+model PointsCoupon {
+  id           String   @id @default(cuid())
+  batchId      String
+  codeHash     String   @unique
+  codeHint     String
+  points       Int
+  expiresAt    DateTime?
+  disabledAt   DateTime?
+  redeemedAt   DateTime?
+  redeemedById String?
+  createdById  String
+  createdAt    DateTime @default(now())
+
+  @@index([batchId])
+  @@index([redeemedAt, expiresAt])
+  @@map("points_coupon")
+}
+
 
 model SiteSetting {
   id          String   @id @default("global")

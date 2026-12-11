@@ -36,7 +36,7 @@ const messages = {
     adminAdjustPoints: "调整用户积分", userId: "用户 ID", adjustPoints: "调整用户积分", targetUserId: "目标用户 ID", submitAdjustment: "提交调整", amount: "积分变动（可为负数）",
     reason: "调整原因", applyAdjustment: "提交调整", adjustmentSuccess: "积分调整成功",
     adjustmentError: "积分调整失败", useUser: "选择此用户", recentInvitations: "最新邀请记录",
-    inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态", pointHistory: "积分记录", signupBonus: "注册赠送", processingCost: "抠图扣除", processingRefund: "失败退款", referralReward: "邀请奖励", referralBonus: "受邀奖励", adminAdjustment: "管理员调整"
+    inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态", pointHistory: "积分记录", signupBonus: "注册赠送", processingCost: "抠图扣除", processingRefund: "失败退款", referralReward: "邀请奖励", referralBonus: "受邀奖励", adminAdjustment: "管理员调整", editImage: "编辑图片", close: "关闭", opacity: "透明度", background: "背景颜色", transparentBackground: "透明背景", rotation: "旋转", scale: "缩放", crop: "裁剪", edgeAdjust: "边缘扩张 / 收缩", edgeAdjustHint: "正值扩张主体边缘，负值收缩边缘。", edgeFeather: "边缘羽化", exportPng: "导出 PNG", reset: "重置", editorLoadError: "图片加载失败，请重试。", editorRenderError: "图片编辑预览失败，请尝试减少边缘调整或羽化数值。", editorExportError: "无法导出图片，请重试。"
   },
   en: {
     features: "Features", howItWorks: "How It Works", goToApp: "Go to App", signUp: "Sign Up", signIn: "Sign In",
@@ -73,7 +73,7 @@ const messages = {
     userId: "User ID", adjustPoints: "Adjust user points", targetUserId: "Target user ID", submitAdjustment: "Apply adjustment", amount: "Point adjustment (negative allowed)", reason: "Reason",
     applyAdjustment: "Apply adjustment", adjustmentSuccess: "Points updated successfully",
     adjustmentError: "Unable to update points", useUser: "Select user", recentInvitations: "Recent invitations",
-    inviter: "Inviter", invitee: "Invited user", invitationStatus: "Status", pointHistory: "Points history", signupBonus: "Sign-up bonus", processingCost: "Background removal", processingRefund: "Processing refund", referralReward: "Referral reward", referralBonus: "Invitee bonus", adminAdjustment: "Admin adjustment"
+    inviter: "Inviter", invitee: "Invited user", invitationStatus: "Status", pointHistory: "Points history", signupBonus: "Sign-up bonus", processingCost: "Background removal", processingRefund: "Processing refund", referralReward: "Referral reward", referralBonus: "Invitee bonus", adminAdjustment: "Admin adjustment", editImage: "Edit image", close: "Close", opacity: "Opacity", background: "Background color", transparentBackground: "Transparent background", rotation: "Rotate", scale: "Scale", crop: "Crop", edgeAdjust: "Edge expand / shrink", edgeAdjustHint: "Positive values expand the subject edge; negative values shrink it.", edgeFeather: "Edge feather", exportPng: "Export PNG", reset: "Reset", editorLoadError: "Could not load this image. Please try again.", editorRenderError: "Preview failed. Try reducing edge adjustment or feathering.", editorExportError: "Could not export the image. Please try again."
   }
 } as const;
 

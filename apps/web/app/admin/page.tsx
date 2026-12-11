@@ -45,7 +45,12 @@ export default function AdminPage() {
   const [navigationItems, setNavigationItems] = useState<NavigationItem[]>([]);
   const [navigationForm, setNavigationForm] = useState({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, showOnMobile: true, active: true });
   const [navigationMessage, setNavigationMessage] = useState("");
-  const [navigationBusy, setNavigationBusy] = useState(false);\n  const [photoroomKey, setPhotoroomKey] = useState("");\n  const [photoroomConfigured, setPhotoroomConfigured] = useState(false);\n  const [photoroomSource, setPhotoroomSource] = useState<"admin" | "environment" | "none">("none");\n  const [photoroomBusy, setPhotoroomBusy] = useState(false);\n  const [photoroomMessage, setPhotoroomMessage] = useState("");
+  const [navigationBusy, setNavigationBusy] = useState(false);
+  const [photoroomKey, setPhotoroomKey] = useState("");
+  const [photoroomConfigured, setPhotoroomConfigured] = useState(false);
+  const [photoroomSource, setPhotoroomSource] = useState<"admin" | "environment" | "none">("none");
+  const [photoroomBusy, setPhotoroomBusy] = useState(false);
+  const [photoroomMessage, setPhotoroomMessage] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -132,7 +137,45 @@ export default function AdminPage() {
     finally { setUserBusy(false); }
   }
 
-  async function loadPhotoroomSettings() {\n    setPhotoroomMessage("");\n    try {\n      const response = await fetch("/api/admin/photoroom", { cache: "no-store" });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "API 配置读取失败");\n      setPhotoroomConfigured(!!result.configured);\n      setPhotoroomSource(result.source || "none");\n    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "API 配置读取失败"); }\n  }\n\n  async function savePhotoroomKey(event: FormEvent<HTMLFormElement>) {\n    event.preventDefault();\n    if (!photoroomKey.trim()) { setPhotoroomMessage("请先输入 API Key。"); return; }\n    setPhotoroomBusy(true); setPhotoroomMessage("");\n    try {\n      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: photoroomKey }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "保存 API Key 失败");\n      setPhotoroomKey(""); setPhotoroomConfigured(true); setPhotoroomSource("admin");\n      setPhotoroomMessage("Photoroom API Key 已安全保存，抠图服务将使用新配置。");\n    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }\n    finally { setPhotoroomBusy(false); }\n  }\n\n  async function clearPhotoroomKey() {\n    if (!window.confirm("确定清除后台保存的 Photoroom API Key 吗？")) return;\n    setPhotoroomBusy(true); setPhotoroomMessage("");\n    try {\n      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });\n      const result = await response.json();\n      if (!response.ok) throw new Error(result.error || "清除 API Key 失败");\n      setPhotoroomConfigured(!!result.configured); setPhotoroomSource(result.source || "none");\n      setPhotoroomMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");\n    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }\n    finally { setPhotoroomBusy(false); }\n  }\n\n  async function loadNavigation() {
+  async function loadPhotoroomSettings() {
+    setPhotoroomMessage("");
+    try {
+      const response = await fetch("/api/admin/photoroom", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "API 配置读取失败");
+      setPhotoroomConfigured(!!result.configured);
+      setPhotoroomSource(result.source || "none");
+    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "API 配置读取失败"); }
+  }
+
+  async function savePhotoroomKey(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!photoroomKey.trim()) { setPhotoroomMessage("请先输入 API Key。"); return; }
+    setPhotoroomBusy(true); setPhotoroomMessage("");
+    try {
+      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: photoroomKey }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存 API Key 失败");
+      setPhotoroomKey(""); setPhotoroomConfigured(true); setPhotoroomSource("admin");
+      setPhotoroomMessage("Photoroom API Key 已安全保存，抠图服务将使用新配置。");
+    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    finally { setPhotoroomBusy(false); }
+  }
+
+  async function clearPhotoroomKey() {
+    if (!window.confirm("确定清除后台保存的 Photoroom API Key 吗？")) return;
+    setPhotoroomBusy(true); setPhotoroomMessage("");
+    try {
+      const response = await fetch("/api/admin/photoroom", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "清除 API Key 失败");
+      setPhotoroomConfigured(!!result.configured); setPhotoroomSource(result.source || "none");
+      setPhotoroomMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");
+    } catch (error) { setPhotoroomMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }
+    finally { setPhotoroomBusy(false); }
+  }
+
+  async function loadNavigation() {
     setNavigationBusy(true); setNavigationMessage("");
     try {
       const response = await fetch("/api/admin/navigation", { cache: "no-store" });
@@ -256,7 +299,8 @@ export default function AdminPage() {
               <label className="text-sm">排序（数字越小越靠前）<input type="number" value={navigationForm.sortOrder} onChange={e=>setNavigationForm({...navigationForm,sortOrder:e.target.value})} className={field}/></label>
               <div className="flex flex-wrap gap-5 text-sm md:col-span-2">
                 <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showOnHome} onChange={e=>setNavigationForm({...navigationForm,showOnHome:e.target.checked})}/>在公开首页显示</label>
-                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showInApp} onChange={e=>setNavigationForm({...navigationForm,showInApp:e.target.checked})}/>在登录工作台显示</label>\n                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showOnMobile} onChange={e=>setNavigationForm({...navigationForm,showOnMobile:e.target.checked})}/>在手机版菜单显示</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showInApp} onChange={e=>setNavigationForm({...navigationForm,showInApp:e.target.checked})}/>在登录工作台显示</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showOnMobile} onChange={e=>setNavigationForm({...navigationForm,showOnMobile:e.target.checked})}/>在手机版菜单显示</label>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.active} onChange={e=>setNavigationForm({...navigationForm,active:e.target.checked})}/>启用导航</label>
               </div>
               <div className="flex gap-2 md:col-span-2"><button disabled={navigationBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{navigationForm.id?"保存修改":"添加导航"}</button>{navigationForm.id&&<button type="button" onClick={()=>setNavigationForm({id:"",label:"",url:"",parentId:"",sortOrder:"0",showOnHome:true,showInApp:false,active:true})} className="rounded-lg border px-5 py-2.5 text-sm">取消编辑</button>}</div>

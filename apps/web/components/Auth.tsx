@@ -44,6 +44,15 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
           callbackURL: "/app",
         });
         if (result.error) throw new Error(result.error.message || t("authError"));
+        const referralCode = new URLSearchParams(window.location.search).get("ref");
+        if (referralCode) {
+          const referralResponse = await fetch("/api/referrals", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: referralCode }),
+          });
+          if (!referralResponse.ok) console.warn("Referral code could not be applied.");
+        }
       } else {
         const result = await authClient.signIn.email({
           email: email.trim(),

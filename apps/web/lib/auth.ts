@@ -44,6 +44,7 @@ export const auth = betterAuth({
     session: {
       create: {
         after: async (session, ctx) => {
+          if (!ctx) return;
           const activeSessions = await ctx.context.internalAdapter.listSessions(session.userId);
           const previousTokens = activeSessions
             .filter((activeSession) => activeSession.token !== session.token)

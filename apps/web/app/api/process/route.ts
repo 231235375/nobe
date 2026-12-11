@@ -5,6 +5,7 @@ import path from "node:path";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -46,8 +47,7 @@ async function chargeOnePoint(userId: string, taskId: string) {
 }
 
 
-async function rewardReferralAfterFirstSuccessfulProcess(userId: string) {
-  await prisma.$transaction(async (tx) => {
+async function rewardReferralAfterFirstSuccessfulProcess(tx: Prisma.TransactionClient, userId: string) {
     const invitation = await tx.invitation.findFirst({
       where: { invitedUserId: userId, status: "pending" },
       select: { id: true, inviterId: true, invitedUserId: true },
@@ -88,7 +88,6 @@ async function rewardReferralAfterFirstSuccessfulProcess(userId: string) {
       ],
       skipDuplicates: true,
     });
-  });
 }
 
 async function refundOnePoint(userId: string, taskId: string) {
@@ -173,21 +172,20 @@ export async function POST(request: NextRequest) {
     await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
     await writeFile(resultPath, result, { flag: "wx" });
 
-    const image = await prisma.processedImage.create({
-      data: {
-        id: taskId,
-        taskId,
-        userId: session.user.id,
-        originalName: file.name.slice(0, 255),
-        sourceUrl: `/api/images/${taskId}?variant=source`,
-        resultUrl: `/api/images/${taskId}?variant=result`,
-      },
+    const image = await prisma.$transaction(async (tx) => {
+      const savedImage = await tx.processedImage.create({
+        data: {
+          id: taskId,
+          taskId,
+          userId: session.user.id,
+          originalName: file.name.slice(0, 255),
+          sourceUrl: `/api/images/${taskId}?variant=source`,
+          resultUrl: `/api/images/${taskId}?variant=result`,
+        },
+      });
+      await rewardReferralAfterFirstSuccessfulProcess(tx, session.user.id);
+      return savedImage;
     });
-    try {
-      await rewardReferralAfterFirstSuccessfulProcess(session.user.id);
-    } catch (rewardError) {
-      console.error("Referral reward could not be applied:", rewardError);
-    }
 
     return NextResponse.json({
       image: {

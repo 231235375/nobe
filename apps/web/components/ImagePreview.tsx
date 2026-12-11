@@ -27,7 +27,7 @@ export default function ImagePreview({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-8"
+      className="fixed inset-x-0 bottom-3 top-16 z-40 flex items-center justify-center bg-black/35 p-3 backdrop-blur-[2px] sm:bottom-5 sm:p-5 md:top-20"
       role="dialog"
       aria-modal="true"
       aria-label="Image preview"
@@ -35,20 +35,22 @@ export default function ImagePreview({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Close image preview"
-        className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full border border-white/20 bg-black/50 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-      >
-        <IconX size={24} />
-      </button>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt={alt}
-        className="max-h-[88vh] max-w-full select-none object-contain"
-      />
+      <div className="relative flex max-h-full max-w-[min(94vw,960px)] items-center justify-center rounded-2xl border border-border/70 bg-background/95 p-2 shadow-2xl sm:p-3">
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close image preview"
+          className="absolute right-2 top-2 z-10 flex size-10 items-center justify-center rounded-full border border-border/70 bg-background/90 text-foreground shadow-md transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <IconX size={22} />
+        </button>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={alt}
+          className="max-h-[calc(100dvh-8rem)] max-w-[88vw] select-none rounded-xl object-contain sm:max-h-[calc(100dvh-9rem)] sm:max-w-[min(88vw,920px)]"
+        />
+      </div>
     </div>
   );
 }

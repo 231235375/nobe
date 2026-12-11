@@ -143,10 +143,10 @@ export default function AccountPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">{t("pointHistory")}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">当前可用积分</p>
+            <p className="mt-1 text-sm text-muted-foreground">{t("points")}</p>
           </div>
           <div className="rounded-xl bg-muted/60 px-5 py-3 text-right">
-            <p className="text-xs text-muted-foreground">积分余额</p>
+            <p className="text-xs text-muted-foreground">{t("points")}</p>
             <p className="text-2xl font-bold">{pointsBalance}</p>
           </div>
         </div>
@@ -169,7 +169,7 @@ export default function AccountPage() {
                   <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                     <div className="min-w-0">
                       <p className="font-medium">{label}</p>
-                      <p className="text-xs text-muted-foreground">{entry.description || new Date(entry.createdAt).toLocaleString()}</p>
+                      {entry.description && <p className="text-xs text-muted-foreground">{entry.description}</p>}
                       <p className="text-xs text-muted-foreground">{new Date(entry.createdAt).toLocaleString()}</p>
                     </div>
                     <span className={entry.amount > 0 ? "shrink-0 font-semibold text-green-600" : "shrink-0 font-semibold"}>

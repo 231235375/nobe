@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: nobe
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
-      - nobe_next_postgres_data:/var/lib/postgresql/data
+      - ./data/postgres:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nobe -d nobe"]
       interval: 10s
@@ -21,7 +21,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - nobe_next_redis_data:/data
+      - ./data/redis:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -49,12 +49,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       NOBE_STORAGE_DIR: /data/nobe-images
     volumes:
-      - nobe_next_images:/data/nobe-images
+      - ./data/images:/data/nobe-images
     ports:
       - "127.0.0.1:3001:3000"
     command: ["sh", "-c", "pnpm --filter web prisma:migrate-deploy && pnpm --filter web start"]
 
-volumes:
-  nobe_next_postgres_data:
-  nobe_next_redis_data:
-  nobe_next_images:

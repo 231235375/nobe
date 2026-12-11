@@ -428,7 +428,7 @@ export default function App() {
           )}
         </section>
       </main>
-      <Footer showFriendLinks={false} alwaysShow />
+      <Footer showFriendLinks={false} alwaysShow showOnMobile />
     </>
   );
 }

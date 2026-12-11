@@ -146,3 +146,22 @@ model SiteSetting {
 
   @@map("site_setting")
 }
+
+
+model NavigationItem {
+  id          String   @id @default(cuid())
+  label       String
+  url         String
+  parentId    String?
+  parent      NavigationItem?  @relation("NavigationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    NavigationItem[] @relation("NavigationTree")
+  sortOrder   Int      @default(0)
+  showOnHome  Boolean  @default(true)
+  showInApp   Boolean  @default(false)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([parentId, sortOrder])
+  @@map("navigation_item")
+}

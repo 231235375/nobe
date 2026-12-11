@@ -180,26 +180,17 @@ export default function ImageEditor({ src, originalName, onClose }: ImageEditorP
       const context = canvas.getContext("2d");
       if (!context) throw new Error("Canvas is not supported in this browser.");
 
-      context.globalAlpha = settings.opacity / 100;
-      if (settings.edge > 0) {
-        const radius = settings.edge;
-        for (const [offsetX, offsetY] of EDGE_OFFSETS) {
-          const x = offsetX * radius;
-          const y = offsetY * radius;
-          context.save();
-          context.translate(x, y);
-          drawTransformed(context, image, width, height, cropX, cropY, cropWidth, cropHeight, settings.rotation, settings.scale);
-          context.restore();
-        }
-      }
       drawTransformed(context, image, width, height, cropX, cropY, cropWidth, cropHeight, settings.rotation, settings.scale);
-      context.globalAlpha = 1;
 
-      if (settings.edge !== 0 || settings.feather > 0) {
+      if (settings.edge !== 0 || settings.feather > 0 || settings.opacity !== 100) {
         const mask = buildMask(image, width, height, cropX, cropY, cropWidth, cropHeight, settings.rotation, settings.scale, settings.edge, settings.feather);
-        context.globalCompositeOperation = "destination-in";
-        context.drawImage(mask, 0, 0);
-        context.globalCompositeOperation = "source-over";
+        const output = context.getImageData(0, 0, width, height);
+        const alphaMask = mask.getContext("2d")?.getImageData(0, 0, width, height);
+        if (!alphaMask) throw new Error("Could not create the image alpha mask.");
+        for (let index = 3; index < output.data.length; index += 4) {
+          output.data[index] = Math.round(alphaMask.data[index] * settings.opacity / 100);
+        }
+        context.putImageData(output, 0, 0);
       }
 
       if (!settings.transparent) {

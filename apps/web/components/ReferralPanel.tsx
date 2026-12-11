@@ -51,6 +51,7 @@ export default function ReferralPanel() {
             {t("friendsInvited")}: {data.invitedCount}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">{t("inviteReward")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("inviteReward")}</p>
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
           <input

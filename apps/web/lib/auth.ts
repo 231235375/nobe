@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "@/lib/prisma";
 import { redis, PREFIX } from "@/lib/redis";
@@ -63,6 +64,7 @@ export const auth = betterAuth({
       },
     },
   },
+  plugins: [admin()],
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,

@@ -66,9 +66,12 @@ export default function App() {
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [pointsBalance, setPointsBalance] = useState(0);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [showOriginalMap, setShowOriginalMap] = useState<
-    Record<string, boolean>
-  >({});
+  const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
+  const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
+  const [nanoPrompt, setNanoPrompt] = useState("Precisely remove the background. Preserve the subject, fine edges, and all original details.");
+  const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
+  const [maskTool, setMaskTool] = useState<"brush" | "eraser">("brush");
+  const [brushSize, setBrushSize] = useState(32);
 
   const { data: session, isPending } = authClient.useSession();
 
@@ -273,15 +276,160 @@ export default function App() {
       <main className="flex flex-col justify-center items-center min-h-[calc(100vh-70px)] w-full px-6 md:px-10 py-4 md:py-6">
         <section className="flex flex-col justify-center items-center w-full min-h-100">
           {state === "idle" && (
-            <div className="flex flex-col items-center gap-6 w-full">
-              <p className="text-lg font-medium">
-                {t("addImages")}
-              </p>
-              <FileSelector
-                filesListRef={filesListRef}
-                setState={setState}
-                className="w-full max-w-lg"
-              />
+            <div className="flex flex-col items-center gap-7 w-full max-w-3xl">
+              <div className="text-center space-y-2">
+                <p className="text-xl font-semibold tracking-tight">{t("addImages")}</p>
+                <p className="text-sm text-muted-foreground">Choose the AI engine that fits your image.</p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                <button
+                  type="button"
+                  onClick={() => setSelectedEngine("bria")}
+                  aria-pressed={selectedEngine === "bria"}
+                  className={cn(
+                    "group relative rounded-2xl border p-5 text-left transition-all duration-200",
+                    selectedEngine === "bria"
+                      ? "border-foreground bg-muted/70 shadow-sm ring-1 ring-foreground/10"
+                      : "border-border bg-card hover:border-foreground/30 hover:bg-muted/30"
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-base font-semibold">Bria RMBG 3.0</div>
+                      <p className="mt-1 text-sm text-muted-foreground">Fast, one-click background removal</p>
+                    </div>
+                    <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "bria" ? "border-foreground" : "border-muted-foreground/50")}>
+                      {selectedEngine === "bria" && <span className="size-2 rounded-full bg-foreground" />}
+                    </span>
+                  </div>
+                  <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-400">Available</span>
+                    <span>Automatic processing</span>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedEngine("nano")}
+                  aria-pressed={selectedEngine === "nano"}
+                  className={cn(
+                    "group relative rounded-2xl border p-5 text-left transition-all duration-200",
+                    selectedEngine === "nano"
+                      ? "border-foreground bg-muted/70 shadow-sm ring-1 ring-foreground/10"
+                      : "border-border bg-card hover:border-foreground/30 hover:bg-muted/30"
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-base font-semibold">Nano Banana 3</div>
+                      <p className="mt-1 text-sm text-muted-foreground">AI-assisted precision cutout</p>
+                    </div>
+                    <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>
+                      {selectedEngine === "nano" && <span className="size-2 rounded-full bg-foreground" />}
+                    </span>
+                  </div>
+                  <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                    <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-400">Coming soon</span>
+                    <span>Prompt &amp; mask controls</span>
+                  </div>
+                </button>
+              </div>
+
+              {selectedEngine === "bria" ? (
+                <div className="flex flex-col items-center gap-5 w-full">
+                  <FileSelector
+                    filesListRef={filesListRef}
+                    setState={setState}
+                    className="w-full max-w-lg"
+                  />
+                  <p className="text-xs text-muted-foreground">Bria keeps the current one-click workflow.</p>
+                </div>
+              ) : (
+                <div className="w-full rounded-2xl border bg-card p-5 sm:p-6 space-y-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold">Nano Banana 3 · Advanced settings</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">Fine-tune what the AI should preserve.</p>
+                    </div>
+                    <span className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">Preview only</span>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="nano-prompt" className="text-sm font-medium">Custom instructions</label>
+                    <textarea
+                      id="nano-prompt"
+                      value={nanoPrompt}
+                      onChange={(event) => setNanoPrompt(event.target.value)}
+                      rows={3}
+                      maxLength={1200}
+                      placeholder="Describe what should be removed and what must remain..."
+                      className="w-full resize-y rounded-xl border bg-background px-3 py-3 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
+                    />
+                    <p className="text-right text-xs text-muted-foreground">{nanoPrompt.length}/1200</p>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <h4 className="text-sm font-medium">Preserve fine details</h4>
+                      <p className="mt-1 text-xs text-muted-foreground">Select the details that must remain intact.</p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {[
+                        ["hair", "Hair & fine strands"],
+                        ["transparent", "Transparent materials"],
+                        ["texture", "Original color & texture"],
+                        ["text", "Text & logos"],
+                        ["holes", "Hollow / cut-out areas"],
+                      ].map(([value, label]) => (
+                        <label key={value} className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm cursor-pointer hover:bg-muted/40">
+                          <input
+                            type="checkbox"
+                            checked={preserveDetails.includes(value)}
+                            onChange={(event) => setPreserveDetails((current) =>
+                              event.target.checked
+                                ? [...current, value]
+                                : current.filter((item) => item !== value)
+                            )}
+                            className="size-4 accent-foreground"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <div>
+                      <h4 className="text-sm font-medium">Mask editor</h4>
+                      <p className="mt-1 text-xs text-muted-foreground">Paint areas to keep or remove. The interactive mask will be enabled when the engine is connected.</p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px] gap-3">
+                      <div className="min-h-44 rounded-xl border border-dashed bg-[linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%),linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%)] [background-position:0_0,8px_8px] [background-size:16px_16px] flex flex-col items-center justify-center text-center p-5">
+                        <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-background/80 border text-muted-foreground">✳</div>
+                        <p className="text-sm font-medium">Mask preview area</p>
+                        <p className="mt-1 max-w-xs text-xs text-muted-foreground">Upload an image after Nano Banana 3 becomes available to edit the mask here.</p>
+                      </div>
+                      <div className="rounded-xl border p-3 space-y-4">
+                        <div className="grid grid-cols-2 gap-2">
+                          <button type="button" onClick={() => setMaskTool("brush")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "brush" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>Brush · Keep</button>
+                          <button type="button" onClick={() => setMaskTool("eraser")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "eraser" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>Eraser · Remove</button>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-xs"><label htmlFor="mask-brush-size" className="text-muted-foreground">Brush size</label><span className="font-medium tabular-nums">{brushSize}px</span></div>
+                          <input id="mask-brush-size" type="range" min="4" max="96" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="w-full accent-foreground" />
+                        </div>
+                        <p className="text-[11px] leading-relaxed text-muted-foreground">White: edit / remove · Black: keep</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t pt-4">
+                    <p className="text-xs leading-relaxed text-muted-foreground">Nano Banana 3 is not connected yet. Your settings are for preview only and no image will be uploaded.</p>
+                    <Button type="button" disabled className="shrink-0">Coming soon</Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

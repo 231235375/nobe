@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
 import LanguageToggle from "@/components/LanguageToggle";
+import SiteLogo from "@/components/SiteLogo";
 
 type Overview = {
   stats: { users: number; processedImages: number; invitations: number; outstandingPoints: number };
@@ -321,7 +322,7 @@ export default function AdminPage() {
 
   return <main className="min-h-screen bg-muted/30 text-foreground">
     <header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8">
-      <Link href="/app" className="font-semibold tracking-wide">NOBE <span className="ml-2 text-xs font-normal text-muted-foreground">ADMIN CONSOLE</span></Link>
+      <Link href="/app" aria-label="返回工作台" className="inline-flex items-center gap-3 transition-opacity hover:opacity-80"><SiteLogo /><span className="border-l pl-3 text-sm font-semibold tracking-wide text-foreground">后台管理</span></Link>
       <LanguageToggle />
     </header>
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">

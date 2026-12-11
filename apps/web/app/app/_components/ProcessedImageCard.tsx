@@ -9,9 +9,11 @@ import { useLanguage } from "@/components/language-provider";
 
 export default function ProcessedImageCard({
   src,
+  originalSrc,
   originalName,
 }: {
   src: string;
+  originalSrc?: string;
   originalName: string;
 }) {
   const { t } = useLanguage();
@@ -96,7 +98,7 @@ export default function ProcessedImageCard({
         </div>
       </div>
     </div>
-    {editorOpen && <ImageEditor src={src} originalName={originalName} onClose={() => setEditorOpen(false)} />}
+    {editorOpen && <ImageEditor src={src} originalSrc={originalSrc} originalName={originalName} onClose={() => setEditorOpen(false)} />}
     </>
   );
 }

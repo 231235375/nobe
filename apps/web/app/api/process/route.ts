@@ -131,7 +131,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Image size must be between 1 byte and 50 MB." }, { status: 413 });
     }
 
-    taskId = randomUUID();
+    const submittedTaskId = form.get("taskId");
+    taskId = typeof submittedTaskId === "string" && /^[a-zA-Z0-9_-]{8,128}$/.test(submittedTaskId) ? submittedTaskId : randomUUID();
+    const previousImage = await prisma.processedImage.findFirst({ where: { id: taskId, userId: session.user.id } });
+    if (previousImage) {
+      return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt } });
+    }
     await chargeOnePoint(session.user.id, taskId);
     charged = true;
 
@@ -171,13 +176,18 @@ export async function POST(request: NextRequest) {
     const image = await prisma.processedImage.create({
       data: {
         id: taskId,
+        taskId,
         userId: session.user.id,
         originalName: file.name.slice(0, 255),
         sourceUrl: `/api/images/${taskId}?variant=source`,
         resultUrl: `/api/images/${taskId}?variant=result`,
       },
     });
-    await rewardReferralAfterFirstSuccessfulProcess(session.user.id);
+    try {
+      await rewardReferralAfterFirstSuccessfulProcess(session.user.id);
+    } catch (rewardError) {
+      console.error("Referral reward could not be applied:", rewardError);
+    }
 
     return NextResponse.json({
       image: {
@@ -199,6 +209,9 @@ export async function POST(request: NextRequest) {
       }
     }
     console.error("Image processing request failed:", error);
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
+      return NextResponse.json({ error: "This processing task has already been submitted." }, { status: 409 });
+    }
     if (error instanceof ProcessError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }

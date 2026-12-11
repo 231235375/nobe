@@ -73,7 +73,7 @@ export default function HistoryCard({
             ) : (
               <IconPhoto size={14} />
             )}
-            <span>{isShowingOriginal ? t("original") : "NoBG"}</span>
+            <span>{isShowingOriginal ? t("original") : "Nobe"}</span>
           </button>
         )}
       </div>
@@ -110,7 +110,7 @@ export default function HistoryCard({
                 link.download = `${item.originalName.replace(
                   /\.[^/.]+$/,
                   ""
-                )}-nobg.png`;
+                )}-nobe.png`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);

@@ -17,6 +17,7 @@ type ManagedUser = { id: string; uid: number; name: string; email: string; role:
 type NavigationItem = { id: string; label: string; url: string; parentId: string | null; sortOrder: number; showOnHome: boolean; showInApp: boolean; showOnMobile: boolean; active: boolean };
 type FriendLink = { id: string; name: string; url: string; sortOrder: number; active: boolean };
 type Announcement = { id: string; title: string; content: string; style: "banner" | "modal"; buttonText: string; active: boolean; startsAt: string | null; endsAt: string | null };
+type Coupon = { id: string; batchId: string; codeHint: string; points: number; expiresAt: string | null; disabledAt: string | null; redeemedAt: string | null; redeemedByEmail: string | null; createdAt: string };
 type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "friendLinks" | "announcements" | "api";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
@@ -36,6 +37,13 @@ export default function AdminPage() {
   const [inviteeRewardPoints, setInviteeRewardPoints] = useState("5");
   const [pointsSettingsBusy, setPointsSettingsBusy] = useState(false);
   const [pointsSettingsMessage, setPointsSettingsMessage] = useState("");
+  const [couponPoints, setCouponPoints] = useState("100");
+  const [couponQuantity, setCouponQuantity] = useState("10");
+  const [couponValidDays, setCouponValidDays] = useState("30");
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponCodes, setCouponCodes] = useState<string[]>([]);
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -303,6 +311,53 @@ export default function AdminPage() {
     finally { setNavigationBusy(false); }
   }
 
+  async function loadCoupons() {
+    try {
+      const response = await fetch("/api/admin/coupons", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "卡券列表加载失败");
+      setCoupons(result.coupons || []);
+    } catch (error) {
+      setCouponMessage(error instanceof Error ? error.message : "卡券列表加载失败");
+    }
+  }
+
+  async function generateCoupons(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCouponBusy(true); setCouponMessage(""); setCouponCodes([]);
+    try {
+      const response = await fetch("/api/admin/coupons", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ points: Number(couponPoints), quantity: Number(couponQuantity), validDays: Number(couponValidDays) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "生成卡券失败");
+      setCouponCodes(result.codes || []);
+      setCouponMessage(`成功生成 ${result.quantity} 张卡券，每张可兑换 ${result.points} 积分。`);
+      await loadCoupons();
+    } catch (error) {
+      setCouponMessage(error instanceof Error ? error.message : "生成卡券失败");
+    } finally { setCouponBusy(false); }
+  }
+
+  async function toggleCoupon(coupon: Coupon) {
+    const disabled = !coupon.disabledAt;
+    if (!window.confirm(disabled ? "确定停用这张未兑换卡券吗？" : "确定重新启用这张卡券吗？")) return;
+    setCouponBusy(true); setCouponMessage("");
+    try {
+      const response = await fetch("/api/admin/coupons", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: coupon.id, disabled }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "更新卡券状态失败");
+      await loadCoupons();
+      setCouponMessage(disabled ? "卡券已停用。" : "卡券已重新启用。");
+    } catch (error) {
+      setCouponMessage(error instanceof Error ? error.message : "更新卡券状态失败");
+    } finally { setCouponBusy(false); }
+  }
+
   async function loadPointsSettings() {
     setPointsSettingsBusy(true); setPointsSettingsMessage("");
     try {
@@ -398,7 +453,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") loadPointsSettings(); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") { loadPointsSettings(); loadCoupons(); } if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -407,7 +462,7 @@ export default function AdminPage() {
         {section === "users" && <div className="space-y-5">
           <div className={panel}>
             <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">用户列表</h2><p className="mt-1 text-sm text-muted-foreground">共 {userTotal} 个账户，可按 UID、昵称或邮箱搜索。</p></div><form className="flex gap-2" onSubmit={e=>{e.preventDefault();loadUsers(1);}}><input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="搜索 UID / 昵称 / 邮箱" className="w-56 max-w-full rounded-lg border bg-background px-3 py-2 text-sm"/><button className="rounded-lg bg-[#111] px-4 py-2 text-sm text-white">搜索</button></form></div>
-            <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">UID</th><th className="pb-3">昵称</th><th className="pb-3">邮箱</th><th className="pb-3">积分</th><th className="pb-3">状态</th><th className="pb-3">注册时间</th><th className="pb-3">操作</th></tr></thead><tbody>{users.map(user=><tr className="border-t" key={user.id}><td className="py-3 font-mono">{user.uid}</td><td className="py-3">{user.name}</td><td className="py-3">{user.email}</td><td className="py-3">{user.points}</td><td className="py-3"><span className={user.banned?"text-red-600":"text-green-600"}>{user.banned?"已禁用":"正常"}</span></td><td className="py-3">{date(user.createdAt)}</td><td className="py-3"><div className="flex flex-wrap gap-2"><button className="underline" onClick={()=>{setEditUser({...user});setPasswordTarget("");}}>编辑</button><button className="underline" onClick={()=>{setPasswordTarget(user.id);setEditUser(null);}}>重置密码</button><button className="underline" disabled={userBusy} onClick={()=>toggleUserStatus(user)}>{user.banned?"启用":"禁用"}</button><button className="text-red-600 underline" disabled={userBusy} onClick={()=>deleteManagedUser(user)}>删除</button><button className="underline" onClick={()=>{setUserId(user.id);setSection("points");loadPointsSettings();}}>积分</button></div></td></tr>)}</tbody></table>{usersLoading&&<p className="py-5 text-sm text-muted-foreground">正在加载用户…</p>}{!usersLoading&&users.length===0&&<p className="py-5 text-sm text-muted-foreground">没有找到用户。</p>}</div>
+            <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">UID</th><th className="pb-3">昵称</th><th className="pb-3">邮箱</th><th className="pb-3">积分</th><th className="pb-3">状态</th><th className="pb-3">注册时间</th><th className="pb-3">操作</th></tr></thead><tbody>{users.map(user=><tr className="border-t" key={user.id}><td className="py-3 font-mono">{user.uid}</td><td className="py-3">{user.name}</td><td className="py-3">{user.email}</td><td className="py-3">{user.points}</td><td className="py-3"><span className={user.banned?"text-red-600":"text-green-600"}>{user.banned?"已禁用":"正常"}</span></td><td className="py-3">{date(user.createdAt)}</td><td className="py-3"><div className="flex flex-wrap gap-2"><button className="underline" onClick={()=>{setEditUser({...user});setPasswordTarget("");}}>编辑</button><button className="underline" onClick={()=>{setPasswordTarget(user.id);setEditUser(null);}}>重置密码</button><button className="underline" disabled={userBusy} onClick={()=>toggleUserStatus(user)}>{user.banned?"启用":"禁用"}</button><button className="text-red-600 underline" disabled={userBusy} onClick={()=>deleteManagedUser(user)}>删除</button><button className="underline" onClick={()=>{setUserId(user.id);setSection("points");loadPointsSettings();loadCoupons();}}>积分</button></div></td></tr>)}</tbody></table>{usersLoading&&<p className="py-5 text-sm text-muted-foreground">正在加载用户…</p>}{!usersLoading&&users.length===0&&<p className="py-5 text-sm text-muted-foreground">没有找到用户。</p>}</div>
             <div className="mt-4 flex items-center justify-between text-sm"><span className="text-muted-foreground">第 {userPage} 页 / 共 {Math.max(1,Math.ceil(userTotal/20))} 页</span><div className="flex gap-2"><button disabled={userPage<=1||usersLoading} onClick={()=>loadUsers(userPage-1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">上一页</button><button disabled={userPage>=Math.ceil(userTotal/20)||usersLoading} onClick={()=>loadUsers(userPage+1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">下一页</button></div></div>
           </div>
           <div className={panel}><h2 className="font-semibold">添加用户</h2><form onSubmit={createManagedUser} className="mt-4 grid gap-3 md:grid-cols-3"><input required placeholder="昵称" value={createForm.name} onChange={e=>setCreateForm({...createForm,name:e.target.value})} className={field}/><input required type="email" placeholder="邮箱地址" value={createForm.email} onChange={e=>setCreateForm({...createForm,email:e.target.value})} className={field}/><input required type="password" minLength={8} placeholder="初始密码（至少 8 位）" value={createForm.password} onChange={e=>setCreateForm({...createForm,password:e.target.value})} className={field}/><button disabled={userBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 md:col-span-3">{userBusy?"处理中…":"创建用户"}</button></form></div>
@@ -417,7 +472,24 @@ export default function AdminPage() {
         </div>}
         {section === "images" && <div className={panel}><h2 className="mb-4 font-semibold">最近处理记录</h2><div className="space-y-3">{data.recentImages.map(item=><div key={item.id} className="flex flex-wrap justify-between gap-2 border-b pb-3 text-sm"><div><p className="font-medium">{item.originalName}</p><p className="text-xs text-muted-foreground">用户 ID：{item.userId}</p></div><span className="text-muted-foreground">{date(item.createdAt)}</span></div>)}</div></div>}
         {section === "invitations" && <div className={panel}><h2 className="mb-4 font-semibold">最近邀请记录</h2><div className="space-y-3">{data.recentInvitations.map(item=><div key={item.id} className="grid gap-1 border-b pb-3 text-sm sm:grid-cols-3"><p>邀请人：{item.inviter.email}</p><p>受邀人：{item.invitedUser.email}</p><p>状态：{item.status}</p></div>)}{data.recentInvitations.length===0&&<p className="text-sm text-muted-foreground">暂无邀请记录</p>}</div></div>}
-        {section === "points" && <div className="space-y-5"><div className={panel}><h2 className="font-semibold">抠图积分规则</h2><p className="mt-1 text-sm text-muted-foreground">设置每成功处理一张图片扣除多少积分。修改后对之后提交的抠图任务生效，不影响已经完成的任务。</p><form onSubmit={savePointsSettings} className="mt-4 flex max-w-xl flex-wrap items-end gap-3"><label className="min-w-48 flex-1 text-sm">每张图片消耗积分<input required type="number" min="0" max="10000" step="1" value={pointsPerImage} onChange={e=>setPointsPerImage(e.target.value)} className={field}/></label><label className="min-w-48 flex-1 text-sm">邀请人奖励积分<input required type="number" min="0" max="10000" step="1" value={inviterRewardPoints} onChange={e=>setInviterRewardPoints(e.target.value)} className={field}/><span className="mt-1 block text-xs text-muted-foreground">好友首次成功抠图后，邀请人获得</span></label><label className="min-w-48 flex-1 text-sm">受邀人奖励积分<input required type="number" min="0" max="10000" step="1" value={inviteeRewardPoints} onChange={e=>setInviteeRewardPoints(e.target.value)} className={field}/><span className="mt-1 block text-xs text-muted-foreground">好友首次成功抠图后，新用户获得</span></label><button disabled={pointsSettingsBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{pointsSettingsBusy?"保存中…":"保存积分规则"}</button></form><p className="mt-3 text-xs text-muted-foreground">设置为 0 表示免费处理；设置为正整数则按每张图片扣除对应积分。邀请奖励在好友首次成功抠图后发放；设置为 0 可关闭对应奖励。处理失败仍会按实际扣除积分自动退还。</p>{pointsSettingsMessage&&<p role="status" className="mt-3 text-sm">{pointsSettingsMessage}</p>}</div><div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div></div>}
+        {section === "points" && <div className="space-y-5"><div className={panel}><h2 className="font-semibold">抠图积分规则</h2><p className="mt-1 text-sm text-muted-foreground">设置每成功处理一张图片扣除多少积分。修改后对之后提交的抠图任务生效，不影响已经完成的任务。</p><form onSubmit={savePointsSettings} className="mt-4 flex max-w-xl flex-wrap items-end gap-3"><label className="min-w-48 flex-1 text-sm">每张图片消耗积分<input required type="number" min="0" max="10000" step="1" value={pointsPerImage} onChange={e=>setPointsPerImage(e.target.value)} className={field}/></label><label className="min-w-48 flex-1 text-sm">邀请人奖励积分<input required type="number" min="0" max="10000" step="1" value={inviterRewardPoints} onChange={e=>setInviterRewardPoints(e.target.value)} className={field}/><span className="mt-1 block text-xs text-muted-foreground">好友首次成功抠图后，邀请人获得</span></label><label className="min-w-48 flex-1 text-sm">受邀人奖励积分<input required type="number" min="0" max="10000" step="1" value={inviteeRewardPoints} onChange={e=>setInviteeRewardPoints(e.target.value)} className={field}/><span className="mt-1 block text-xs text-muted-foreground">好友首次成功抠图后，新用户获得</span></label><button disabled={pointsSettingsBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{pointsSettingsBusy?"保存中…":"保存积分规则"}</button></form><p className="mt-3 text-xs text-muted-foreground">设置为 0 表示免费处理；设置为正整数则按每张图片扣除对应积分。邀请奖励在好友首次成功抠图后发放；设置为 0 可关闭对应奖励。处理失败仍会按实际扣除积分自动退还。</p>{pointsSettingsMessage&&<p role="status" className="mt-3 text-sm">{pointsSettingsMessage}</p>}</div>
+          <div className={panel}>
+            <h2 className="font-semibold">生成积分兑换卡券</h2>
+            <p className="mt-1 text-sm text-muted-foreground">批量生成一次性兑换码。兑换码只在生成成功后显示一次，请及时复制并妥善保存。</p>
+            <form onSubmit={generateCoupons} className="mt-4 grid gap-3 sm:grid-cols-3">
+              <label className="text-sm">每张卡券积分<input required type="number" min="1" max="10000" step="1" value={couponPoints} onChange={e=>setCouponPoints(e.target.value)} className={field}/></label>
+              <label className="text-sm">生成数量<input required type="number" min="1" max="500" step="1" value={couponQuantity} onChange={e=>setCouponQuantity(e.target.value)} className={field}/></label>
+              <label className="text-sm">有效期（天）<input required type="number" min="0" max="3650" step="1" value={couponValidDays} onChange={e=>setCouponValidDays(e.target.value)} className={field}/><span className="mt-1 block text-xs text-muted-foreground">填写 0 表示永不过期。</span></label>
+              <button disabled={couponBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 sm:col-span-3">{couponBusy?"处理中…":"生成兑换卡券"}</button>
+            </form>
+            {couponMessage&&<p role="status" className="mt-3 text-sm">{couponMessage}</p>}
+            {couponCodes.length>0&&<div className="mt-4 rounded-xl border bg-muted/40 p-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">本次生成的兑换码</h3><button type="button" onClick={()=>{void navigator.clipboard.writeText(couponCodes.join("\n"));setCouponMessage("兑换码已复制。");}} className="rounded-lg border px-3 py-1.5 text-sm">复制全部</button></div><textarea readOnly value={couponCodes.join("\n")} rows={Math.min(10,couponCodes.length)} className="mt-3 w-full rounded-lg border bg-background p-3 font-mono text-xs leading-6"/></div>}
+          </div>
+          <div className={panel}>
+            <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">兑换卡券记录</h2><button type="button" onClick={loadCoupons} className="rounded-lg border px-3 py-1.5 text-sm">刷新</button></div>
+            <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">兑换码尾号</th><th className="pb-3">积分</th><th className="pb-3">有效期</th><th className="pb-3">状态</th><th className="pb-3">兑换用户</th><th className="pb-3">操作</th></tr></thead><tbody>{coupons.map(item=><tr key={item.id} className="border-t"><td className="py-3 font-mono">•••• {item.codeHint}</td><td className="py-3">{item.points}</td><td className="py-3">{item.expiresAt?date(item.expiresAt):"永不过期"}</td><td className="py-3">{item.redeemedAt?"已兑换":item.disabledAt?"已停用":item.expiresAt&&new Date(item.expiresAt)<=new Date()?"已过期":"未兑换"}</td><td className="py-3">{item.redeemedByEmail||"—"}</td><td className="py-3">{!item.redeemedAt&&<button disabled={couponBusy} onClick={()=>toggleCoupon(item)} className="underline">{item.disabledAt?"重新启用":"停用"}</button>}</td></tr>)}</tbody></table>{coupons.length===0&&<p className="py-5 text-sm text-muted-foreground">暂无卡券记录。</p>}</div>
+          </div>
+          <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div></div>}
         {section === "navigation" && <div className="space-y-5">
           <div className={panel}>
             <div className="mb-4"><h2 className="font-semibold">导航显示规则</h2><p className="mt-1 text-sm text-muted-foreground">可分别控制导航在公开首页和登录后的工作台显示。一级导航支持添加二级下拉菜单。</p></div>

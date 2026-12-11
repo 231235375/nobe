@@ -126,6 +126,14 @@ export async function POST(request: NextRequest) {
     if (!ALLOWED_TYPES.has(file.type)) {
       return NextResponse.json({ error: "Supported formats: PNG, JPG, WEBP and HEIC." }, { status: 415 });
     }
+    const header = Buffer.from(await file.slice(0, 12).arrayBuffer());
+    const isPng = header.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    const isJpeg = header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+    const isWebp = header.toString("ascii", 0, 4) === "RIFF" && header.toString("ascii", 8, 12) === "WEBP";
+    const isHeic = header.toString("ascii", 4, 8) === "ftyp";
+    if (!isPng && !isJpeg && !isWebp && !(file.type === "image/heic" && isHeic)) {
+      return NextResponse.json({ error: "The uploaded file is not a valid supported image." }, { status: 415 });
+    }
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
       return NextResponse.json({ error: "Image size must be between 1 byte and 50 MB." }, { status: 413 });
     }

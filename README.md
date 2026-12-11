@@ -8,8 +8,13 @@ Nobe is an online AI background-removal service being developed from the open-so
 - Chinese/English language switching has been added to the landing page, authentication screens, and workspace.
 - Docker Compose foundation is included for Next.js, PostgreSQL, and Redis.
 - The new stack uses a separate Compose project, separate database volumes, and host port `3001` so it can be tested alongside an existing Nobe deployment.
-- The original Rembg/UploadThing processing pipeline is still present in the source and has **not** yet been replaced. Do not start the legacy CPU worker on the 4-core/4GB production server.
-- Email/password authentication, Photoroom API processing, local/MinIO storage, points, invitations, and admin tools are planned for later stages.
+- The Rembg worker and UploadThing integration have been removed. Background removal now calls the Photoroom Remove Background API from the server.
+- Email/password registration and login are enabled. New accounts receive 10 points; each successful removal costs 1 point, and failed processing is refunded.
+- Images are stored on a persistent Docker volume and served through authenticated private routes.
+- Referral links are supported. After an invited user completes their first successful removal, the inviter receives 10 points and the invited user receives 5 points.
+- Admin dashboard and additional account protections are still in progress.
+
+Set `PHOTOROOM_API_KEY` in `.env` before testing image processing. Never expose this key in browser code or commit it to GitHub.
 
 ## Run with Docker Compose
 

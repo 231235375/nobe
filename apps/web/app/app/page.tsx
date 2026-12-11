@@ -64,6 +64,7 @@ export default function App() {
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [pointsBalance, setPointsBalance] = useState(0);
+  const [pointsHistory, setPointsHistory] = useState<{ id: string; amount: number; type: string; description: string | null; createdAt: string }[]>([]);
   const [showOriginalMap, setShowOriginalMap] = useState<
     Record<string, boolean>
   >({});
@@ -75,6 +76,7 @@ export default function App() {
       const res = await axios.get("/api/account/points");
       const balance = Number(res.data.balance) || 0;
       setPointsBalance(balance);
+      setPointsHistory(res.data.transactions || []);
     } catch (error) {
       console.error("Failed to fetch points balance:", error);
     }
@@ -251,6 +253,35 @@ export default function App() {
 
       <main className="flex flex-col justify-center items-center min-h-[calc(100vh-70px)] w-full px-6 md:px-10 py-4 md:py-6">
         <ReferralPanel />
+        <section className="mt-6 w-full max-w-4xl rounded-xl border bg-card p-4 md:p-5">
+          <h2 className="mb-3 font-semibold">{t("pointHistory")}</h2>
+          {pointsHistory.length === 0 ? (
+            <p className="text-sm text-muted-foreground">—</p>
+          ) : (
+            <div className="divide-y">
+              {pointsHistory.map((entry) => {
+                const label = entry.type === "signup_bonus" ? t("signupBonus")
+                  : entry.type === "background_removal" ? t("processingCost")
+                  : entry.type === "processing_refund" ? t("processingRefund")
+                  : entry.type === "referral_reward" ? t("referralReward")
+                  : entry.type === "referral_bonus" ? t("referralBonus")
+                  : entry.type === "admin_adjustment" ? t("adminAdjustment")
+                  : entry.type;
+                return (
+                  <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                    <div>
+                      <p className="font-medium">{label}</p>
+                      <p className="text-xs text-muted-foreground">{entry.description || new Date(entry.createdAt).toLocaleString()}</p>
+                    </div>
+                    <span className={entry.amount > 0 ? "font-semibold text-green-600" : "font-semibold"}>
+                      {entry.amount > 0 ? "+" : ""}{entry.amount}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
         <section className="flex flex-col justify-center items-center w-full min-h-100">
           {state === "idle" && (
             <div className="flex flex-col items-center gap-6 w-full">

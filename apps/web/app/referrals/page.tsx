@@ -40,8 +40,7 @@ export default function ReferralsPage() {
       </header>
       <main className="mx-auto flex min-h-[calc(100vh-70px)] w-full max-w-4xl flex-col gap-6 px-6 py-8 md:px-10">
         <div>
-          <Button variant="outline" render={<Link href="/app" />} nativeButton={false}>
-            {t("goToApp")}
+          <Button className="rounded-full px-5 shadow-sm" render={<Link href="/app" />} nativeButton={false}>← {t("goToApp")}
           </Button>
           <h2 className="mt-6 text-2xl font-semibold">{t("inviteFriends")}</h2>
         </div>

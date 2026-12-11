@@ -13,7 +13,8 @@ type Overview = {
 };
 type Settings = { siteName: string; description: string; keywords: string; footerText: string };
 type ManagedUser = { id: string; uid: number; name: string; email: string; role: string; banned: boolean; createdAt: string; points: number };
-type Section = "overview" | "users" | "images" | "invitations" | "points" | "website";
+type NavigationItem = { id: string; label: string; url: string; parentId: string | null; sortOrder: number; showOnHome: boolean; showInApp: boolean; active: boolean };
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
@@ -39,6 +40,10 @@ export default function AdminPage() {
   const [editUser, setEditUser] = useState<ManagedUser | null>(null);
   const [passwordTarget, setPasswordTarget] = useState("");
   const [resetPassword, setResetPassword] = useState("");
+  const [navigationItems, setNavigationItems] = useState<NavigationItem[]>([]);
+  const [navigationForm, setNavigationForm] = useState({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, active: true });
+  const [navigationMessage, setNavigationMessage] = useState("");
+  const [navigationBusy, setNavigationBusy] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -125,6 +130,42 @@ export default function AdminPage() {
     finally { setUserBusy(false); }
   }
 
+  async function loadNavigation() {
+    setNavigationBusy(true); setNavigationMessage("");
+    try {
+      const response = await fetch("/api/admin/navigation", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "导航加载失败");
+      setNavigationItems(result.items || []);
+    } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "导航加载失败"); }
+    finally { setNavigationBusy(false); }
+  }
+
+  async function saveNavigation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNavigationBusy(true); setNavigationMessage("");
+    try {
+      const payload = { ...navigationForm, sortOrder: Number(navigationForm.sortOrder), parentId: navigationForm.parentId || null };
+      const response = await fetch("/api/admin/navigation", { method: navigationForm.id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存导航失败");
+      setNavigationForm({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, active: true });
+      setNavigationMessage("导航已保存"); await loadNavigation();
+    } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "保存导航失败"); }
+    finally { setNavigationBusy(false); }
+  }
+
+  async function deleteNavigation(item: NavigationItem) {
+    if (!window.confirm(`确定删除导航“${item.label}”吗？如果它有二级导航，二级导航也会一起删除。`)) return;
+    setNavigationBusy(true); setNavigationMessage("");
+    try {
+      const response = await fetch("/api/admin/navigation", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: item.id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "删除导航失败");
+      setNavigationMessage("导航已删除"); await loadNavigation();
+    } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "删除导航失败"); }
+    finally { setNavigationBusy(false); }
+  }
+
   const date = (value: string) => new Date(value).toLocaleString();
   async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setMessage("");
@@ -150,7 +191,7 @@ export default function AdminPage() {
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
-    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" },
+    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" },
   ];
   const panel = "rounded-2xl border bg-card p-5 shadow-sm";
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -166,7 +207,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -186,6 +227,25 @@ export default function AdminPage() {
         {section === "images" && <div className={panel}><h2 className="mb-4 font-semibold">最近处理记录</h2><div className="space-y-3">{data.recentImages.map(item=><div key={item.id} className="flex flex-wrap justify-between gap-2 border-b pb-3 text-sm"><div><p className="font-medium">{item.originalName}</p><p className="text-xs text-muted-foreground">用户 ID：{item.userId}</p></div><span className="text-muted-foreground">{date(item.createdAt)}</span></div>)}</div></div>}
         {section === "invitations" && <div className={panel}><h2 className="mb-4 font-semibold">最近邀请记录</h2><div className="space-y-3">{data.recentInvitations.map(item=><div key={item.id} className="grid gap-1 border-b pb-3 text-sm sm:grid-cols-3"><p>邀请人：{item.inviter.email}</p><p>受邀人：{item.invitedUser.email}</p><p>状态：{item.status}</p></div>)}{data.recentInvitations.length===0&&<p className="text-sm text-muted-foreground">暂无邀请记录</p>}</div></div>}
         {section === "points" && <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div>}
+        {section === "navigation" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="mb-4"><h2 className="font-semibold">导航显示规则</h2><p className="mt-1 text-sm text-muted-foreground">可分别控制导航在公开首页和登录后的工作台显示。一级导航支持添加二级下拉菜单。</p></div>
+            <form onSubmit={saveNavigation} className="grid gap-4 md:grid-cols-2">
+              <label className="text-sm">导航名称<input required maxLength={60} value={navigationForm.label} onChange={e=>setNavigationForm({...navigationForm,label:e.target.value})} className={field}/></label>
+              <label className="text-sm">链接地址<input required maxLength={500} placeholder="/about 或 https://example.com" value={navigationForm.url} onChange={e=>setNavigationForm({...navigationForm,url:e.target.value})} className={field}/></label>
+              <label className="text-sm">上级导航（留空为一级导航）<select value={navigationForm.parentId} onChange={e=>setNavigationForm({...navigationForm,parentId:e.target.value})} className={field}><option value="">一级导航</option>{navigationItems.filter(item=>!item.parentId&&item.id!==navigationForm.id).map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+              <label className="text-sm">排序（数字越小越靠前）<input type="number" value={navigationForm.sortOrder} onChange={e=>setNavigationForm({...navigationForm,sortOrder:e.target.value})} className={field}/></label>
+              <div className="flex flex-wrap gap-5 text-sm md:col-span-2">
+                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showOnHome} onChange={e=>setNavigationForm({...navigationForm,showOnHome:e.target.checked})}/>在公开首页显示</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.showInApp} onChange={e=>setNavigationForm({...navigationForm,showInApp:e.target.checked})}/>在登录工作台显示</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={navigationForm.active} onChange={e=>setNavigationForm({...navigationForm,active:e.target.checked})}/>启用导航</label>
+              </div>
+              <div className="flex gap-2 md:col-span-2"><button disabled={navigationBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{navigationForm.id?"保存修改":"添加导航"}</button>{navigationForm.id&&<button type="button" onClick={()=>setNavigationForm({id:"",label:"",url:"",parentId:"",sortOrder:"0",showOnHome:true,showInApp:false,active:true})} className="rounded-lg border px-5 py-2.5 text-sm">取消编辑</button>}</div>
+            </form>
+            {navigationMessage&&<p role="status" className="mt-3 text-sm">{navigationMessage}</p>}
+          </div>
+          <div className={panel}><h2 className="mb-4 font-semibold">当前导航列表</h2>{navigationBusy&&<p className="text-sm text-muted-foreground">正在处理…</p>}{navigationItems.filter(item=>!item.parentId).map(root=><div key={root.id} className="border-b py-3 last:border-0"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{root.label} <span className="ml-2 text-xs text-muted-foreground">{root.url}</span></p><p className="mt-1 text-xs text-muted-foreground">{root.showOnHome?"首页":"—"} · {root.showInApp?"工作台":"—"} · {root.active?"已启用":"已隐藏"} · 排序 {root.sortOrder}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...root,parentId:root.parentId||"",sortOrder:String(root.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(root)}>删除</button></div></div>{navigationItems.filter(child=>child.parentId===root.id).map(child=><div key={child.id} className="ml-6 mt-3 flex flex-wrap items-center justify-between gap-2 border-l-2 pl-3"><div><p className="text-sm">↳ {child.label} <span className="text-xs text-muted-foreground">{child.url}</span></p><p className="text-xs text-muted-foreground">{child.showOnHome?"首页":"—"} · {child.showInApp?"工作台":"—"} · {child.active?"已启用":"已隐藏"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...child,parentId:child.parentId||"",sortOrder:String(child.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(child)}>删除</button></div></div>)}</div>)}{navigationItems.length===0&&!navigationBusy&&<p className="text-sm text-muted-foreground">暂时没有导航项目，请在上方添加。</p>}</div>
+        </div>}
         {section === "website" && <div className={panel}><div className="mb-5"><h2 className="font-semibold">网站基础信息与 SEO</h2><p className="mt-1 text-sm text-muted-foreground">修改后将用于网站标题、搜索摘要、关键词和页脚展示。</p></div><form onSubmit={saveSettings} className="grid max-w-3xl gap-5"><label className="text-sm font-medium">网站名称<input required maxLength={80} value={settings.siteName} onChange={e=>setSettings({...settings,siteName:e.target.value})} className={field}/></label><label className="text-sm font-medium">网站描述词（Meta Description）<textarea required maxLength={320} rows={3} value={settings.description} onChange={e=>setSettings({...settings,description:e.target.value})} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{settings.description.length}/320</span></label><label className="text-sm font-medium">SEO 关键词（逗号分隔）<textarea rows={3} maxLength={1000} value={settings.keywords} onChange={e=>setSettings({...settings,keywords:e.target.value})} className={field}/></label><div className="border-t pt-5"><h3 className="font-semibold">页脚内容</h3><label className="mt-3 block text-sm font-medium">页脚文字<textarea required maxLength={500} rows={3} value={settings.footerText} onChange={e=>setSettings({...settings,footerText:e.target.value})} className={field}/></label></div><button disabled={saving} className="w-fit rounded-lg bg-[#111111] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{saving?"保存中…":"保存网站设置"}</button>{message&&<p role="status" className="text-sm text-green-600">{message}</p>}</form></div>}
       </section>
     </div>

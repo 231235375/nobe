@@ -28,11 +28,12 @@ function extensionFor(file: File) {
   return file.type === "image/png" ? ".png" : file.type === "image/webp" ? ".webp" : ".jpg";
 }
 
-async function chargeOnePoint(userId: string, taskId: string) {
+async function chargePoints(userId: string, taskId: string, amount: number) {
+  if (amount === 0) return;
   await prisma.$transaction(async (tx) => {
     const account = await tx.pointsAccount.updateMany({
-      where: { userId, balance: { gte: 1 } },
-      data: { balance: { decrement: 1 } },
+      where: { userId, balance: { gte: amount } },
+      data: { balance: { decrement: amount } },
     });
     if (account.count !== 1) {
       throw new ProcessError("Insufficient points. Please invite friends or wait for a bonus.", 402);
@@ -40,7 +41,7 @@ async function chargeOnePoint(userId: string, taskId: string) {
     await tx.pointsTransaction.create({
       data: {
         userId,
-        amount: -1,
+        amount: -amount,
         type: "background_removal",
         transactionKey: `process:${userId}:${taskId}`,
       },
@@ -92,17 +93,18 @@ async function rewardReferralAfterFirstSuccessfulProcess(tx: Prisma.TransactionC
     });
 }
 
-async function refundOnePoint(userId: string, taskId: string) {
+async function refundPoints(userId: string, taskId: string, amount: number) {
+  if (amount === 0) return;
   await prisma.$transaction(async (tx) => {
     const key = `refund:process:${userId}:${taskId}`;
     const existing = await tx.pointsTransaction.findUnique({ where: { transactionKey: key } });
     if (existing) return;
     await tx.pointsAccount.update({
       where: { userId },
-      data: { balance: { increment: 1 } },
+      data: { balance: { increment: amount } },
     });
     await tx.pointsTransaction.create({
-      data: { userId, amount: 1, type: "processing_refund", transactionKey: key },
+      data: { userId, amount, type: "processing_refund", transactionKey: key },
     });
   });
 }
@@ -130,7 +132,7 @@ export async function POST(request: NextRequest) {
 
   let sourcePath: string | undefined;
   let resultPath: string | undefined;
-  let charged = false;
+  let chargedPoints = 0;
   let taskId: string | undefined;
 
   try {
@@ -159,8 +161,10 @@ export async function POST(request: NextRequest) {
     if (previousImage) {
       return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt } });
     }
-    await chargeOnePoint(session.user.id, taskId);
-    charged = true;
+    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { pointsPerImage: true } });
+    const pointsCost = pointSettings?.pointsPerImage ?? 1;
+    await chargePoints(session.user.id, taskId, pointsCost);
+    chargedPoints = pointsCost;
 
     const imageBase64 = Buffer.from(await file.arrayBuffer()).toString("base64");
     const submitResponse = await fetch("https://engine.prod.bria-api.com/v2/image/edit/remove_background", {
@@ -283,9 +287,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (sourcePath) await unlink(sourcePath).catch(() => undefined);
     if (resultPath) await unlink(resultPath).catch(() => undefined);
-    if (charged && taskId) {
+    if (chargedPoints > 0 && taskId) {
       try {
-        await refundOnePoint(session.user.id, taskId);
+        await refundPoints(session.user.id, taskId, chargedPoints);
       } catch (refundError) {
         console.error("Failed to refund processing point:", refundError);
       }

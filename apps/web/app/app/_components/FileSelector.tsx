@@ -42,7 +42,7 @@ export default function FileSelector({
     multiple: true,
     accept: "image/*",
     maxFiles: 10,
-    maxSize: 10 * 1024 * 1024, // 10 MB
+    maxSize: 50 * 1024 * 1024, // 50 MB
   });
 
   useEffect(() => {

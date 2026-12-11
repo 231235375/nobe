@@ -146,7 +146,7 @@ export default function Landing() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 w-full">
             <div className="flex flex-col items-center text-center gap-3 p-6">
               <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 text-primary mb-2">
-                <Icon{t("upload")} size={28} />
+                <IconUpload size={28} />
               </div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {t("step1")}
@@ -170,7 +170,7 @@ export default function Landing() {
             </div>
             <div className="flex flex-col items-center text-center gap-3 p-6">
               <div className="flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 text-primary mb-2">
-                <Icon{t("download")} size={28} />
+                <IconDownload size={28} />
               </div>
               <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                 {t("step3")}

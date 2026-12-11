@@ -33,7 +33,7 @@ const messages = {
     adminTitle: "管理后台", adminForbidden: "没有管理员权限", totalUsers: "用户总数",
     totalImages: "处理图片数", totalInvitations: "邀请数", totalPoints: "积分余额总量",
     recentUsers: "最新用户", recentImages: "最新处理记录", createdAt: "创建时间", user: "用户", image: "图片",
-    adminAdjustPoints: "调整用户积分", userId: "用户 ID", amount: "积分变动（可为负数）",
+    adminAdjustPoints: "调整用户积分", userId: "用户 ID", adjustPoints: "调整用户积分", targetUserId: "目标用户 ID", submitAdjustment: "提交调整", amount: "积分变动（可为负数）",
     reason: "调整原因", applyAdjustment: "提交调整", adjustmentSuccess: "积分调整成功",
     adjustmentError: "积分调整失败", useUser: "选择此用户", recentInvitations: "最新邀请记录",
     inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态"
@@ -70,7 +70,7 @@ const messages = {
     totalUsers: "Total users", totalImages: "Processed images", totalInvitations: "Invitations",
     totalPoints: "Outstanding points", recentUsers: "Recent users", recentImages: "Recent processed images",
     createdAt: "Created", user: "User", image: "Image", adminAdjustPoints: "Adjust user points",
-    userId: "User ID", amount: "Point adjustment (negative allowed)", reason: "Reason",
+    userId: "User ID", adjustPoints: "Adjust user points", targetUserId: "Target user ID", submitAdjustment: "Apply adjustment", amount: "Point adjustment (negative allowed)", reason: "Reason",
     applyAdjustment: "Apply adjustment", adjustmentSuccess: "Points updated successfully",
     adjustmentError: "Unable to update points", useUser: "Select user", recentInvitations: "Recent invitations",
     inviter: "Inviter", invitee: "Invited user", invitationStatus: "Status"

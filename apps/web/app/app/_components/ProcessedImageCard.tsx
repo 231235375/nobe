@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import ImageEditor from "@/components/ImageEditor";
+import ImagePreview from "@/components/ImagePreview";
 import { Button } from "@workspace/ui/components/button";
 import { IconCloudDownload, IconLoader } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
@@ -22,6 +23,7 @@ export default function ProcessedImageCard({
   const { t, language } = useLanguage();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const isLoading = loadedSrc !== src;
@@ -53,56 +55,66 @@ export default function ProcessedImageCard({
 
   return (
     <>
-    <div className="flex flex-col justify-between border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow relative group w-full max-w-xs">
-      <div className="relative aspect-square w-full rounded-lg overflow-hidden border bg-accent/20 flex items-center justify-center mb-3">
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-xs z-10">
-            <IconLoader className="size-8 animate-spin text-muted-foreground" />
-          </div>
-        )}
-
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={imgRef}
-          src={src}
-          alt={originalName}
-          onLoad={() => setLoadedSrc(src)}
-          onError={() => setLoadedSrc(src)}
-          className={cn(
-            "h-full w-full object-contain p-2 transition-opacity duration-200",
-            isLoading ? "opacity-0" : "opacity-100"
+      <div className="flex flex-col justify-between border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow relative group w-full max-w-xs">
+        <div className="relative aspect-square w-full rounded-lg overflow-hidden border bg-accent/20 flex items-center justify-center mb-3">
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-xs z-10">
+              <IconLoader className="size-8 animate-spin text-muted-foreground" />
+            </div>
           )}
-        />
-      </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <p
-            className="text-sm font-medium truncate align-middle text-center w-full"
-            title={originalName}
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={() => setPreviewOpen(true)}
+            aria-label={`放大预览：${originalName}`}
+            title="点击放大预览"
+            className="absolute inset-0 z-0 flex h-full w-full cursor-zoom-in items-center justify-center disabled:cursor-wait"
           >
-            {originalName}
-          </p>
-          <RetentionNotice expiresAt={expiresAt} language={language} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={imgRef}
+              src={src}
+              alt={originalName}
+              onLoad={() => setLoadedSrc(src)}
+              onError={() => setLoadedSrc(src)}
+              className={cn(
+                "h-full w-full object-contain p-2 transition-opacity duration-200",
+                isLoading ? "opacity-0" : "opacity-100"
+              )}
+            />
+          </button>
         </div>
 
-        <div className="flex items-center gap-2 mt-2 w-full">
-          <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>
-            <span>{t("editImage")}</span>
-          </Button>
-          <Button
-            size="sm"
-            variant="default"
-            className="flex-1 cursor-pointer text-xs"
-            onClick={handleDownload}
-          >
-            <IconCloudDownload size={16} />
-            <span>{t("download")}</span>
-          </Button>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <p
+              className="text-sm font-medium truncate align-middle text-center w-full"
+              title={originalName}
+            >
+              {originalName}
+            </p>
+            <RetentionNotice expiresAt={expiresAt} language={language} />
+          </div>
+
+          <div className="flex items-center gap-2 mt-2 w-full">
+            <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>
+              <span>{t("editImage")}</span>
+            </Button>
+            <Button
+              size="sm"
+              variant="default"
+              className="flex-1 cursor-pointer text-xs"
+              onClick={handleDownload}
+            >
+              <IconCloudDownload size={16} />
+              <span>{t("download")}</span>
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
-    {editorOpen && <ImageEditor src={src} originalSrc={originalSrc} originalName={originalName} onClose={() => setEditorOpen(false)} />}
+      {editorOpen && <ImageEditor src={src} originalSrc={originalSrc} originalName={originalName} onClose={() => setEditorOpen(false)} />}
+      {previewOpen && <ImagePreview src={src} alt={originalName} onClose={() => setPreviewOpen(false)} />}
     </>
   );
 }

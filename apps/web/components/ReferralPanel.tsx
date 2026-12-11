@@ -70,7 +70,6 @@ export default function ReferralPanel() {
           </button>
         </div>
       </div>
-}
     </section>
   );
 }

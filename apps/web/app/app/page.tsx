@@ -6,7 +6,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { useUploadThing } from "@/lib/uploadthing-client";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 import AvatarDropdown from "@/components/AvatarDropdown";
 import { Button } from "@workspace/ui/components/button";
@@ -58,13 +57,6 @@ export default function App() {
   const pollingIntervalRef = useRef<ReturnType<typeof setInterval> | null>(
     null
   );
-
-  const { startUpload } = useUploadThing("imageUploader", {
-    onUploadProgress: (progress) => {
-      setUploadProgress(progress);
-    },
-    uploadProgressGranularity: "coarse",
-  });
 
   const [processedImages, setProcessedImages] = useState<
     { src: string; originalName: string }[]
@@ -132,107 +124,45 @@ export default function App() {
   const uploadFiles = async (files: File[]) => {
     setIsUploading(true);
     setUploadProgress(0);
-    const total = files.length;
-    setTotalUploadCount(total);
+    setTotalUploadCount(files.length);
     setCurrentUploadIndex(1);
+    const completed: { src: string; originalName: string }[] = [];
 
     try {
-      const results: { jobId: string; url: string }[] = [];
-
-      for (let i = 0; i < total; i++) {
+      for (let i = 0; i < files.length; i++) {
         const file = files[i];
         if (!file) continue;
         setCurrentUploadIndex(i + 1);
         setUploadProgress(0);
+        setProcessingState("uploading");
 
-        const jobId = crypto.randomUUID();
-        const res = await startUpload([file], { jobId });
-        if (!res || !res[0]) throw new Error("Upload failed");
+        const form = new FormData();
+        form.append("file", file);
+        const response = await axios.post("/api/process", form, {
+          timeout: 180000,
+          onUploadProgress: (event) => {
+            if (event.total) {
+              setUploadProgress(Math.round((event.loaded / event.total) * 100));
+              if (event.loaded >= event.total) setProcessingState("removing-bg");
+            }
+          },
+        });
 
-        jobMap.current[jobId] = file.name;
-        results.push({ jobId, url: res[0].ufsUrl });
+        const image = response.data.image;
+        if (!image?.resultUrl) throw new Error("The processing service returned no image.");
+        completed.push({ src: image.resultUrl, originalName: image.originalName || file.name });
+        setProcessedImages([...completed]);
       }
 
-      setUploadProgress(100);
-      const jobIds = results.map((r) => r.jobId);
-
-      setProcessingState("queued");
-      startPollingMultipleJobs(jobIds);
+      setProcessedImages(completed);
+      setProcessingState(null);
+      setState("done");
     } catch (error) {
-      console.error("Upload error:", error);
+      console.error("Image processing failed:", error);
       setState("error");
     } finally {
       setIsUploading(false);
     }
-  };
-
-  const startPollingMultipleJobs = (initialJobIds: string[]) => {
-    let pendingJobIds = [...initialJobIds];
-    setProcessingState("queued");
-
-    const interval = setInterval(async () => {
-      try {
-        const checks = pendingJobIds.map(async (id) => {
-          try {
-            const res = await axios.get(`/api/status?jobId=${id}`);
-            return { id, ...res.data };
-          } catch (error) {
-            if (axios.isAxiosError(error) && error.response?.status === 404) {
-              return { id, status: "pending" };
-            }
-            throw error;
-          }
-        });
-
-        const results = await Promise.all(checks);
-
-        const finished = results.filter((job) => job.status === "completed");
-        const failed = results.filter((job) => job.status === "failed");
-        const processing = results.filter((job) => job.status === "processing");
-
-        if (failed.length > 0) {
-          clearInterval(interval);
-          setState("error");
-          return;
-        }
-
-        const pending = results.filter((job) => job.status === "pending");
-
-        if (processing.length > 0) {
-          setProcessingState("removing-bg");
-        } else if (pending.length > 0) {
-          setProcessingState("queued");
-        }
-
-        if (finished.length > 0) {
-          setProcessedImages((prev) => {
-            const existingSrcs = new Set(prev.map((p) => p.src));
-            const newImages = finished
-              .filter((f) => !existingSrcs.has(f.result_url))
-              .map((f) => ({
-                src: f.result_url,
-                originalName: jobMap.current[f.id] || "image.png",
-              }));
-            return [...prev, ...newImages];
-          });
-
-          const finishedIds = finished.map((f) => f.id);
-          pendingJobIds = pendingJobIds.filter(
-            (id) => !finishedIds.includes(id)
-          );
-        }
-
-        if (pendingJobIds.length === 0) {
-          clearInterval(interval);
-          setState("done");
-        }
-      } catch (error) {
-        console.error("Polling error:", error);
-        clearInterval(interval);
-        setState("error");
-      }
-    }, 2000);
-    pollingIntervalRef.current = interval;
   };
 
   useEffect(() => {
@@ -274,15 +204,6 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, isUploading, processingState]);
-
-  useEffect(() => {
-    return () => {
-      if (pollingIntervalRef.current) {
-        clearInterval(pollingIntervalRef.current);
-        pollingIntervalRef.current = null;
-      }
-    };
-  }, []);
 
   if (!session) {
     return null;

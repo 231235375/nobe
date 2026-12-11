@@ -145,6 +145,7 @@ model SiteSetting {
   logoUrl     String?
   photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?
+  pointsPerImage Int @default(1)
   updatedAt   DateTime @updatedAt
 
   @@map("site_setting")

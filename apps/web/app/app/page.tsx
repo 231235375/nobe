@@ -14,6 +14,8 @@ import HistoryCard from "@/app/app/_components/HistoryCard";
 import FileSelector from "@/app/app/_components/FileSelector";
 import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
 import Footer from "@/components/Footer";
+import LanguageToggle from "@/components/LanguageToggle";
+import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
   IconDots,
@@ -42,6 +44,7 @@ export type HistoryItem = {
 
 export default function App() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [state, setState] = useState<State>("idle");
   const [processingState, setProcessingState] = useState<
     "uploading" | "queued" | "removing-bg" | null
@@ -299,6 +302,7 @@ export default function App() {
             </Link>
 
             <div className="flex justify-center items-center gap-6">
+              <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               <AvatarDropdown session={session} />
             </div>
@@ -311,8 +315,7 @@ export default function App() {
           {state === "idle" && (
             <div className="flex flex-col items-center gap-6 w-full">
               <p className="text-lg font-medium">
-                Add image(s) by clicking the area below or dragging and dropping
-                to get started.
+                {t("addImages")}
               </p>
               <FileSelector
                 filesListRef={filesListRef}
@@ -336,17 +339,17 @@ export default function App() {
               <p className="text-lg font-medium">
                 {processingState === "uploading" &&
                   (totalUploadCount > 1
-                    ? `Uploading (${currentUploadIndex} of ${totalUploadCount})... ${uploadProgress}%`
-                    : `Uploading... ${uploadProgress}%`)}
-                {processingState === "queued" && "Queued for processing..."}
-                {processingState === "removing-bg" && "Removing background..."}
+                    ? `${t("uploading")} (${currentUploadIndex} / ${totalUploadCount})... ${uploadProgress}%`
+                    : `${t("uploading")}... ${uploadProgress}%`)}
+                {processingState === "queued" && t("queued")}
+                {processingState === "removing-bg" && t("removing")}
               </p>
             </div>
           )}
 
           {state === "done" && (
             <div className="flex flex-col items-center gap-6 w-full">
-              <p className="text-lg font-medium">Done! Download your images.</p>
+              <p className="text-lg font-medium">{t("done")}</p>
               <Button
                 variant="secondary"
                 className="hover:cursor-pointer"
@@ -357,7 +360,7 @@ export default function App() {
                 }}
               >
                 <IconPlus size={18} />
-                New Image(s)
+                {t("newImages")}
               </Button>
               <div
                 className={cn(
@@ -392,7 +395,7 @@ export default function App() {
             <div className="flex flex-col items-center gap-4">
               <IconAlertOctagon className="size-10 text-red-600" />
               <p className="text-lg font-medium">
-                Oops! Something went wrong. Please try again.
+                {t("errorTitle")}
               </p>
               <Button
                 variant="secondary"
@@ -401,7 +404,7 @@ export default function App() {
                   setState("idle");
                 }}
               >
-                Try Again
+                {t("tryAgain")}
               </Button>
             </div>
           )}
@@ -411,7 +414,7 @@ export default function App() {
           <div className="flex items-center justify-between w-full mb-8">
             <div className="flex items-center gap-1.5">
               <IconHistory className="size-5 text-primary" />
-              <h2 className="text-xl">Processed Images ({history.length})</h2>
+              <h2 className="text-xl">{t("processedImages")} ({history.length})</h2>
             </div>
             {history.length > 0 && (
               <Button
@@ -426,7 +429,7 @@ export default function App() {
                 ) : (
                   <IconTrash className="size-4" />
                 )}
-                <span>Delete All</span>
+                <span>{t("deleteAll")}</span>
               </Button>
             )}
           </div>
@@ -438,10 +441,9 @@ export default function App() {
           ) : history.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-xl w-full text-center text-muted-foreground">
               <IconHistory className="size-10 mb-2 opacity-50" />
-              <p className="font-medium">No previously removed photos yet.</p>
+              <p className="font-medium">{t("noHistory")}</p>
               <p className="text-sm mt-1">
-                Upload photos above to remove backgrounds and view your history
-                here.
+                {t("historyHint")}
               </p>
             </div>
           ) : (

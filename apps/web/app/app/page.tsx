@@ -2,7 +2,6 @@
 
 import axios from "axios";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -15,6 +14,7 @@ import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import DynamicNavigation from "@/components/DynamicNavigation";
+import SiteLogo from "@/components/SiteLogo";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
@@ -248,7 +248,7 @@ export default function App() {
               href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
             >
-              <Image src="/logo.png" alt="Nobe" width={28} height={28} />
+              <SiteLogo />
               <h1 className="text-2xl font-bold">Nobe</h1>
             </Link>
 

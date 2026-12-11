@@ -11,151 +11,88 @@ type Overview = {
   recentImages: { id: string; originalName: string; userId: string; createdAt: string }[];
   recentInvitations: { id: string; status: string; createdAt: string; rewardedAt: string | null; inviter: { email: string }; invitedUser: { email: string } }[];
 };
+type Settings = { siteName: string; description: string; keywords: string; footerText: string };
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "website";
+const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
   const { t } = useLanguage();
+  const [section, setSection] = useState<Section>("overview");
   const [data, setData] = useState<Overview | null>(null);
+  const [settings, setSettings] = useState<Settings>(defaults);
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("10");
   const [reason, setReason] = useState("");
-  const [adjusting, setAdjusting] = useState(false);
-  const [adjustMessage, setAdjustMessage] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
-    fetch("/api/admin/overview", { cache: "no-store" })
-      .then(async (response) => {
-        if (response.status === 403 || response.status === 401) {
-          setForbidden(true);
-          return null;
-        }
-        if (!response.ok) throw new Error("Unable to load dashboard");
-        return response.json() as Promise<Overview>;
-      })
-      .then((value) => { if (value) setData(value); })
-      .catch((error) => console.error("Admin dashboard error:", error))
-      .finally(() => setLoading(false));
+    Promise.all([
+      fetch("/api/admin/overview", { cache: "no-store" }),
+      fetch("/api/admin/settings", { cache: "no-store" }),
+    ]).then(async ([overviewResponse, settingsResponse]) => {
+      if (overviewResponse.status === 401 || overviewResponse.status === 403) { setForbidden(true); return; }
+      if (!overviewResponse.ok) throw new Error("Unable to load dashboard");
+      setData(await overviewResponse.json());
+      if (settingsResponse.ok) setSettings({ ...defaults, ...await settingsResponse.json() });
+    }).catch((error) => console.error("Admin dashboard error:", error)).finally(() => setLoading(false));
   }, []);
 
   const date = (value: string) => new Date(value).toLocaleString();
-
   async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setAdjusting(true);
-    setAdjustMessage("");
+    event.preventDefault(); setSaving(true); setMessage("");
     try {
-      const response = await fetch("/api/admin/points", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, amount: Number(amount), reason }),
-      });
+      const response = await fetch("/api/admin/points", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, amount: Number(amount), reason }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Adjustment rejected");
-      setAdjustMessage(t("adjustmentSuccess"));
-      setReason("");
-    } catch (error) {
-      setAdjustMessage(error instanceof Error ? error.message : t("adjustmentError"));
-    } finally {
-      setAdjusting(false);
-    }
+      setMessage(t("adjustmentSuccess")); setReason("");
+    } catch (error) { setMessage(error instanceof Error ? error.message : t("adjustmentError")); }
+    finally { setSaving(false); }
+  }
+  async function saveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true); setMessage("");
+    try {
+      const response = await fetch("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(settings) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to save settings");
+      setSettings({ ...defaults, ...result }); setMessage("网站设置已保存。");
+    } catch (error) { setMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    finally { setSaving(false); }
   }
 
-  return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl px-5 py-8">
-      <header className="mb-8 flex items-center justify-between">
-        <div>
-          <Link href="/" className="text-sm text-muted-foreground hover:underline">Nobe</Link>
-          <h1 className="mt-2 text-3xl font-bold">{t("adminTitle")}</h1>
-        </div>
-        <LanguageToggle />
-      </header>
-      {loading && <p className="text-muted-foreground">{t("loading")}</p>}
-      {forbidden && <p className="rounded-lg border p-5 text-sm">{t("adminForbidden")}</p>}
-      {data && (
-        <>
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              [t("totalUsers"), data.stats.users],
-              [t("totalImages"), data.stats.processedImages],
-              [t("totalInvitations"), data.stats.invitations],
-              [t("totalPoints"), data.stats.outstandingPoints],
-            ].map(([label, value]) => (
-              <div key={String(label)} className="rounded-xl border bg-card p-5">
-                <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="mt-2 text-3xl font-semibold">{value}</p>
-              </div>
-            ))}
-          </section>
+  const nav: { id: Section; label: string }[] = [
+    { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
+    { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
+    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" },
+  ];
+  const panel = "rounded-2xl border bg-card p-5 shadow-sm";
+  const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 
-          <section className="mt-8 rounded-xl border p-5">
-            <h2 className="mb-4 font-semibold">{t("adminAdjustPoints")}</h2>
-            <form onSubmit={submitAdjustment} className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1 text-sm">
-                {t("userId")}
-                <input required value={userId} onChange={(event) => setUserId(event.target.value)} className="h-10 rounded-md border bg-background px-3" />
-              </label>
-              <label className="flex flex-col gap-1 text-sm">
-                {t("amount")}
-                <input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={(event) => setAmount(event.target.value)} className="h-10 rounded-md border bg-background px-3" />
-              </label>
-              <label className="flex flex-col gap-1 text-sm sm:col-span-2">
-                {t("reason")}
-                <input required maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} className="h-10 rounded-md border bg-background px-3" />
-              </label>
-              <div className="flex items-center gap-3 sm:col-span-2">
-                <button type="submit" disabled={adjusting} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{adjusting ? t("loading") : t("applyAdjustment")}</button>
-                {adjustMessage && <p role="status" className="text-sm text-muted-foreground">{adjustMessage}</p>}
-              </div>
-            </form>
-          </section>
+  if (loading) return <main className="grid min-h-screen place-items-center text-muted-foreground">{t("loading")}</main>;
+  if (forbidden || !data) return <main className="grid min-h-screen place-items-center p-6"><div className={panel}>{t("adminForbidden")} <Link href="/app" className="ml-3 underline">返回工作台</Link></div></main>;
 
-          <section className="mt-8 grid gap-8 lg:grid-cols-2">
-            <div className="overflow-hidden rounded-xl border">
-              <h2 className="border-b p-4 font-semibold">{t("recentUsers")}</h2>
-              <div className="divide-y">
-                {data.recentUsers.map((user) => (
-                  <div key={user.id} className="p-4">
-                    <p className="font-medium">{user.name} <span className="text-xs text-muted-foreground">({user.role})</span></p>
-                    <p className="text-sm text-muted-foreground">{user.email}</p>
-                    <div className="mt-1 flex items-center gap-2">
-                      <p className="break-all text-xs text-muted-foreground">{user.id}</p>
-                      <button type="button" onClick={() => setUserId(user.id)} className="shrink-0 text-xs underline">{t("useUser")}</button>
-                    </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{date(user.createdAt)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="overflow-hidden rounded-xl border">
-              <h2 className="border-b p-4 font-semibold">{t("recentImages")}</h2>
-              <div className="divide-y">
-                {data.recentImages.map((item) => (
-                  <div key={item.id} className="p-4">
-                    <p className="font-medium">{item.originalName}</p>
-                    <p className="text-xs text-muted-foreground">{t("user")}: {item.userId}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{date(item.createdAt)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          <section className="mt-8 overflow-hidden rounded-xl border">
-            <h2 className="border-b p-4 font-semibold">{t("recentInvitations")}</h2>
-            <div className="divide-y">
-              {data.recentInvitations.map((invitation) => (
-                <div key={invitation.id} className="grid gap-1 p-4 text-sm sm:grid-cols-3">
-                  <p><span className="text-muted-foreground">{t("inviter")}: </span>{invitation.inviter.email}</p>
-                  <p><span className="text-muted-foreground">{t("invitee")}: </span>{invitation.invitedUser.email}</p>
-                  <p><span className="text-muted-foreground">{t("invitationStatus")}: </span>{invitation.status}</p>
-                </div>
-              ))}
-              {data.recentInvitations.length === 0 && <p className="p-4 text-sm text-muted-foreground">—</p>}
-            </div>
-          </section>
-        </>
-      )}
-    </main>
-  );
+  return <main className="min-h-screen bg-muted/30 text-foreground">
+    <header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8">
+      <Link href="/app" className="font-semibold tracking-wide">NOBE <span className="ml-2 text-xs font-normal text-muted-foreground">ADMIN CONSOLE</span></Link>
+      <LanguageToggle />
+    </header>
+    <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
+      <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
+        <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
+      </aside>
+      <section className="min-w-0 flex-1 p-5 md:p-8">
+        <div className="mb-7"><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Nobe / Admin</p><h1 className="mt-2 text-2xl font-bold">{nav.find(x => x.id === section)?.label}</h1></div>
+        {section === "overview" && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["用户总数",data.stats.users],["处理图片",data.stats.processedImages],["邀请总数",data.stats.invitations],["积分余额总量",data.stats.outstandingPoints]].map(([label,value]) => <div className={panel} key={String(label)}><p className="text-sm text-muted-foreground">{label}</p><p className="mt-3 text-3xl font-semibold">{value}</p></div>)}</div>}
+        {section === "users" && <div className={panel}><h2 className="mb-4 font-semibold">最近注册用户</h2><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">用户</th><th className="pb-3">邮箱</th><th className="pb-3">角色</th><th className="pb-3">注册时间</th><th /></tr></thead><tbody>{data.recentUsers.map(user=><tr className="border-t" key={user.id}><td className="py-3">{user.name}</td><td className="py-3">{user.email}</td><td className="py-3">{user.role}</td><td className="py-3">{date(user.createdAt)}</td><td><button className="underline" onClick={()=>{setUserId(user.id);setSection("points");}}>调整积分</button></td></tr>)}</tbody></table></div></div>}
+        {section === "images" && <div className={panel}><h2 className="mb-4 font-semibold">最近处理记录</h2><div className="space-y-3">{data.recentImages.map(item=><div key={item.id} className="flex flex-wrap justify-between gap-2 border-b pb-3 text-sm"><div><p className="font-medium">{item.originalName}</p><p className="text-xs text-muted-foreground">用户 ID：{item.userId}</p></div><span className="text-muted-foreground">{date(item.createdAt)}</span></div>)}</div></div>}
+        {section === "invitations" && <div className={panel}><h2 className="mb-4 font-semibold">最近邀请记录</h2><div className="space-y-3">{data.recentInvitations.map(item=><div key={item.id} className="grid gap-1 border-b pb-3 text-sm sm:grid-cols-3"><p>邀请人：{item.inviter.email}</p><p>受邀人：{item.invitedUser.email}</p><p>状态：{item.status}</p></div>)}{data.recentInvitations.length===0&&<p className="text-sm text-muted-foreground">暂无邀请记录</p>}</div></div>}
+        {section === "points" && <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div>}
+        {section === "website" && <div className={panel}><div className="mb-5"><h2 className="font-semibold">网站基础信息与 SEO</h2><p className="mt-1 text-sm text-muted-foreground">修改后将用于网站标题、搜索摘要、关键词和页脚展示。</p></div><form onSubmit={saveSettings} className="grid max-w-3xl gap-5"><label className="text-sm font-medium">网站名称<input required maxLength={80} value={settings.siteName} onChange={e=>setSettings({...settings,siteName:e.target.value})} className={field}/></label><label className="text-sm font-medium">网站描述词（Meta Description）<textarea required maxLength={320} rows={3} value={settings.description} onChange={e=>setSettings({...settings,description:e.target.value})} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{settings.description.length}/320</span></label><label className="text-sm font-medium">SEO 关键词（逗号分隔）<textarea rows={3} maxLength={1000} value={settings.keywords} onChange={e=>setSettings({...settings,keywords:e.target.value})} className={field}/></label><div className="border-t pt-5"><h3 className="font-semibold">页脚内容</h3><label className="mt-3 block text-sm font-medium">页脚文字<textarea required maxLength={500} rows={3} value={settings.footerText} onChange={e=>setSettings({...settings,footerText:e.target.value})} className={field}/></label></div><button disabled={saving} className="w-fit rounded-lg bg-[#111111] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{saving?"保存中…":"保存网站设置"}</button>{message&&<p role="status" className="text-sm text-green-600">{message}</p>}</form></div>}
+      </section>
+    </div>
+  </main>;
 }

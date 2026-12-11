@@ -31,6 +31,9 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("10");
+  const [pointsPerImage, setPointsPerImage] = useState("1");
+  const [pointsSettingsBusy, setPointsSettingsBusy] = useState(false);
+  const [pointsSettingsMessage, setPointsSettingsMessage] = useState("");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -298,6 +301,28 @@ export default function AdminPage() {
     finally { setNavigationBusy(false); }
   }
 
+  async function loadPointsSettings() {
+    setPointsSettingsBusy(true); setPointsSettingsMessage("");
+    try {
+      const response = await fetch("/api/admin/points", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "积分规则加载失败");
+      setPointsPerImage(String(result.pointsPerImage ?? 1));
+    } catch (error) { setPointsSettingsMessage(error instanceof Error ? error.message : "积分规则加载失败"); }
+    finally { setPointsSettingsBusy(false); }
+  }
+
+  async function savePointsSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setPointsSettingsBusy(true); setPointsSettingsMessage("");
+    try {
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pointsPerImage: Number(pointsPerImage) }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "积分规则保存失败");
+      setPointsSettingsMessage("每张图片的积分消耗规则已保存。");
+    } catch (error) { setPointsSettingsMessage(error instanceof Error ? error.message : "积分规则保存失败"); }
+    finally { setPointsSettingsBusy(false); }
+  }
+
   const date = (value: string) => new Date(value).toLocaleString();
   async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setMessage("");
@@ -369,7 +394,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") loadPointsSettings(); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -388,7 +413,7 @@ export default function AdminPage() {
         </div>}
         {section === "images" && <div className={panel}><h2 className="mb-4 font-semibold">最近处理记录</h2><div className="space-y-3">{data.recentImages.map(item=><div key={item.id} className="flex flex-wrap justify-between gap-2 border-b pb-3 text-sm"><div><p className="font-medium">{item.originalName}</p><p className="text-xs text-muted-foreground">用户 ID：{item.userId}</p></div><span className="text-muted-foreground">{date(item.createdAt)}</span></div>)}</div></div>}
         {section === "invitations" && <div className={panel}><h2 className="mb-4 font-semibold">最近邀请记录</h2><div className="space-y-3">{data.recentInvitations.map(item=><div key={item.id} className="grid gap-1 border-b pb-3 text-sm sm:grid-cols-3"><p>邀请人：{item.inviter.email}</p><p>受邀人：{item.invitedUser.email}</p><p>状态：{item.status}</p></div>)}{data.recentInvitations.length===0&&<p className="text-sm text-muted-foreground">暂无邀请记录</p>}</div></div>}
-        {section === "points" && <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div>}
+        {section === "points" && <div className="space-y-5"><div className={panel}><h2 className="font-semibold">抠图积分规则</h2><p className="mt-1 text-sm text-muted-foreground">设置每成功处理一张图片扣除多少积分。修改后对之后提交的抠图任务生效，不影响已经完成的任务。</p><form onSubmit={savePointsSettings} className="mt-4 flex max-w-xl flex-wrap items-end gap-3"><label className="min-w-48 flex-1 text-sm">每张图片消耗积分<input required type="number" min="0" max="10000" step="1" value={pointsPerImage} onChange={e=>setPointsPerImage(e.target.value)} className={field}/></label><button disabled={pointsSettingsBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{pointsSettingsBusy?"保存中…":"保存积分规则"}</button></form><p className="mt-3 text-xs text-muted-foreground">设置为 0 表示免费处理；设置为 1、2、3 等整数则按每张图片扣除对应积分。处理失败仍会按实际扣除积分自动退还。</p>{pointsSettingsMessage&&<p role="status" className="mt-3 text-sm">{pointsSettingsMessage}</p>}</div><div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div></div>}
         {section === "navigation" && <div className="space-y-5">
           <div className={panel}>
             <div className="mb-4"><h2 className="font-semibold">导航显示规则</h2><p className="mt-1 text-sm text-muted-foreground">可分别控制导航在公开首页和登录后的工作台显示。一级导航支持添加二级下拉菜单。</p></div>

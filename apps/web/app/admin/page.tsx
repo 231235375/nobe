@@ -65,6 +65,12 @@ export default function AdminPage() {
   const [navigationBusy, setNavigationBusy] = useState(false);
   const [briaKey, setBriaKey] = useState("");
   const [briaConfigured, setBriaConfigured] = useState(false);
+  const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
+  const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
+  const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
+  const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与蒙版控制。");
+  const [apiDisplayBusy, setApiDisplayBusy] = useState(false);
+  const [apiDisplayMessage, setApiDisplayMessage] = useState("");
   const [briaSource, setBriaSource] = useState<"admin" | "environment" | "none">("none");
   const [briaBusy, setBriaBusy] = useState(false);
   const [briaMessage, setBriaMessage] = useState("");
@@ -246,7 +252,30 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "API 配置读取失败");
       setBriaConfigured(!!result.configured);
       setBriaSource(result.source || "none");
+      const pointsResponse = await fetch("/api/admin/points", { cache: "no-store" });
+      const points = await pointsResponse.json();
+      if (!pointsResponse.ok) throw new Error(points.error || "API 显示设置读取失败");
+      setBriaDisplayName(points.briaDisplayName || "Bria RMBG 3.0");
+      setBriaDescription(points.briaDescription || "快速一键智能抠图，精准识别主体并保留边缘细节。");
+      setNanoDisplayName(points.nanoDisplayName || "Nano Banana 3");
+      setNanoDescription(points.nanoDescription || "AI 精细抠图，支持自定义描述词与蒙版控制。");
+      setBriaPointsCost(String(points.briaPointsCost ?? points.pointsPerImage ?? 1));
+      setNanoPointsCost(String(points.nanoPointsCost ?? 1));
+      setInviterRewardPoints(String(points.inviterRewardPoints ?? 10));
+      setInviteeRewardPoints(String(points.inviteeRewardPoints ?? 5));
     } catch (error) { setBriaMessage(error instanceof Error ? error.message : "API 配置读取失败"); }
+  }
+
+
+  async function saveApiDisplaySettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setApiDisplayBusy(true); setApiDisplayMessage("");
+    try {
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), briaDisplayName, briaDescription, nanoDisplayName, nanoDescription }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
+      setApiDisplayMessage("API 名称和描述已保存，工作台卡片将显示最新内容。");
+    } catch (error) { setApiDisplayMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    finally { setApiDisplayBusy(false); }
   }
 
   async function saveBriaKey(event: FormEvent<HTMLFormElement>) {
@@ -544,6 +573,25 @@ export default function AdminPage() {
           <div className={panel}><h2 className="mb-4 font-semibold">公告列表</h2>{announcementBusy&&<p className="mb-3 text-sm text-muted-foreground">正在处理…</p>}{announcements.map(item=><div key={item.id} className="flex flex-wrap items-start justify-between gap-3 border-b py-4 last:border-0"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{item.title}</p><span className="rounded-full bg-muted px-2 py-1 text-xs">{item.style==="banner"?"顶部横幅":"弹窗公告"}</span><span className={item.active?"text-xs text-green-600":"text-xs text-muted-foreground"}>{item.active?"已启用":"已停用"}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{item.content}</p><p className="mt-2 text-xs text-muted-foreground">开始：{item.startsAt?date(item.startsAt):"立即"} · 结束：{item.endsAt?date(item.endsAt):"长期"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setAnnouncementForm({...item,startsAt:item.startsAt?new Date(item.startsAt).toISOString().slice(0,16):"",endsAt:item.endsAt?new Date(item.endsAt).toISOString().slice(0,16):""})}>编辑</button><button disabled={announcementBusy} className="text-red-600 underline" onClick={()=>deleteAnnouncement(item)}>删除</button></div></div>)}{announcements.length===0&&!announcementBusy&&<p className="text-sm text-muted-foreground">暂无公告。</p>}</div>
         </div>}
         {section === "api" && <div className="space-y-5">
+
+          <div className={panel}>
+            <h2 className="font-semibold">工作台 API 卡片显示设置</h2>
+            <p className="mt-1 text-sm text-muted-foreground">分别设置每个 API 在工作台卡片中展示的名称和功能描述。保存后对工作台用户生效，无需重新部署。</p>
+            <form onSubmit={saveApiDisplaySettings} className="mt-5 grid gap-4 md:grid-cols-2">
+              <div className="space-y-3 rounded-xl border p-4">
+                <h3 className="font-medium">Bria RMBG 3.0</h3>
+                <label className="block text-sm">显示名称<input required maxLength={80} value={briaDisplayName} onChange={e=>setBriaDisplayName(e.target.value)} className={field}/></label>
+                <label className="block text-sm">功能描述<textarea required maxLength={240} rows={3} value={briaDescription} onChange={e=>setBriaDescription(e.target.value)} className={field}/></label>
+              </div>
+              <div className="space-y-3 rounded-xl border p-4">
+                <h3 className="font-medium">Nano Banana 3</h3>
+                <label className="block text-sm">显示名称<input required maxLength={80} value={nanoDisplayName} onChange={e=>setNanoDisplayName(e.target.value)} className={field}/></label>
+                <label className="block text-sm">功能描述<textarea required maxLength={240} rows={3} value={nanoDescription} onChange={e=>setNanoDescription(e.target.value)} className={field}/></label>
+              </div>
+              <button disabled={apiDisplayBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 md:col-span-2">{apiDisplayBusy?"保存中…":"保存 API 显示设置"}</button>
+            </form>
+            {apiDisplayMessage&&<p role="status" className="mt-3 text-sm">{apiDisplayMessage}</p>}
+          </div>
           <div className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div><h2 className="font-semibold">Bria RMBG 3.0 API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">在这里添加或更换 Bria API Key。保存后立即用于网站的 AI 抠图服务，无需修改代码或重新部署。</p></div>

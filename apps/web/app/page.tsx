@@ -91,7 +91,7 @@ export default function Landing() {
                   </>
                 )}
               </div>
-              <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} />
+              <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} surface="home" />
             </div>
           </div>
         </div>

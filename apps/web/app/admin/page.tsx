@@ -3,8 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useLanguage } from "@/components/language-provider";
-import LanguageToggle from "@/components/LanguageToggle";
 import SiteLogo from "@/components/SiteLogo";
+import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 
 type Overview = {
   stats: { users: number; processedImages: number; invitations: number; outstandingPoints: number };
@@ -482,8 +482,8 @@ export default function AdminPage() {
 
   return <main className="min-h-screen bg-muted/30 text-foreground">
     <header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8">
-      <Link href="/app" aria-label="返回工作台" className="inline-flex items-center gap-3 transition-opacity hover:opacity-80"><SiteLogo /><span className="border-l pl-3 text-sm font-semibold tracking-wide text-foreground">后台管理</span></Link>
-      <LanguageToggle />
+      <Link href="/app" aria-label="返回工作台" className="inline-flex min-w-0 items-center transition-opacity hover:opacity-80"><SiteLogo /></Link>
+      <AnimatedThemeToggler aria-label="切换黑白主题" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border/70 bg-background text-foreground shadow-sm transition-colors hover:bg-muted" />
     </header>
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">

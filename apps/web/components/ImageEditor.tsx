@@ -5,6 +5,7 @@ import { useLanguage } from "@/components/language-provider";
 
 type ImageEditorProps = {
   src: string;
+  originalSrc?: string;
   originalName: string;
   onClose: () => void;
 };
@@ -123,12 +124,13 @@ function buildMask(
   return mask;
 }
 
-export default function ImageEditor({ src, originalName, onClose }: ImageEditorProps) {
+export default function ImageEditor({ src, originalSrc, originalName, onClose }: ImageEditorProps) {
   const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showOriginal, setShowOriginal] = useState(false);
   const [settings, setSettings] = useState<EditorSettings>({
     transparent: true,
     background: "#ffffff",
@@ -247,13 +249,16 @@ export default function ImageEditor({ src, originalName, onClose }: ImageEditorP
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={t("editImage")}>
       <div className="flex max-h-[95vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl">
         <header className="flex items-center justify-between border-b px-4 py-3">
-          <h2 className="font-semibold">{t("editImage")}</h2>
+          <div className="flex items-center gap-2"><h2 className="font-semibold">{t("editImage")}</h2>{originalSrc && <button type="button" onClick={() => setShowOriginal((value) => !value)} className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted">{showOriginal ? t("showResult") : t("compareOriginal")}</button>}</div>
           <button type="button" onClick={onClose} className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">{t("close")}</button>
         </header>
 
         <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-[minmax(0,1fr)_280px]">
           <div className="flex min-h-[260px] items-center justify-center overflow-auto rounded-xl border bg-[linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px] p-3 dark:bg-muted">
-            {loading ? <p className="text-sm text-muted-foreground">{t("loading")}</p> : (
+            {loading ? <p className="text-sm text-muted-foreground">{t("loading")}</p> : showOriginal && originalSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={originalSrc} alt={t("original")} className="max-h-[62vh] max-w-full object-contain shadow-sm" />
+            ) : (
               <canvas ref={canvasRef} className="max-h-[62vh] max-w-full object-contain shadow-sm" />
             )}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
@@ -270,6 +275,12 @@ export default function ImageEditor({ src, originalName, onClose }: ImageEditorP
 
             <div className="space-y-2">
               <label className="text-sm font-medium">{t("background")}</label>
+              <div className="grid grid-cols-4 gap-2">
+                {[{ label: t("transparentBackground"), value: "transparent" }, { label: t("whiteBackground"), value: "#ffffff" }, { label: t("blackBackground"), value: "#000000" }, { label: t("grayBackground"), value: "#808080" }].map((preset) => {
+                  const active = preset.value === "transparent" ? settings.transparent : !settings.transparent && settings.background === preset.value;
+                  return <button key={preset.value} type="button" onClick={() => { if (preset.value === "transparent") update("transparent", true); else { update("transparent", false); update("background", preset.value); } }} className={`rounded-md border px-2 py-2 text-[11px] ${active ? "border-primary ring-1 ring-primary" : "hover:bg-muted"}`}>{preset.label}</button>;
+                })}
+              </div>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={settings.transparent} onChange={(event) => update("transparent", event.target.checked)} />
                 {t("transparentBackground")}

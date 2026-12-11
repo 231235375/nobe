@@ -376,7 +376,7 @@ export default function App() {
                       <p className="mt-1 text-xs text-muted-foreground">Select the details that must remain intact.</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {[
+                      ({[
                         ["hair", "Hair & fine strands"],
                         ["transparent", "Transparent materials"],
                         ["texture", "Original color & texture"],

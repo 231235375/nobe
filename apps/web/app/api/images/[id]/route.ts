@@ -1,0 +1,53 @@
+import { NextRequest, NextResponse } from "next/server";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import { headers } from "next/headers";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+export const runtime = "nodejs";
+
+export async function GET(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await context.params;
+  const image = await prisma.processedImage.findFirst({
+    where: { id, userId: session.user.id },
+    select: { id: true },
+  });
+  if (!image) return NextResponse.json({ error: "Image not found" }, { status: 404 });
+
+  const variant = request.nextUrl.searchParams.get("variant");
+  if (variant !== "source" && variant !== "result") {
+    return NextResponse.json({ error: "Invalid image variant" }, { status: 400 });
+  }
+
+  try {
+    const directory = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
+    const filename = variant === "result"
+      ? `${id}-result.png`
+      : (await readdir(directory)).find((name) => name.startsWith(`${id}-source.`));
+    if (!filename) return NextResponse.json({ error: "Image file not found" }, { status: 404 });
+
+    const filePath = path.join(directory, filename);
+    const bytes = await readFile(filePath);
+    const ext = path.extname(filename).toLowerCase();
+    const contentType = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : ext === ".heic" ? "image/heic" : "image/jpeg";
+
+    return new NextResponse(bytes, {
+      headers: {
+        "Content-Type": contentType,
+        "Content-Length": String(bytes.length),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  } catch (error) {
+    console.error("Failed to read stored image:", error);
+    return NextResponse.json({ error: "Unable to load image" }, { status: 500 });
+  }
+}

@@ -143,6 +143,7 @@ model SiteSetting {
   keywords    String   @default("AI background remover, background removal, transparent PNG, image editing")
   footerText  String   @default("Powered by Nobe")
   logoUrl     String?
+  photoroomApiKeyEncrypted String?
   updatedAt   DateTime @updatedAt
 
   @@map("site_setting")

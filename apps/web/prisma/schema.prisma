@@ -41,6 +41,7 @@ model ProcessedImage {
   sourceUrl    String
   resultUrl    String
   taskId       String?
+  apiModel     String   @default("bria_rmbg_3")
   createdAt    DateTime @default(now())
 
   @@index([userId])
@@ -115,6 +116,7 @@ model PointsTransaction {
   type           String
   transactionKey String   @unique
   description    String?
+  apiModel       String?
   createdById    String?
   createdAt      DateTime @default(now())
   @@index([userId, createdAt])

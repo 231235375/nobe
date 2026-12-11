@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -17,6 +17,8 @@ type Props = {
 
 export default function MobileHeaderMenu({ authMode = "authenticated", surface = "home", isAdmin = false, pointsBalance }: Props) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const { t } = useLanguage();
@@ -30,6 +32,17 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
     return () => { active = false; };
   }, [surface]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (target && (triggerRef.current?.contains(target) || menuRef.current?.contains(target))) return;
+      close();
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [open]);
+
   const visibleItems = surface === "app" ? items.filter((item) => item.url !== "/") : items;
   const roots = visibleItems.filter((item) => !item.parentId);
   const close = () => { setOpen(false); setExpanded(null); };
@@ -37,13 +50,12 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
 
   return (
     <div className="relative xl:hidden">
-      <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-header-menu" onClick={() => setOpen((value) => !value)} className="flex h-10 min-w-10 items-center justify-center rounded-xl border border-border/70 bg-background/80 text-foreground shadow-sm transition-all hover:bg-muted hover:shadow active:scale-95">
+      <button ref={triggerRef} type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-header-menu" onClick={() => setOpen((value) => !value)} className="flex h-10 min-w-10 items-center justify-center rounded-xl border border-border/70 bg-background/80 text-foreground shadow-sm transition-all hover:bg-muted hover:shadow active:scale-95">
         {open ? <IconX className="size-5" /> : <IconDots className="size-6" />}
       </button>
       {open && (
         <>
-          <button type="button" aria-label="Close menu" className="fixed inset-0 z-[80] cursor-default bg-transparent" onClick={close} />
-          <div id="mobile-header-menu" className="absolute right-0 top-full z-[90] mt-3 max-h-[min(78vh,620px)] w-[min(88vw,350px)] overflow-y-auto rounded-2xl border border-border/70 bg-background p-3 shadow-2xl shadow-black/15">
+          <div ref={menuRef} id="mobile-header-menu" onClick={(event) => { if (event.target === event.currentTarget) close(); }} className="absolute right-0 top-full z-[90] mt-3 max-h-[min(78vh,620px)] w-[min(88vw,350px)] overflow-y-auto rounded-2xl border border-border/70 bg-background p-3 shadow-2xl shadow-black/15">
             {roots.length > 0 && (
               <nav aria-label="手机版网站导航" className="space-y-1 border-b pb-3">
                 {roots.map((root) => {

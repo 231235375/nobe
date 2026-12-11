@@ -16,7 +16,7 @@ export async function GET() {
     (!!configuredAdmin && user?.email.toLowerCase() === configuredAdmin);
   if (!isAdmin) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const [users, images, invitations, points, recentUsers, recentImages] = await Promise.all([
+  const [users, images, invitations, points, recentUsers, recentImages, recentInvitations] = await Promise.all([
     prisma.user.count(),
     prisma.processedImage.count(),
     prisma.invitation.count(),
@@ -31,6 +31,11 @@ export async function GET() {
       take: 10,
       select: { id: true, originalName: true, userId: true, createdAt: true },
     }),
+    prisma.invitation.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: { id: true, status: true, createdAt: true, rewardedAt: true, inviter: { select: { email: true } }, invitedUser: { select: { email: true } } },
+    }),
   ]);
 
   return NextResponse.json({
@@ -42,5 +47,6 @@ export async function GET() {
     },
     recentUsers,
     recentImages,
+    recentInvitations,
   });
 }

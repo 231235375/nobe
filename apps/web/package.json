@@ -24,7 +24,6 @@
     "@prisma/client": "^7.10.1",
     "@redis/client": "^6.4.0",
     "@tabler/icons-react": "3.53.0",
-    "@uploadthing/react": "^7.3.3",
     "@vercel/analytics": "^2.0.1",
     "@workspace/ui": "workspace:*",
     "axios": "^1.21.1",
@@ -34,7 +33,6 @@
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "uploadthing": "^7.7.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

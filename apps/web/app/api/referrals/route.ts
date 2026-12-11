@@ -48,6 +48,21 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid referral code" }, { status: 400 });
     }
 
+    const newAccount = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { createdAt: true },
+    });
+    if (!newAccount || Date.now() - newAccount.createdAt.getTime() > 24 * 60 * 60 * 1000) {
+      return NextResponse.json({ error: "Referral codes can only be applied within 24 hours of registration." }, { status: 403 });
+    }
+
+    const priorSuccessfulProcess = await prisma.processedImage.count({
+      where: { userId: session.user.id },
+    });
+    if (priorSuccessfulProcess > 0) {
+      return NextResponse.json({ error: "Referral codes must be applied before your first successful image." }, { status: 409 });
+    }
+
     const inviter = await prisma.user.findUnique({
       where: { referralCode: code },
       select: { id: true },

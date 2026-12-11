@@ -29,7 +29,8 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
     return () => { active = false; };
   }, [surface]);
 
-  const roots = items.filter((item) => !item.parentId);
+  const visibleItems = surface === "app" ? items.filter((item) => item.url !== "/") : items;
+  const roots = visibleItems.filter((item) => !item.parentId);
   const close = () => { setOpen(false); setExpanded(null); };
   const menuLink = "flex min-h-11 items-center rounded-xl px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted active:bg-muted";
 
@@ -49,7 +50,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
             {roots.length > 0 && (
               <nav aria-label="手机版网站导航" className="space-y-1 border-b pb-3">
                 {roots.map((root) => {
-                  const children = items.filter((item) => item.parentId === root.id);
+                  const children = visibleItems.filter((item) => item.parentId === root.id);
                   return <div key={root.id}>
                     <div className="flex items-center gap-1">
                       <Link href={root.url} onClick={close} className={menuLink + " min-w-0 flex-1"}>{root.label}</Link>

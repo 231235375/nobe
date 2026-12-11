@@ -479,7 +479,7 @@ export default function AdminPage() {
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 
   if (loading) return <main className="grid min-h-screen place-items-center text-muted-foreground">{t("loading")}</main>;
-  if (forbidden || !data) return <main className="grid min-h-screen place-items-center p-6"><div className={panel}>{t("adminForbidden")} <Link href="/app" className="ml-3 inline-flex items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">← 返回工作台</Link></div></main>;
+  if (forbidden || !data) return <main className="grid min-h-screen place-items-center p-6"><div className={panel}>{t("adminForbidden")} <Link href="/app" className="ml-3 inline-flex items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>返回工作台</Link></div></main>;
 
   return <main className="min-h-screen bg-muted/30 text-foreground">
     <header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8">

@@ -141,7 +141,7 @@ export default function HistoryCard({
         </div>
       </div>
     </div>
-    {editorOpen && <ImageEditor src={item.resultUrl} originalName={item.originalName} onClose={() => setEditorOpen(false)} />}
+    {editorOpen && <ImageEditor src={item.resultUrl} originalSrc={item.sourceUrl} originalName={item.originalName} onClose={() => setEditorOpen(false)} />}
     </>
   );
 }

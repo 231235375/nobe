@@ -52,3 +52,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Logo 保存失败，请稍后重试" }, { status: 500 });
   }
 }
+
+
+export async function DELETE() {
+  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  await prisma.siteSetting.upsert({ where: { id: "global" }, create: { id: "global", logoUrl: null }, update: { logoUrl: null } });
+  return NextResponse.json({ success: true, logoUrl: null });
+}

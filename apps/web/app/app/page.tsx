@@ -274,15 +274,15 @@ export default function App() {
                 <DynamicNavigation surface="app" />
                 <LanguageToggle />
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
+                <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm font-semibold tabular-nums text-primary whitespace-nowrap">{t("points")}: {pointsBalance}</span>
                 {isAdmin && (
                   <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
                     {t("adminTitle")}
                   </Link>
                 )}
               </div>
-              <span className="hidden sm:inline-flex md:hidden rounded-full border px-2.5 py-1 text-xs font-medium">{t("points")}: {pointsBalance}</span>
               <AvatarDropdown session={session} />
-              <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} />
+              <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} pointsBalance={pointsBalance} />
             </div>
           </div>
         </div>

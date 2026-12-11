@@ -5,6 +5,7 @@ import path from "node:path";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
@@ -111,6 +112,21 @@ export async function POST(request: NextRequest) {
 
   const apiKey = process.env.PHOTOROOM_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "Image processing is not configured yet." }, { status: 503 });
+
+  try {
+    const rateKey = `nobe:process-rate:${session.user.id}`;
+    const attempts = await redis.incr(rateKey);
+    if (attempts === 1) await redis.expire(rateKey, 60);
+    if (attempts > 20) {
+      return NextResponse.json(
+        { error: "Too many images submitted. Please wait a minute and try again." },
+        { status: 429, headers: { "Retry-After": "60" } }
+      );
+    }
+  } catch (error) {
+    console.error("Image processing rate limit unavailable:", error);
+    return NextResponse.json({ error: "Image processing is temporarily unavailable. Please try again." }, { status: 503 });
+  }
 
   let sourcePath: string | undefined;
   let resultPath: string | undefined;

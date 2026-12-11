@@ -15,7 +15,6 @@ const languages: { code: Language; label: string; nativeName: string }[] = [
 export default function LanguageToggle() {
   const { language, setLanguage } = useLanguage();
   const [open, setOpen] = useState(false);
-  const current = languages.find((item) => item.code === language) ?? languages[0]!;
 
   return (
     <div

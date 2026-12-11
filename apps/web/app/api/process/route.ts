@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
+import { getPhotoroomApiKey } from "@/lib/photoroom";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
@@ -110,7 +111,7 @@ export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const apiKey = process.env.PHOTOROOM_API_KEY;
+  const apiKey = await getPhotoroomApiKey();
   if (!apiKey) return NextResponse.json({ error: "Image processing is not configured yet." }, { status: 503 });
 
   try {

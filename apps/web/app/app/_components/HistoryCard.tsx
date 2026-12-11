@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
 import type { HistoryItem } from "@/app/app/page";
+import { useLanguage } from "@/components/language-provider";
 
 export default function HistoryCard({
   item,
@@ -22,6 +23,7 @@ export default function HistoryCard({
   onToggleOriginal: () => void;
   onDeleteHistory: (id: string) => void;
 }) {
+  const { t } = useLanguage();
   const displaySrc =
     isShowingOriginal && item.sourceUrl ? item.sourceUrl : item.resultUrl;
 
@@ -64,14 +66,14 @@ export default function HistoryCard({
             disabled={isLoading}
             onClick={onToggleOriginal}
             className="absolute bottom-2 right-2 px-2.5 py-1 rounded-md bg-background/80 backdrop-blur text-xs font-medium border shadow hover:bg-background transition-colors flex items-center gap-1 cursor-pointer z-20 disabled:opacity-75 disabled:cursor-not-allowed"
-            title="Toggle original vs background removed"
+            title={t("original")}
           >
             {isLoading ? (
               <IconLoader className="size-3.5 animate-spin" />
             ) : (
               <IconPhoto size={14} />
             )}
-            <span>{isShowingOriginal ? "Original" : "NoBG"}</span>
+            <span>{isShowingOriginal ? t("original") : "NoBG"}</span>
           </button>
         )}
       </div>
@@ -119,14 +121,14 @@ export default function HistoryCard({
             }}
           >
             <IconCloudDownload size={16} />
-            <span>Download</span>
+            <span>{t("download")}</span>
           </Button>
 
           <Button
             size="sm"
             variant="ghost"
             className="text-red-500 hover:text-red-600 hover:bg-red-500/10 cursor-pointer px-2"
-            title="Delete from history"
+            title={t("deleteHistory")}
             onClick={() => onDeleteHistory(item.id)}
           >
             <IconTrash size={16} />

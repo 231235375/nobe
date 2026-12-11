@@ -27,7 +27,7 @@ const messages = {
     removing: "正在移除背景…", done: "处理完成！下载你的图片。", newImages: "处理新图片",
     errorTitle: "出现了一些问题，请重试。", tryAgain: "重试", processedImages: "已处理图片",
     deleteAll: "全部删除", noHistory: "暂无处理记录。", historyHint: "上传图片移除背景后，处理记录会显示在这里。",
-    uploadProgress: "正在上传", footer: "由 Nobe 提供"
+    uploadProgress: "正在上传", footer: "由 Nobe 提供", addImage: "添加图片", dragDrop: "拖放图片，或点击浏览", maxFiles: "最多 10 张", each: "每张最大 10MB", removeAll: "移除全部", continue: "继续", original: "原图", deleteHistory: "从历史记录删除", account: "账户", settings: "设置", signOut: "退出登录"
   },
   en: {
     features: "Features", howItWorks: "How It Works", goToApp: "Go to App", signUp: "Sign Up", signIn: "Sign In",
@@ -52,7 +52,7 @@ const messages = {
     newImages: "Process New Images", errorTitle: "Oops! Something went wrong. Please try again.",
     tryAgain: "Try Again", processedImages: "Processed Images", deleteAll: "Delete All",
     noHistory: "No previously processed images yet.", historyHint: "Upload images above to remove backgrounds and view your history here.",
-    uploadProgress: "Uploading", footer: "Powered by Nobe"
+    uploadProgress: "Uploading", footer: "Powered by Nobe", addImage: "Add Image(s)", dragDrop: "Drag & Drop / Click to browse images", maxFiles: "Max 10 files", each: "Up to 10MB each", removeAll: "Remove All", continue: "Continue", original: "Original", deleteHistory: "Delete from history", account: "Account", settings: "Settings", signOut: "Sign out"
   }
 } as const;
 

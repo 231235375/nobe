@@ -71,6 +71,10 @@ export default function App() {
   const [pointsBalance, setPointsBalance] = useState(0);
   const [briaPointsCost, setBriaPointsCost] = useState(1);
   const [nanoPointsCost, setNanoPointsCost] = useState(1);
+  const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
+  const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
+  const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
+  const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与蒙版控制。");
   const [isAdmin, setIsAdmin] = useState(false);
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
@@ -88,6 +92,10 @@ export default function App() {
       setPointsBalance(balance);
       setBriaPointsCost(Math.max(0, Number(res.data.briaPointsCost ?? res.data.pointsPerImage ?? 1)));
       setNanoPointsCost(Math.max(0, Number(res.data.nanoPointsCost ?? 1)));
+      setBriaDisplayName(typeof res.data.briaDisplayName === "string" ? res.data.briaDisplayName : "Bria RMBG 3.0");
+      setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
+      setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
+      setNanoDescription(typeof res.data.nanoDescription === "string" ? res.data.nanoDescription : "AI 精细抠图，支持自定义描述词与蒙版控制。");
     } catch (error) {
       console.error("Failed to fetch points balance:", error);
     }
@@ -307,8 +315,8 @@ export default function App() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><IconCpu size={19} /></span>Bria RMBG 3.0</div>
-                      <p className="mt-1 text-sm text-muted-foreground">快速一键智能抠图</p>
+                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><IconCpu size={19} /></span>{briaDisplayName}</div>
+                      <p className="mt-1 text-sm text-muted-foreground">{briaDescription}</p>
                       <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {briaPointsCost} 积分</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "bria" ? "border-foreground" : "border-muted-foreground/50")}>
@@ -334,8 +342,8 @@ export default function App() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>Nano Banana 3</div>
-                      <p className="mt-1 text-sm text-muted-foreground">AI 精细抠图</p>
+                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>{nanoDisplayName}</div>
+                      <p className="mt-1 text-sm text-muted-foreground">{nanoDescription}</p>
                       <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {nanoPointsCost} 积分</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>

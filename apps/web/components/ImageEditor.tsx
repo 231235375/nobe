@@ -188,7 +188,7 @@ export default function ImageEditor({ src, originalName, onClose }: ImageEditorP
         const alphaMask = mask.getContext("2d")?.getImageData(0, 0, width, height);
         if (!alphaMask) throw new Error("Could not create the image alpha mask.");
         for (let index = 3; index < output.data.length; index += 4) {
-          output.data[index] = Math.round(alphaMask.data[index] * settings.opacity / 100);
+          output.data[index] = Math.round((alphaMask.data[index] ?? 0) * settings.opacity / 100);
         }
         context.putImageData(output, 0, 0);
       }

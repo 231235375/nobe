@@ -69,6 +69,8 @@ export default function AdminPage() {
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
   const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与蒙版控制。");
+  const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、细节保留与高品质图像处理的创作空间。");
+  const [workspaceBadgeText, setWorkspaceBadgeText] = useState("私密创作空间");
   const [apiDisplayBusy, setApiDisplayBusy] = useState(false);
   const [apiDisplayMessage, setApiDisplayMessage] = useState("");
   const [briaSource, setBriaSource] = useState<"admin" | "environment" | "none">("none");
@@ -259,6 +261,8 @@ export default function AdminPage() {
       setBriaDescription(points.briaDescription || "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(points.nanoDisplayName || "Nano Banana 3");
       setNanoDescription(points.nanoDescription || "AI 精细抠图，支持自定义描述词与蒙版控制。");
+      setWorkspaceIntroText(points.workspaceIntroText || "专注于精准抠图、细节保留与高品质图像处理的创作空间。");
+      setWorkspaceBadgeText(points.workspaceBadgeText || "私密创作空间");
       setBriaPointsCost(String(points.briaPointsCost ?? points.pointsPerImage ?? 1));
       setNanoPointsCost(String(points.nanoPointsCost ?? 1));
       setInviterRewardPoints(String(points.inviterRewardPoints ?? 10));
@@ -270,7 +274,7 @@ export default function AdminPage() {
   async function saveApiDisplaySettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setApiDisplayBusy(true); setApiDisplayMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), briaDisplayName, briaDescription, nanoDisplayName, nanoDescription }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceIntroText, workspaceBadgeText }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
       setApiDisplayMessage("API 名称和描述已保存，工作台卡片将显示最新内容。");
@@ -590,6 +594,14 @@ export default function AdminPage() {
               </div>
               <button disabled={apiDisplayBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 md:col-span-2">{apiDisplayBusy?"保存中…":"保存 API 显示设置"}</button>
             </form>
+            <div className="mt-6 border-t pt-5">
+              <h3 className="font-medium">工作台创意空间文字</h3>
+              <p className="mt-1 text-sm text-muted-foreground">修改工作台标题下方的介绍文字和右侧辅助文字。</p>
+              <div className="mt-4 grid gap-3 md:grid-cols-2">
+                <label className="block text-sm">创意空间介绍<textarea required maxLength={240} rows={3} value={workspaceIntroText} onChange={e=>setWorkspaceIntroText(e.target.value)} className={field}/></label>
+                <label className="block text-sm">右侧辅助文字<input required maxLength={80} value={workspaceBadgeText} onChange={e=>setWorkspaceBadgeText(e.target.value)} className={field}/></label>
+              </div>
+            </div>
             {apiDisplayMessage&&<p role="status" className="mt-3 text-sm">{apiDisplayMessage}</p>}
           </div>
           <div className={panel}>

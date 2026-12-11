@@ -170,8 +170,8 @@ model SiteSetting {
   briaDescription String @default("快速一键智能抠图，精准识别主体并保留边缘细节。")
   nanoDisplayName String @default("Nano Banana 3")
   nanoDescription String @default("AI 精细抠图，支持自定义描述词与蒙版控制。")
-  workspaceIntroText String @default("专注于精准抠图、细节保留与高品质图像处理的创作空间。")
-  workspaceBadgeText String @default("私密创作空间")
+  workspaceUploadHint String @default("点击下方区域或拖放图片，开始处理。")
+  workspaceIntroText String @default("专注于精准抠图、保留细节与高品质图像处理的创作空间。")
   inviterRewardPoints Int @default(10)
   inviteeRewardPoints Int @default(5)
   updatedAt   DateTime @updatedAt

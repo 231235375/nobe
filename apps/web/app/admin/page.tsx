@@ -317,7 +317,7 @@ export default function AdminPage() {
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
 
   if (loading) return <main className="grid min-h-screen place-items-center text-muted-foreground">{t("loading")}</main>;
-  if (forbidden || !data) return <main className="grid min-h-screen place-items-center p-6"><div className={panel}>{t("adminForbidden")} <Link href="/app" className="ml-3 underline">返回工作台</Link></div></main>;
+  if (forbidden || !data) return <main className="grid min-h-screen place-items-center p-6"><div className={panel}>{t("adminForbidden")} <Link href="/app" className="ml-3 inline-flex items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">← 返回工作台</Link></div></main>;
 
   return <main className="min-h-screen bg-muted/30 text-foreground">
     <header className="flex h-16 items-center justify-between border-b bg-background px-5 md:px-8">
@@ -328,7 +328,7 @@ export default function AdminPage() {
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
         <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
-        <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
+        <Link href="/app" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
         <div className="mb-7"><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Nobe / Admin</p><h1 className="mt-2 text-2xl font-bold">{nav.find(x => x.id === section)?.label}</h1></div>

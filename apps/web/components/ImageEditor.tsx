@@ -174,6 +174,15 @@ export default function ImageEditor({ src, originalName, onClose }: ImageEditorP
       if (!context) throw new Error("Canvas is not supported in this browser.");
 
       context.globalAlpha = settings.opacity / 100;
+      if (settings.edge > 0) {
+        const radius = settings.edge;
+        for (const [x, y] of [[-radius, 0], [radius, 0], [0, -radius], [0, radius], [-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]]) {
+          context.save();
+          context.translate(x, y);
+          drawTransformed(context, image, width, height, cropX, cropY, cropWidth, cropHeight, settings.rotation, settings.scale);
+          context.restore();
+        }
+      }
       drawTransformed(context, image, width, height, cropX, cropY, cropWidth, cropHeight, settings.rotation, settings.scale);
       context.globalAlpha = 1;
 

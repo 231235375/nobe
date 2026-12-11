@@ -247,7 +247,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md md:[&_*]:font-sans">
         <div className="flex justify-center items-center w-full">
           <div className="flex justify-between items-center w-full max-w-6xl">
             <Link
@@ -262,7 +262,6 @@ export default function App() {
                 <DynamicNavigation surface="app" />
                 <LanguageToggle />
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
-                <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
                 {isAdmin && (
                   <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
                     {t("adminTitle")}
@@ -285,9 +284,9 @@ export default function App() {
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE CREATIVE STUDIO</div>
                   <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("addImages")}</h1>
-                  <p className="max-w-xl text-sm leading-6 text-muted-foreground">A focused workspace for clean cutouts, precise details and beautiful results.</p>
+                  <p className="max-w-xl text-sm leading-6 text-muted-foreground">专注于精准抠图、细节保留与高品质图像处理的创作空间。</p>
                 </div>
-                <div className="flex items-center gap-2 self-start rounded-xl border bg-card/70 px-3 py-2 text-xs text-muted-foreground shadow-sm sm:self-auto"><IconShieldCheck size={16} className="text-emerald-500" /><span>Private workspace</span><span className="mx-1 h-3 w-px bg-border" /><span>{t("points")}: <strong className="text-foreground">{pointsBalance}</strong></span></div>
+                <div className="flex items-center gap-2 self-start rounded-xl border bg-card/70 px-3 py-2 text-xs text-muted-foreground shadow-sm sm:self-auto"><IconShieldCheck size={16} className="text-emerald-500" /><span>私密创作空间</span></div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">
@@ -305,15 +304,15 @@ export default function App() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><IconCpu size={19} /></span>Bria RMBG 3.0</div>
-                      <p className="mt-1 text-sm text-muted-foreground">Fast, one-click background removal</p>
+                      <p className="mt-1 text-sm text-muted-foreground">快速一键智能抠图</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "bria" ? "border-foreground" : "border-muted-foreground/50")}>
                       {selectedEngine === "bria" && <span className="size-2 rounded-full bg-foreground" />}
                     </span>
                   </div>
                   <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-400">Available</span>
-                    <span>Automatic processing</span>
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-400">可用</span>
+                    <span>自动处理</span>
                   </div>
                 </button>
 
@@ -331,15 +330,15 @@ export default function App() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>Nano Banana 3</div>
-                      <p className="mt-1 text-sm text-muted-foreground">AI-assisted precision cutout</p>
+                      <p className="mt-1 text-sm text-muted-foreground">AI 精细抠图</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>
                       {selectedEngine === "nano" && <span className="size-2 rounded-full bg-foreground" />}
                     </span>
                   </div>
                   <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-400">Coming soon</span>
-                    <span>Prompt &amp; mask controls</span>
+                    <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-400">即将推出</span>
+                    <span>提示词与蒙版控制</span>
                   </div>
                 </button>
               </div>
@@ -357,21 +356,21 @@ export default function App() {
                 <div className="w-full rounded-2xl border border-primary/15 bg-card/80 p-5 shadow-xl shadow-primary/[0.03] backdrop-blur sm:p-7 space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-semibold">Nano Banana 3 · Advanced settings</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">Fine-tune what the AI should preserve.</p>
+                      <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">自定义 AI 需要保留的图像细节。</p>
                     </div>
-                    <span className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">Preview only</span>
+                    <span className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">仅供预览</span>
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="nano-prompt" className="text-sm font-medium">Custom instructions</label>
+                    <label htmlFor="nano-prompt" className="text-sm font-medium">自定义描述词</label>
                     <textarea
                       id="nano-prompt"
                       value={nanoPrompt}
                       onChange={(event) => setNanoPrompt(event.target.value)}
                       rows={3}
                       maxLength={1200}
-                      placeholder="Describe what should be removed and what must remain..."
+                      placeholder="描述需要移除的内容，以及必须保留的部分……"
                       className="w-full resize-y rounded-xl border bg-background px-3 py-3 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
                     />
                     <p className="text-right text-xs text-muted-foreground">{nanoPrompt.length}/1200</p>
@@ -379,16 +378,16 @@ export default function App() {
 
                   <div className="space-y-3">
                     <div>
-                      <h4 className="text-sm font-medium">Preserve fine details</h4>
-                      <p className="mt-1 text-xs text-muted-foreground">Select the details that must remain intact.</p>
+                      <h4 className="text-sm font-medium">精细细节保留</h4>
+                      <p className="mt-1 text-xs text-muted-foreground">选择需要完整保留的细节。</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {([
-                        ["hair", "Hair & fine strands"],
-                        ["transparent", "Transparent materials"],
-                        ["texture", "Original color & texture"],
-                        ["text", "Text & logos"],
-                        ["holes", "Hollow / cut-out areas"],
+                        ["hair", "头发与细微发丝"],
+                        ["transparent", "透明材质"],
+                        ["texture", "原始颜色与纹理"],
+                        ["text", "文字与标志"],
+                        ["holes", "镂空与孔洞区域"],
                       ] as const).map(([value, label]) => (
                         <label key={value} className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm cursor-pointer hover:bg-muted/40">
                           <input
@@ -409,32 +408,32 @@ export default function App() {
 
                   <div className="space-y-3">
                     <div>
-                      <h4 className="text-sm font-medium">Mask editor</h4>
-                      <p className="mt-1 text-xs text-muted-foreground">Paint areas to keep or remove. The interactive mask will be enabled when the engine is connected.</p>
+                      <h4 className="text-sm font-medium">蒙版编辑器</h4>
+                      <p className="mt-1 text-xs text-muted-foreground">涂抹需要保留或移除的区域。引擎接入后即可启用交互式蒙版。</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px] gap-3">
                       <div className="min-h-44 rounded-xl border border-dashed bg-[linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%),linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%)] [background-position:0_0,8px_8px] [background-size:16px_16px] flex flex-col items-center justify-center text-center p-5">
                         <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-background/80 border text-muted-foreground">✳</div>
-                        <p className="text-sm font-medium">Mask preview area</p>
-                        <p className="mt-1 max-w-xs text-xs text-muted-foreground">Upload an image after Nano Banana 3 becomes available to edit the mask here.</p>
+                        <p className="text-sm font-medium">蒙版预览区域</p>
+                        <p className="mt-1 max-w-xs text-xs text-muted-foreground">Nano Banana 3 接入后，上传图片即可在此编辑蒙版。</p>
                       </div>
                       <div className="rounded-xl border p-3 space-y-4">
                         <div className="grid grid-cols-2 gap-2">
-                          <button type="button" onClick={() => setMaskTool("brush")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "brush" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>Brush · Keep</button>
-                          <button type="button" onClick={() => setMaskTool("eraser")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "eraser" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>Eraser · Remove</button>
+                          <button type="button" onClick={() => setMaskTool("brush")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "brush" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>画笔 · 保留</button>
+                          <button type="button" onClick={() => setMaskTool("eraser")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "eraser" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>橡皮擦 · 移除</button>
                         </div>
                         <div className="space-y-2">
-                          <div className="flex justify-between text-xs"><label htmlFor="mask-brush-size" className="text-muted-foreground">Brush size</label><span className="font-medium tabular-nums">{brushSize}px</span></div>
+                          <div className="flex justify-between text-xs"><label htmlFor="mask-brush-size" className="text-muted-foreground">画笔大小</label><span className="font-medium tabular-nums">{brushSize}px</span></div>
                           <input id="mask-brush-size" type="range" min="4" max="96" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="w-full accent-foreground" />
                         </div>
-                        <p className="text-[11px] leading-relaxed text-muted-foreground">White: edit / remove · Black: keep</p>
+                        <p className="text-[11px] leading-relaxed text-muted-foreground">白色：编辑/移除 · 黑色：保留</p>
                       </div>
                     </div>
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t pt-4">
-                    <p className="text-xs leading-relaxed text-muted-foreground">Nano Banana 3 is not connected yet. Your settings are for preview only and no image will be uploaded.</p>
-                    <Button type="button" disabled className="shrink-0">Coming soon</Button>
+                    <p className="text-xs leading-relaxed text-muted-foreground">Nano Banana 3 尚未接入。当前设置仅供预览，不会上传图片。</p>
+                    <Button type="button" disabled className="shrink-0">即将推出</Button>
                   </div>
                 </div>
               )}

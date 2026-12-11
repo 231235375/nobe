@@ -56,6 +56,12 @@ async function rewardReferralAfterFirstSuccessfulProcess(tx: Prisma.TransactionC
       select: { id: true, inviterId: true, invitedUserId: true },
     });
     if (!invitation) return;
+    const rewardSettings = await tx.siteSetting.findUnique({
+      where: { id: "global" },
+      select: { inviterRewardPoints: true, inviteeRewardPoints: true },
+    });
+    const inviterReward = rewardSettings?.inviterRewardPoints ?? 10;
+    const inviteeReward = rewardSettings?.inviteeRewardPoints ?? 5;
 
     const claimed = await tx.invitation.updateMany({
       where: { id: invitation.id, status: "pending" },
@@ -65,26 +71,26 @@ async function rewardReferralAfterFirstSuccessfulProcess(tx: Prisma.TransactionC
 
     await tx.pointsAccount.upsert({
       where: { userId: invitation.inviterId },
-      create: { userId: invitation.inviterId, balance: 10 },
-      update: { balance: { increment: 10 } },
+      create: { userId: invitation.inviterId, balance: inviterReward },
+      update: { balance: { increment: inviterReward } },
     });
     await tx.pointsAccount.upsert({
       where: { userId: invitation.invitedUserId },
-      create: { userId: invitation.invitedUserId, balance: 5 },
-      update: { balance: { increment: 5 } },
+      create: { userId: invitation.invitedUserId, balance: inviteeReward },
+      update: { balance: { increment: inviteeReward } },
     });
 
     await tx.pointsTransaction.createMany({
       data: [
         {
           userId: invitation.inviterId,
-          amount: 10,
+          amount: inviterReward,
           type: "referral_reward",
           transactionKey: `referral:inviter:${invitation.id}`,
         },
         {
           userId: invitation.invitedUserId,
-          amount: 5,
+          amount: inviteeReward,
           type: "referral_bonus",
           transactionKey: `referral:invitee:${invitation.id}`,
         },

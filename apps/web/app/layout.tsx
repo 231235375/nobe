@@ -20,9 +20,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "NoBG",
+  title: "Nobe — AI Background Remover",
   description:
-    "The simplest tool to remove image backgrounds. 100% automatic, free, and privacy-focused. Isolate your subject in seconds.",
+    "Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.",
 };
 
 export default function RootLayout({

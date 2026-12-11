@@ -15,13 +15,14 @@ export default function DynamicNavigation({ surface }: { surface: "home" | "app"
     return () => { active = false; };
   }, [surface]);
 
-  const roots = items.filter((item) => !item.parentId);
+  const visibleItems = surface === "app" ? items.filter((item) => item.url !== "/") : items;
+  const roots = visibleItems.filter((item) => !item.parentId);
   if (!roots.length) return null;
   const linkClass = "whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
   return (
     <nav aria-label="网站导航" className="flex min-w-0 items-center gap-1 overflow-x-auto">
       {roots.map((root) => {
-        const children = items.filter((item) => item.parentId === root.id);
+        const children = visibleItems.filter((item) => item.parentId === root.id);
         return children.length ? (
           <div key={root.id} className="group relative">
             <Link href={root.url} className={linkClass}>{root.label}<span className="ml-1 text-[10px]">▾</span></Link>

@@ -75,6 +75,8 @@ export default function App() {
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
   const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与蒙版控制。");
+  const [workspaceUploadHint, setWorkspaceUploadHint] = useState("点击下方区域或拖放图片，开始处理。");
+  const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、保留细节与高品质图像处理的创作空间。");
   const [isAdmin, setIsAdmin] = useState(false);
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
@@ -96,6 +98,8 @@ export default function App() {
       setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
       setNanoDescription(typeof res.data.nanoDescription === "string" ? res.data.nanoDescription : "AI 精细抠图，支持自定义描述词与蒙版控制。");
+      setWorkspaceUploadHint(typeof res.data.workspaceUploadHint === "string" ? res.data.workspaceUploadHint : "点击下方区域或拖放图片，开始处理。");
+      setWorkspaceIntroText(typeof res.data.workspaceIntroText === "string" ? res.data.workspaceIntroText : "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
     } catch (error) {
       console.error("Failed to fetch points balance:", error);
     }
@@ -295,10 +299,10 @@ export default function App() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
-                  <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("addImages")}</h1>
-                  <p className="max-w-xl text-sm leading-6 text-muted-foreground">专注于精准抠图、细节保留与高品质图像处理的创作空间。</p>
+                  <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{workspaceUploadHint}</h1>
+                  <p className="max-w-xl text-sm leading-6 text-muted-foreground">{workspaceIntroText}</p>
                 </div>
-                <div className="flex items-center gap-2 self-start rounded-xl border bg-card/70 px-3 py-2 text-xs text-muted-foreground shadow-sm sm:self-auto"><IconShieldCheck size={16} className="text-emerald-500" /><span>私密创作空间</span></div>
+                
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">

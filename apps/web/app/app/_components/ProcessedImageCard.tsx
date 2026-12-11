@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@workspace/ui/components/button";
 import { IconCloudDownload, IconLoader } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
+import { useLanguage } from "@/components/language-provider";
 
 export default function ProcessedImageCard({
   src,
@@ -12,6 +13,7 @@ export default function ProcessedImageCard({
   src: string;
   originalName: string;
 }) {
+  const { t } = useLanguage();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
@@ -82,7 +84,7 @@ export default function ProcessedImageCard({
             onClick={handleDownload}
           >
             <IconCloudDownload size={16} />
-            <span>Download</span>
+            <span>{t("download")}</span>
           </Button>
         </div>
       </div>

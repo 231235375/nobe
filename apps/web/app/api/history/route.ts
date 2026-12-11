@@ -4,6 +4,7 @@ import { unlink, readdir } from "node:fs/promises";
 import path from "node:path";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { IMAGE_RETENTION_MS, getImageExpiresAt } from "@/lib/image-retention";
 
 async function removeLocalImageFiles(userId: string, ids: string[]) {
   const directory = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", userId);
@@ -23,11 +24,14 @@ export async function GET() {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
+    const cutoff = new Date(Date.now() - IMAGE_RETENTION_MS);
     const images = await prisma.processedImage.findMany({
-      where: { userId: session.user.id },
+      where: { userId: session.user.id, createdAt: { gt: cutoff } },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json({ images });
+    return NextResponse.json({
+      images: images.map((image) => ({ ...image, expiresAt: getImageExpiresAt(image.createdAt).toISOString() })),
+    });
   } catch (error) {
     console.error("Failed to fetch image history:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import { useLanguage } from "@/components/language-provider";
 import { Button } from "@workspace/ui/components/button";
 import {
   Avatar,
@@ -28,6 +29,7 @@ export default function AvatarDropdown({
 }: {
   session: NonNullable<ReturnType<typeof authClient.useSession>["data"]>;
 }) {
+  const { t } = useLanguage();
   async function handleSignOut() {
     await authClient.signOut();
   }
@@ -68,17 +70,17 @@ export default function AvatarDropdown({
         <DropdownMenuGroup>
           <DropdownMenuItem>
             <IconUserCircle />
-            Account
+            {t("account")}
           </DropdownMenuItem>
           <DropdownMenuItem>
             <IconSettings />
-            Settings
+            {t("settings")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem className="cursor-pointer" onClick={handleSignOut}>
           <IconLogout className="size-4" />
-          Sign out
+          {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

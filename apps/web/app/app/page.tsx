@@ -279,10 +279,10 @@ export default function App() {
       <main className="relative isolate flex flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-10 py-8 md:py-12">
         <section className="flex flex-col items-center w-full max-w-6xl min-h-100">
           {state === "idle" && (
-            <div className="flex flex-col items-stretch gap-7 w-full max-w-5xl">
+            <div className="flex flex-col items-stretch gap-7 w-full max-w-5xl md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE CREATIVE STUDIO</div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
                   <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t("addImages")}</h1>
                   <p className="max-w-xl text-sm leading-6 text-muted-foreground">专注于精准抠图、细节保留与高品质图像处理的创作空间。</p>
                 </div>
@@ -350,7 +350,7 @@ export default function App() {
                     setState={setState}
                     className="w-full max-w-lg"
                   />
-                  <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> Original details preserved</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> One-click AI processing</span></div>
+                  <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
               ) : (
                 <div className="w-full rounded-2xl border border-primary/15 bg-card/80 p-5 shadow-xl shadow-primary/[0.03] backdrop-blur sm:p-7 space-y-6">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IconArrowUpRight, IconLink } from "@tabler/icons-react";
 
 type FriendLink = { id: string; name: string; url: string };
 type SiteSettings = { footerText?: string; siteName?: string };
@@ -23,18 +24,37 @@ export default function Footer() {
   if (items.length === 0 && !footerText) return null;
 
   return (
-    <footer className="hidden md:flex w-full flex-col items-center justify-center gap-3 border-t px-6 py-5 text-sm text-muted-foreground">
-      {footerText && <p className="whitespace-pre-wrap text-center">{footerText}</p>}
-      {items.length > 0 && <>
-        <h2 className="text-xs font-semibold uppercase tracking-wider">友情链接</h2>
-        <nav aria-label="友情链接" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-          {items.map((item) => (
-            <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-foreground hover:underline">
-              {item.name}
-            </a>
-          ))}
-        </nav>
-      </>}
-    </footer>
+    <div className="hidden w-full md:block">
+      {items.length > 0 && (
+        <section className="w-full border-t border-border/60 bg-background px-6 py-7">
+          <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+              <span className="grid size-7 place-items-center rounded-lg border border-border/70 bg-muted/40">
+                <IconLink className="size-3.5" />
+              </span>
+              <span>友情链接</span>
+              <span className="h-px w-10 bg-border" />
+            </div>
+            <nav aria-label="友情链接" className="flex flex-wrap items-center justify-start gap-2.5">
+              {items.map((item) => (
+                <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/20 px-3.5 py-2 text-sm font-medium tracking-wide text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-muted hover:text-foreground">
+                  {item.name}
+                  <IconArrowUpRight className="size-3.5 opacity-50 transition-opacity group-hover:opacity-100" />
+                </a>
+              ))}
+            </nav>
+          </div>
+        </section>
+      )}
+      <footer className="w-full bg-[#09090b] px-6 py-7 text-zinc-300">
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-3">
+          {footerText && <p className="whitespace-pre-wrap font-mono text-xs leading-6 tracking-[0.08em] text-zinc-400">{footerText}</p>}
+          <div className="flex w-full items-center justify-between gap-4 border-t border-white/10 pt-4">
+            <span className="font-[var(--font-heading)] text-sm font-semibold tracking-[0.24em] text-zinc-100">NOBE</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500">AI Image Workspace</span>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

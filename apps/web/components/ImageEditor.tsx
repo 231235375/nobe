@@ -9,7 +9,7 @@ type ImageEditorProps = {
   onClose: () => void;
 };
 
-type EditorSettings = {
+const EDGE_OFFSETS: Array<[number, number]> = [\n  [-1, 0], [1, 0], [0, -1], [0, 1],\n  [-1, -1], [1, -1], [-1, 1], [1, 1],\n];\n\ntype EditorSettings = {
   transparent: boolean;
   background: string;
   opacity: number;
@@ -93,7 +93,7 @@ function buildMask(
     } else {
       tempContext.drawImage(mask, 0, 0);
       tempContext.globalCompositeOperation = "destination-in";
-      for (const [x, y] of [[-radius, 0], [radius, 0], [0, -radius], [0, radius], [-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]]) {
+      for (const [offsetX, offsetY] of EDGE_OFFSETS) {\n        const x = offsetX * radius;\n        const y = offsetY * radius;
         tempContext.drawImage(mask, x, y);
       }
     }
@@ -176,7 +176,7 @@ export default function ImageEditor({ src, originalName, onClose }: ImageEditorP
       context.globalAlpha = settings.opacity / 100;
       if (settings.edge > 0) {
         const radius = settings.edge;
-        for (const [x, y] of [[-radius, 0], [radius, 0], [0, -radius], [0, radius], [-radius, -radius], [radius, -radius], [-radius, radius], [radius, radius]]) {
+        for (const [offsetX, offsetY] of EDGE_OFFSETS) {\n          const x = offsetX * radius;\n          const y = offsetY * radius;
           context.save();
           context.translate(x, y);
           drawTransformed(context, image, width, height, cropX, cropY, cropWidth, cropHeight, settings.rotation, settings.scale);

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/language-provider";
-import { IconDots, IconX, IconSunMoon, IconChevronDown, IconLanguage } from "@tabler/icons-react";
+import { IconDots, IconX, IconSunMoon, IconChevronDown } from "@tabler/icons-react";
 
 type Item = { id: string; label: string; url: string; parentId: string | null };
 type Props = {

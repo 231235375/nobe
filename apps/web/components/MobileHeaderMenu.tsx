@@ -12,9 +12,10 @@ type Props = {
   authMode?: "guest" | "authenticated" | "pending";
   surface?: "home" | "app";
   isAdmin?: boolean;
+  pointsBalance?: number;
 };
 
-export default function MobileHeaderMenu({ authMode = "authenticated", surface = "home", isAdmin = false }: Props) {
+export default function MobileHeaderMenu({ authMode = "authenticated", surface = "home", isAdmin = false, pointsBalance }: Props) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -76,6 +77,12 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 <span className="flex items-center gap-2 text-sm font-medium"><IconSunMoon className="size-4 text-muted-foreground" />{t("settings") === "设置" ? "外观主题" : "Appearance"}</span>
                 <AnimatedThemeToggler className="flex h-10 w-10 items-center justify-center rounded-xl border hover:bg-muted" />
               </div>
+              {surface === "app" && typeof pointsBalance === "number" && (
+                <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
+                  <span className="font-medium text-muted-foreground">{t("points")}</span>
+                  <span className="font-semibold tabular-nums text-primary">{pointsBalance}</span>
+                </div>
+              )}
             </div>
           </div>
         </>

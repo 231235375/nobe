@@ -12,6 +12,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import type { HistoryItem } from "@/app/app/page";
 import { useLanguage } from "@/components/language-provider";
 import ImageEditor from "@/components/ImageEditor";
+import RetentionNotice from "@/components/RetentionNotice";
 
 export default function HistoryCard({
   item,
@@ -95,6 +96,7 @@ export default function HistoryCard({
               minute: "2-digit",
             })}
           </p>
+          <RetentionNotice expiresAt={item.expiresAt} language={language} />
         </div>
 
         <div className="flex items-center gap-2 mt-2">

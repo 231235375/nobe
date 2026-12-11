@@ -35,6 +35,9 @@ export async function POST(request: NextRequest) {
     const targetUser = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
     if (!targetUser) return NextResponse.json({ error: "User not found." }, { status: 404 });
 
+    const target = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (!target) return NextResponse.json({ error: "User not found." }, { status: 404 });
+
     await prisma.$transaction(async (tx) => {
       if (amount > 0) {
         await tx.pointsAccount.upsert({
@@ -55,6 +58,8 @@ export async function POST(request: NextRequest) {
           userId,
           amount,
           type: "admin_adjustment",
+          description: reason,
+          createdById: access.adminId,
           transactionKey: `admin:${access.adminId}:${randomUUID()}`,
         },
       });

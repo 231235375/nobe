@@ -12,7 +12,7 @@ import HistoryCard from "@/app/app/_components/HistoryCard";
 import FileSelector from "@/app/app/_components/FileSelector";
 import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
 import Footer from "@/components/Footer";
-import LanguageToggle from "@/components/LanguageToggle";
+import LanguageToggle from "@/components/LanguageToggle";\nimport MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import { useLanguage } from "@/components/language-provider";
@@ -267,7 +267,7 @@ export default function App() {
               </div>
               <span className="hidden sm:inline-flex md:hidden rounded-full border px-2.5 py-1 text-xs font-medium">{t("points")}: {pointsBalance}</span>
               <AvatarDropdown session={session} />
-              <MobileHeaderMenu authMode="authenticated" />
+              <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} />
             </div>
           </div>
         </div>

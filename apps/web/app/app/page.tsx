@@ -62,7 +62,8 @@ export default function App() {
   const [processingError, setProcessingError] = useState("");
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
-  const [pointsBalance, setPointsBalance] = useState(0);\n  const [isAdmin, setIsAdmin] = useState(false);
+  const [pointsBalance, setPointsBalance] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [pointsHistory, setPointsHistory] = useState<{ id: string; amount: number; type: string; description: string | null; createdAt: string }[]>([]);
   const [showOriginalMap, setShowOriginalMap] = useState<
     Record<string, boolean>
@@ -195,6 +196,17 @@ export default function App() {
   }, [session]);
 
   useEffect(() => {
+    if (!session) {
+      setIsAdmin(false);
+      return;
+    }
+    fetch("/api/admin/check", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { isAdmin: false })
+      .then((result: { isAdmin?: boolean }) => setIsAdmin(result.isAdmin === true))
+      .catch(() => setIsAdmin(false));
+  }, [session]);
+
+  useEffect(() => {
     if (state === "done") {
       fetchHistory();
     }
@@ -244,7 +256,11 @@ export default function App() {
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
               <Link href="/referrals" className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">{t("inviteFriends")}</Link>
-              {isAdmin && (\n                <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">\n                  {t("adminTitle")}\n                </Link>\n              )}
+              {isAdmin && (
+                <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
+                  {t("adminTitle")}
+                </Link>
+              )}
               <AvatarDropdown session={session} />
             </div>
           </div>

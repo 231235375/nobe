@@ -10,11 +10,11 @@ import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/language-provider";
 import {
-  Icon{t("download")},
+  IconDownload,
   IconCrosshair,
   IconSparkles,
   IconCloud,
-  Icon{t("upload")},
+  IconUpload,
   IconTournament,
 } from "@tabler/icons-react";
 
@@ -95,8 +95,7 @@ export default function Landing() {
       <main className="flex flex-col justify-center items-center">
         <section className="flex flex-col justify-center items-center h-[calc(100vh-70px)] w-full max-w-4xl">
           <h2 className="text-3xl sm:text-6xl font-bold mt-4">
-            <span>{t("heroTitle")}</span>
-            <span className="text-muted-foreground">Gone.</span>
+            {t("heroTitle")}
           </h2>
           <p className="text-center text-lg sm:text-xl font-semibold mt-6 text-gray-600 dark:text-gray-400">
             {t("heroDesc")} <br />
@@ -104,7 +103,7 @@ export default function Landing() {
           </p>
           <Link href={session ? "/app" : "/signup"}>
             <InteractiveHoverButton className="mt-10">
-              {session ? "{t("goToApp")}" : "{t("getStarted")}"}
+              {session ? t("goToApp") : t("getStarted")}
             </InteractiveHoverButton>
           </Link>
         </section>
@@ -189,11 +188,11 @@ export default function Landing() {
             {t("ready")}
           </h2>
           <p className="text-lg text-gray-600 dark:text-gray-400 mb-8">
-            {t("noCard")} {t("upload")} your first image and see the magic.
+            {t("readyDesc")}
           </p>
           <Link href={session ? "/app" : "/signup"}>
             <InteractiveHoverButton className="mt-10">
-              {session ? "{t("goToApp")}" : "{t("getStartedFree")}"}
+              {session ? t("goToApp") : t("getStartedFree")}
             </InteractiveHoverButton>
           </Link>
         </section>

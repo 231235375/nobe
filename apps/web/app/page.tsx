@@ -37,6 +37,7 @@ export default function Landing() {
             </Link>
 
             <nav className="flex items-center gap-8 sm:gap-10 text-base font-medium text-muted-foreground">
+              <DynamicNavigation surface="home" />
               <Link
                 href="#features"
                 className="hover:text-foreground transition-colors"
@@ -52,7 +53,6 @@ export default function Landing() {
             </nav>
 
             <div className="flex justify-center items-center gap-4">
-              <DynamicNavigation surface="app" />
               <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               {isPending ? (

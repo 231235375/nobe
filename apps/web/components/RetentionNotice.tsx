@@ -20,7 +20,7 @@ export default function RetentionNotice({ expiresAt, language }: { expiresAt: st
   }, []);
 
   const remaining = new Date(expiresAt).getTime() - now;
-  const copy = messages[language] || messages.en;
+  const copy = messages[language] ?? messages.en!;
   if (remaining <= 0) {
     return (
       <div className="flex items-center gap-1.5 rounded-md bg-destructive/10 px-2.5 py-2 text-xs text-destructive">

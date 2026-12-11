@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
+import MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconDownload,
@@ -25,18 +26,17 @@ export default function Landing() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full px-3 sm:px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md">
         <div className="flex justify-center items-center w-full">
-          <div className="flex justify-between items-center w-full max-w-4xl">
+          <div className="flex justify-between items-center gap-3 w-full max-w-6xl">
             <Link
               href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
             >
               <SiteLogo />
-              <h1 className="text-2xl font-bold">Nobe</h1>
             </Link>
 
-            <nav className="flex items-center gap-8 sm:gap-10 text-base font-medium text-muted-foreground">
+            <nav className="hidden md:flex items-center gap-5 lg:gap-8 text-sm lg:text-base font-medium text-muted-foreground">
               <DynamicNavigation surface="home" />
               <Link
                 href="#features"
@@ -52,43 +52,46 @@ export default function Landing() {
               </Link>
             </nav>
 
-            <div className="flex justify-center items-center gap-4">
-              <LanguageToggle />
-              <AnimatedThemeToggler className="hover:cursor-pointer" />
-              {isPending ? (
-                <div className="w-24 h-9 bg-muted/40 rounded-full animate-pulse" />
-              ) : session ? (
-                <Button
-                  variant="default"
-                  size="default"
-                  className="px-4 rounded-full cursor-pointer"
-                  render={<Link href="/app" />}
-                  nativeButton={false}
-                >
-                  {t("goToApp")}
-                </Button>
-              ) : (
-                <>
+            <div className="flex items-center gap-2">
+              <div className="hidden md:flex items-center justify-center gap-3">
+                <LanguageToggle />
+                <AnimatedThemeToggler className="hover:cursor-pointer" />
+                {isPending ? (
+                  <div className="w-24 h-9 bg-muted/40 rounded-full animate-pulse" />
+                ) : session ? (
                   <Button
                     variant="default"
                     size="default"
                     className="px-4 rounded-full cursor-pointer"
-                    render={<Link href="/signup" />}
+                    render={<Link href="/app" />}
                     nativeButton={false}
                   >
-                    {t("signUp")}
+                    {t("goToApp")}
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="default"
-                    className="px-4 rounded-full cursor-pointer"
-                    render={<Link href="/signin" />}
-                    nativeButton={false}
-                  >
-                    {t("signIn")}
-                  </Button>
-                </>
-              )}
+                ) : (
+                  <>
+                    <Button
+                      variant="default"
+                      size="default"
+                      className="px-4 rounded-full cursor-pointer"
+                      render={<Link href="/signup" />}
+                      nativeButton={false}
+                    >
+                      {t("signUp")}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="default"
+                      className="px-4 rounded-full cursor-pointer"
+                      render={<Link href="/signin" />}
+                      nativeButton={false}
+                    >
+                      {t("signIn")}
+                    </Button>
+                  </>
+                )}
+              </div>
+              <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} />
             </div>
           </div>
         </div>

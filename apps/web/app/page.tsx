@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@workspace/ui/components/button";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
@@ -9,6 +8,7 @@ import { InteractiveHoverButton } from "@workspace/ui/components/interactive-hov
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import DynamicNavigation from "@/components/DynamicNavigation";
+import SiteLogo from "@/components/SiteLogo";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconDownload,
@@ -32,7 +32,7 @@ export default function Landing() {
               href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
             >
-              <Image src="/logo.png" alt="Nobe" width={28} height={28} />
+              <SiteLogo />
               <h1 className="text-2xl font-bold">Nobe</h1>
             </Link>
 

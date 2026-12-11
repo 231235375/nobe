@@ -69,6 +69,8 @@ export default function App() {
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [pointsBalance, setPointsBalance] = useState(0);
+  const [briaPointsCost, setBriaPointsCost] = useState(1);
+  const [nanoPointsCost, setNanoPointsCost] = useState(1);
   const [isAdmin, setIsAdmin] = useState(false);
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
@@ -84,6 +86,8 @@ export default function App() {
       const res = await axios.get("/api/account/points");
       const balance = Number(res.data.balance) || 0;
       setPointsBalance(balance);
+      setBriaPointsCost(Math.max(0, Number(res.data.briaPointsCost ?? res.data.pointsPerImage ?? 1)));
+      setNanoPointsCost(Math.max(0, Number(res.data.nanoPointsCost ?? 1)));
     } catch (error) {
       console.error("Failed to fetch points balance:", error);
     }
@@ -305,6 +309,7 @@ export default function App() {
                     <div>
                       <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><IconCpu size={19} /></span>Bria RMBG 3.0</div>
                       <p className="mt-1 text-sm text-muted-foreground">快速一键智能抠图</p>
+                      <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {briaPointsCost} 积分</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "bria" ? "border-foreground" : "border-muted-foreground/50")}>
                       {selectedEngine === "bria" && <span className="size-2 rounded-full bg-foreground" />}
@@ -331,6 +336,7 @@ export default function App() {
                     <div>
                       <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>Nano Banana 3</div>
                       <p className="mt-1 text-sm text-muted-foreground">AI 精细抠图</p>
+                      <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {nanoPointsCost} 积分</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>
                       {selectedEngine === "nano" && <span className="size-2 rounded-full bg-foreground" />}

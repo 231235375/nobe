@@ -142,7 +142,7 @@ export default function App() {
     setUploadProgress(0);
     setTotalUploadCount(files.length);
     setCurrentUploadIndex(1);
-    const completed: { src: string; originalSrc?: string; originalName: string }[] = [];
+    const completed: { src: string; originalSrc?: string; originalName: string; expiresAt: string }[] = [];
 
     try {
       for (let i = 0; i < files.length; i++) {
@@ -382,7 +382,7 @@ export default function App() {
                         ["texture", "Original color & texture"],
                         ["text", "Text & logos"],
                         ["holes", "Hollow / cut-out areas"],
-                      ].map(([value, label]) => (
+                      ] as const).map(([value, label]) => (
                         <label key={value} className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm cursor-pointer hover:bg-muted/40">
                           <input
                             type="checkbox"

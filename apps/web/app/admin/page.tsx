@@ -9,6 +9,7 @@ type Overview = {
   stats: { users: number; processedImages: number; invitations: number; outstandingPoints: number };
   recentUsers: { id: string; name: string; email: string; role: string; createdAt: string }[];
   recentImages: { id: string; originalName: string; userId: string; createdAt: string }[];
+  recentInvitations: { id: string; status: string; createdAt: string; rewardedAt: string | null; inviter: { email: string }; invitedUser: { email: string } }[];
 };
 
 export default function AdminPage() {
@@ -16,6 +17,11 @@ export default function AdminPage() {
   const [data, setData] = useState<Overview | null>(null);
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [targetUserId, setTargetUserId] = useState("");
+  const [amount, setAmount] = useState("1");
+  const [reason, setReason] = useState("");
+  const [adjustmentMessage, setAdjustmentMessage] = useState("");
+  const [adjusting, setAdjusting] = useState(false);
   const [userId, setUserId] = useState("");
   const [amount, setAmount] = useState("10");
   const [reason, setReason] = useState("");
@@ -38,6 +44,28 @@ export default function AdminPage() {
   }, []);
 
   const date = (value: string) => new Date(value).toLocaleString();
+
+  async function submitAdjustment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setAdjusting(true);
+    setAdjustmentMessage("");
+    try {
+      const response = await fetch("/api/admin/points", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: targetUserId, amount: Number(amount), reason }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Adjustment failed");
+      setAdjustmentMessage(t("adjustmentSuccess"));
+      setTargetUserId("");
+      setReason("");
+    } catch (error) {
+      setAdjustmentMessage(error instanceof Error ? error.message : "Adjustment failed");
+    } finally {
+      setAdjusting(false);
+    }
+  }
 
   async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -106,6 +134,14 @@ export default function AdminPage() {
               </div>
             </form>
           </section>
+          <form onSubmit={submitAdjustment} className="mt-8 grid gap-3 rounded-xl border bg-card p-5 md:grid-cols-4">
+            <h2 className="font-semibold md:col-span-4">{t("adjustPoints")}</h2>
+            <input required value={targetUserId} onChange={(event) => setTargetUserId(event.target.value)} placeholder={t("targetUserId")} className="h-10 rounded-md border bg-background px-3 text-sm" />
+            <input required type="number" step="1" min="-10000" max="10000" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder={t("amount")} className="h-10 rounded-md border bg-background px-3 text-sm" />
+            <input required maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} placeholder={t("reason")} className="h-10 rounded-md border bg-background px-3 text-sm" />
+            <button disabled={adjusting} className="h-10 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:opacity-50">{adjusting ? "…" : t("submitAdjustment")}</button>
+            {adjustmentMessage && <p className="text-sm md:col-span-4" role="status">{adjustmentMessage}</p>}
+          </form>
           <section className="mt-8 grid gap-8 lg:grid-cols-2">
             <div className="overflow-hidden rounded-xl border">
               <h2 className="border-b p-4 font-semibold">{t("recentUsers")}</h2>
@@ -131,6 +167,19 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
+            </div>
+          </section>
+          <section className="mt-8 overflow-hidden rounded-xl border">
+            <h2 className="border-b p-4 font-semibold">{t("recentInvitations")}</h2>
+            <div className="divide-y">
+              {data.recentInvitations.map((invitation) => (
+                <div key={invitation.id} className="grid gap-1 p-4 text-sm sm:grid-cols-3">
+                  <p><span className="text-muted-foreground">{t("inviter")}: </span>{invitation.inviter.email}</p>
+                  <p><span className="text-muted-foreground">{t("invitee")}: </span>{invitation.invitedUser.email}</p>
+                  <p><span className="text-muted-foreground">{t("invitationStatus")}: </span>{invitation.status}</p>
+                </div>
+              ))}
+              {data.recentInvitations.length === 0 && <p className="p-4 text-sm text-muted-foreground">—</p>}
             </div>
           </section>
         </>

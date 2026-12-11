@@ -12,6 +12,7 @@ import { cn } from "@workspace/ui/lib/utils";
 import type { HistoryItem } from "@/app/app/page";
 import { useLanguage } from "@/components/language-provider";
 import ImageEditor from "@/components/ImageEditor";
+import ImagePreview from "@/components/ImagePreview";
 import RetentionNotice from "@/components/RetentionNotice";
 
 export default function HistoryCard({
@@ -31,6 +32,7 @@ export default function HistoryCard({
 
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const isLoading = loadedSrc !== displaySrc;
@@ -43,107 +45,114 @@ export default function HistoryCard({
 
   return (
     <>
-    <div className="flex flex-col justify-between border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow relative group">
-      <div className="relative aspect-square w-full rounded-lg overflow-hidden border bg-accent/20 flex items-center justify-center mb-3">
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-xs z-10">
-            <IconLoader className="size-8 animate-spin text-muted-foreground" />
-          </div>
-        )}
-
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          ref={imgRef}
-          src={displaySrc}
-          alt={item.originalName}
-          onLoad={() => setLoadedSrc(displaySrc)}
-          onError={() => setLoadedSrc(displaySrc)}
-          className={cn(
-            "h-full w-full object-contain p-2 transition-opacity duration-200",
-            isLoading ? "opacity-0" : "opacity-100"
+      <div className="flex flex-col justify-between border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow relative group">
+        <div className="relative aspect-square w-full rounded-lg overflow-hidden border bg-accent/20 flex items-center justify-center mb-3">
+          {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-xs z-10">
+              <IconLoader className="size-8 animate-spin text-muted-foreground" />
+            </div>
           )}
-        />
 
-        {item.sourceUrl && (
           <button
             type="button"
             disabled={isLoading}
-            onClick={onToggleOriginal}
-            className="absolute bottom-2 right-2 px-2.5 py-1 rounded-md bg-background/80 backdrop-blur text-xs font-medium border shadow hover:bg-background transition-colors flex items-center gap-1 cursor-pointer z-20 disabled:opacity-75 disabled:cursor-not-allowed"
-            title={t("original")}
+            onClick={() => setPreviewOpen(true)}
+            aria-label={`放大预览：${item.originalName}`}
+            title="点击放大预览"
+            className="absolute inset-0 z-0 flex h-full w-full cursor-zoom-in items-center justify-center disabled:cursor-wait"
           >
-            {isLoading ? (
-              <IconLoader className="size-3.5 animate-spin" />
-            ) : (
-              <IconPhoto size={14} />
-            )}
-            <span>{isShowingOriginal ? t("original") : "Nobe"}</span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={imgRef}
+              src={displaySrc}
+              alt={item.originalName}
+              onLoad={() => setLoadedSrc(displaySrc)}
+              onError={() => setLoadedSrc(displaySrc)}
+              className={cn(
+                "h-full w-full object-contain p-2 transition-opacity duration-200",
+                isLoading ? "opacity-0" : "opacity-100"
+              )}
+            />
           </button>
-        )}
-      </div>
 
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <p className="text-sm font-medium truncate" title={item.originalName}>
-            {item.originalName}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {new Date(item.createdAt).toLocaleString(language === "zh" ? "zh-CN" : "en-GB", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "numeric",
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
-          </p>
-          <RetentionNotice expiresAt={item.expiresAt} language={language} />
+          {item.sourceUrl && (
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={onToggleOriginal}
+              className="absolute bottom-2 right-2 px-2.5 py-1 rounded-md bg-background/80 backdrop-blur text-xs font-medium border shadow hover:bg-background transition-colors flex items-center gap-1 cursor-pointer z-20 disabled:opacity-75 disabled:cursor-not-allowed"
+              title={t("original")}
+            >
+              {isLoading ? (
+                <IconLoader className="size-3.5 animate-spin" />
+              ) : (
+                <IconPhoto size={14} />
+              )}
+              <span>{isShowingOriginal ? t("original") : "Nobe"}</span>
+            </button>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 mt-2">
-          <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>{t("editImage")}</Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className="flex-1 cursor-pointer text-xs"
-            onClick={async () => {
-              try {
-                const response = await fetch(item.resultUrl, { credentials: "same-origin", cache: "no-store" });
-                if (!response.ok) throw new Error(`Download failed (${response.status})`);
-                const blob = await response.blob();
-                const url = window.URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = `${item.originalName.replace(
-                  /\.[^/.]+$/,
-                  ""
-                )}-nobe.png`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
-              } catch (error) {
-                console.error("Failed to download image", error);
-                window.open(item.resultUrl, "_blank");
-              }
-            }}
-          >
-            <IconCloudDownload size={16} />
-            <span>{t("download")}</span>
-          </Button>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <p className="text-sm font-medium truncate" title={item.originalName}>
+              {item.originalName}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {new Date(item.createdAt).toLocaleString(language === "zh" ? "zh-CN" : "en-GB", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
+            </p>
+            <RetentionNotice expiresAt={item.expiresAt} language={language} />
+          </div>
 
-          <Button
-            size="sm"
-            variant="ghost"
-            className="text-red-500 hover:text-red-600 hover:bg-red-500/10 cursor-pointer px-2"
-            title={t("deleteHistory")}
-            onClick={() => onDeleteHistory(item.id)}
-          >
-            <IconTrash size={16} />
-          </Button>
+          <div className="flex items-center gap-2 mt-2">
+            <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>{t("editImage")}</Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="flex-1 cursor-pointer text-xs"
+              onClick={async () => {
+                try {
+                  const response = await fetch(item.resultUrl, { credentials: "same-origin", cache: "no-store" });
+                  if (!response.ok) throw new Error(`Download failed (${response.status})`);
+                  const blob = await response.blob();
+                  const url = window.URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = `${item.originalName.replace(/\.[^/.]+$/, "")}-nobe.png`;
+                  document.body.appendChild(link);
+                  link.click();
+                  document.body.removeChild(link);
+                  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+                } catch (error) {
+                  console.error("Failed to download image", error);
+                  window.open(item.resultUrl, "_blank");
+                }
+              }}
+            >
+              <IconCloudDownload size={16} />
+              <span>{t("download")}</span>
+            </Button>
+
+            <Button
+              size="sm"
+              variant="ghost"
+              className="text-red-500 hover:text-red-600 hover:bg-red-500/10 cursor-pointer px-2"
+              title={t("deleteHistory")}
+              onClick={() => onDeleteHistory(item.id)}
+            >
+              <IconTrash size={16} />
+            </Button>
+          </div>
         </div>
       </div>
-    </div>
-    {editorOpen && <ImageEditor src={item.resultUrl} originalSrc={item.sourceUrl} originalName={item.originalName} onClose={() => setEditorOpen(false)} />}
+      {editorOpen && <ImageEditor src={item.resultUrl} originalSrc={item.sourceUrl} originalName={item.originalName} onClose={() => setEditorOpen(false)} />}
+      {previewOpen && <ImagePreview src={displaySrc} alt={item.originalName} onClose={() => setPreviewOpen(false)} />}
     </>
   );
 }

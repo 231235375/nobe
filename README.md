@@ -31,7 +31,7 @@ Set `PHOTOROOM_API_KEY` in `.env` before testing image processing. Never expose 
 docker compose up -d --build
 ```
 
-The new web container listens on `127.0.0.1:3001`. It does not replace or stop an existing service listening on port `3000`.
+The new web container listens on `127.0.0.1:3001`. It does not replace or stop an existing service listening on port `3000`. Clone the repository into a separate directory on the mounted data disk, for example `/www/wwwroot/nobe-next`. Docker Compose stores PostgreSQL, Redis and image files under that directory's `data/` folder (bind mounts), so these files remain on the `/www` data disk and outside the Docker image. Do not put the new checkout over the currently running site before testing.
 
 When routing the test domain through Nginx, set the request body limit and upstream timeout to support large images and API processing:
 

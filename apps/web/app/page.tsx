@@ -31,8 +31,8 @@ export default function Landing() {
               href="/"
               className="flex justify-between items-center gap-2 hover:opacity-90"
             >
-              <Image src="/logo.png" alt="NoBG" width={28} height={28} />
-              <h1 className="text-2xl font-bold">NoBG</h1>
+              <Image src="/logo.png" alt="Nobe" width={28} height={28} />
+              <h1 className="text-2xl font-bold">Nobe</h1>
             </Link>
 
             <nav className="flex items-center gap-8 sm:gap-10 text-base font-medium text-muted-foreground">

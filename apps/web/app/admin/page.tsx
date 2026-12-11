@@ -12,6 +12,7 @@ type Overview = {
   recentInvitations: { id: string; status: string; createdAt: string; rewardedAt: string | null; inviter: { email: string }; invitedUser: { email: string } }[];
 };
 type Settings = { siteName: string; description: string; keywords: string; footerText: string };
+type ManagedUser = { id: string; uid: number; name: string; email: string; role: string; banned: boolean; createdAt: string; points: number };
 type Section = "overview" | "users" | "images" | "invitations" | "points" | "website";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
@@ -27,6 +28,17 @@ export default function AdminPage() {
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [users, setUsers] = useState<ManagedUser[]>([]);
+  const [usersLoading, setUsersLoading] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
+  const [userPage, setUserPage] = useState(1);
+  const [userTotal, setUserTotal] = useState(0);
+  const [userMessage, setUserMessage] = useState("");
+  const [userBusy, setUserBusy] = useState(false);
+  const [createForm, setCreateForm] = useState({ name: "", email: "", password: "" });
+  const [editUser, setEditUser] = useState<ManagedUser | null>(null);
+  const [passwordTarget, setPasswordTarget] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -39,6 +51,79 @@ export default function AdminPage() {
       if (settingsResponse.ok) setSettings({ ...defaults, ...await settingsResponse.json() });
     }).catch((error) => console.error("Admin dashboard error:", error)).finally(() => setLoading(false));
   }, []);
+
+
+  async function loadUsers(page = 1) {
+    setUsersLoading(true); setUserMessage("");
+    try {
+      const params = new URLSearchParams({ page: String(page), search: userSearch });
+      const response = await fetch(`/api/admin/users?${params}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "用户列表加载失败");
+      setUsers(result.users); setUserTotal(result.total); setUserPage(result.page);
+    } catch (error) { setUserMessage(error instanceof Error ? error.message : "用户列表加载失败"); }
+    finally { setUsersLoading(false); }
+  }
+
+  async function createManagedUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setUserBusy(true); setUserMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(createForm) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "创建用户失败");
+      setCreateForm({ name: "", email: "", password: "" }); setUserMessage("用户创建成功"); await loadUsers(1);
+    } catch (error) { setUserMessage(error instanceof Error ? error.message : "创建用户失败"); }
+    finally { setUserBusy(false); }
+  }
+
+  async function updateManagedUser(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!editUser) return;
+    setUserBusy(true); setUserMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "profile", userId: editUser.id, uid: editUser.uid, name: editUser.name, email: editUser.email }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存用户失败");
+      setEditUser(null); setUserMessage("用户资料已更新"); await loadUsers(userPage);
+    } catch (error) { setUserMessage(error instanceof Error ? error.message : "保存用户失败"); }
+    finally { setUserBusy(false); }
+  }
+
+  async function updateUserPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!passwordTarget) return;
+    setUserBusy(true); setUserMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "password", userId: passwordTarget, password: resetPassword }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "重置密码失败");
+      setPasswordTarget(""); setResetPassword(""); setUserMessage("用户密码已重置");
+    } catch (error) { setUserMessage(error instanceof Error ? error.message : "重置密码失败"); }
+    finally { setUserBusy(false); }
+  }
+
+  async function toggleUserStatus(user: ManagedUser) {
+    const action = user.banned ? "启用" : "禁用";
+    if (!window.confirm(`确定要${action}用户 ${user.email} 吗？`)) return;
+    setUserBusy(true); setUserMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "status", userId: user.id, banned: !user.banned }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || `${action}用户失败`);
+      setUserMessage(`已${action}用户`); await loadUsers(userPage);
+    } catch (error) { setUserMessage(error instanceof Error ? error.message : `${action}用户失败`); }
+    finally { setUserBusy(false); }
+  }
+
+  async function deleteManagedUser(user: ManagedUser) {
+    if (!window.confirm(`此操作不可恢复。确定永久删除用户 ${user.email} 及其关联记录吗？`)) return;
+    setUserBusy(true); setUserMessage("");
+    try {
+      const response = await fetch("/api/admin/users", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId: user.id }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "删除用户失败");
+      setUserMessage("用户已删除"); await loadUsers(userPage);
+    } catch (error) { setUserMessage(error instanceof Error ? error.message : "删除用户失败"); }
+    finally { setUserBusy(false); }
+  }
 
   const date = (value: string) => new Date(value).toLocaleString();
   async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
@@ -61,6 +146,8 @@ export default function AdminPage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setSaving(false); }
   }
+
+  useEffect(() => { if (section === "users") loadUsers(1); }, [section]);
 
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
@@ -87,7 +174,17 @@ export default function AdminPage() {
       <section className="min-w-0 flex-1 p-5 md:p-8">
         <div className="mb-7"><p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Nobe / Admin</p><h1 className="mt-2 text-2xl font-bold">{nav.find(x => x.id === section)?.label}</h1></div>
         {section === "overview" && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["用户总数",data.stats.users],["处理图片",data.stats.processedImages],["邀请总数",data.stats.invitations],["积分余额总量",data.stats.outstandingPoints]].map(([label,value]) => <div className={panel} key={String(label)}><p className="text-sm text-muted-foreground">{label}</p><p className="mt-3 text-3xl font-semibold">{value}</p></div>)}</div>}
-        {section === "users" && <div className={panel}><h2 className="mb-4 font-semibold">最近注册用户</h2><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">用户</th><th className="pb-3">邮箱</th><th className="pb-3">角色</th><th className="pb-3">注册时间</th><th /></tr></thead><tbody>{data.recentUsers.map(user=><tr className="border-t" key={user.id}><td className="py-3">{user.name}</td><td className="py-3">{user.email}</td><td className="py-3">{user.role}</td><td className="py-3">{date(user.createdAt)}</td><td><button className="underline" onClick={()=>{setUserId(user.id);setSection("points");}}>调整积分</button></td></tr>)}</tbody></table></div></div>}
+        {section === "users" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">用户列表</h2><p className="mt-1 text-sm text-muted-foreground">共 {userTotal} 个账户，可按 UID、昵称或邮箱搜索。</p></div><form className="flex gap-2" onSubmit={e=>{e.preventDefault();loadUsers(1);}}><input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="搜索 UID / 昵称 / 邮箱" className="w-56 max-w-full rounded-lg border bg-background px-3 py-2 text-sm"/><button className="rounded-lg bg-[#111] px-4 py-2 text-sm text-white">搜索</button></form></div>
+            <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[900px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">UID</th><th className="pb-3">昵称</th><th className="pb-3">邮箱</th><th className="pb-3">积分</th><th className="pb-3">状态</th><th className="pb-3">注册时间</th><th className="pb-3">操作</th></tr></thead><tbody>{users.map(user=><tr className="border-t" key={user.id}><td className="py-3 font-mono">{user.uid}</td><td className="py-3">{user.name}</td><td className="py-3">{user.email}</td><td className="py-3">{user.points}</td><td className="py-3"><span className={user.banned?"text-red-600":"text-green-600"}>{user.banned?"已禁用":"正常"}</span></td><td className="py-3">{date(user.createdAt)}</td><td className="py-3"><div className="flex flex-wrap gap-2"><button className="underline" onClick={()=>{setEditUser({...user});setPasswordTarget("");}}>编辑</button><button className="underline" onClick={()=>{setPasswordTarget(user.id);setEditUser(null);}}>重置密码</button><button className="underline" disabled={userBusy} onClick={()=>toggleUserStatus(user)}>{user.banned?"启用":"禁用"}</button><button className="text-red-600 underline" disabled={userBusy} onClick={()=>deleteManagedUser(user)}>删除</button><button className="underline" onClick={()=>{setUserId(user.id);setSection("points");}}>积分</button></div></td></tr>)}</tbody></table>{usersLoading&&<p className="py-5 text-sm text-muted-foreground">正在加载用户…</p>}{!usersLoading&&users.length===0&&<p className="py-5 text-sm text-muted-foreground">没有找到用户。</p>}</div>
+            <div className="mt-4 flex items-center justify-between text-sm"><span className="text-muted-foreground">第 {userPage} 页 / 共 {Math.max(1,Math.ceil(userTotal/20))} 页</span><div className="flex gap-2"><button disabled={userPage<=1||usersLoading} onClick={()=>loadUsers(userPage-1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">上一页</button><button disabled={userPage>=Math.ceil(userTotal/20)||usersLoading} onClick={()=>loadUsers(userPage+1)} className="rounded-lg border px-3 py-1.5 disabled:opacity-40">下一页</button></div></div>
+          </div>
+          <div className={panel}><h2 className="font-semibold">添加用户</h2><form onSubmit={createManagedUser} className="mt-4 grid gap-3 md:grid-cols-3"><input required placeholder="昵称" value={createForm.name} onChange={e=>setCreateForm({...createForm,name:e.target.value})} className={field}/><input required type="email" placeholder="邮箱地址" value={createForm.email} onChange={e=>setCreateForm({...createForm,email:e.target.value})} className={field}/><input required type="password" minLength={8} placeholder="初始密码（至少 8 位）" value={createForm.password} onChange={e=>setCreateForm({...createForm,password:e.target.value})} className={field}/><button disabled={userBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 md:col-span-3">{userBusy?"处理中…":"创建用户"}</button></form></div>
+          {editUser&&<div className={panel}><div className="flex items-center justify-between"><h2 className="font-semibold">编辑用户资料</h2><button className="text-sm underline" onClick={()=>setEditUser(null)}>取消</button></div><form onSubmit={updateManagedUser} className="mt-4 grid gap-3 md:grid-cols-3"><label className="text-sm">数字 UID<input type="number" min="1" required value={editUser.uid} onChange={e=>setEditUser({...editUser,uid:Number(e.target.value)})} className={field}/></label><label className="text-sm">昵称<input required maxLength={40} value={editUser.name} onChange={e=>setEditUser({...editUser,name:e.target.value})} className={field}/></label><label className="text-sm">邮箱<input required type="email" value={editUser.email} onChange={e=>setEditUser({...editUser,email:e.target.value})} className={field}/></label><button disabled={userBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50 md:col-span-3">保存用户资料</button></form></div>}
+          {passwordTarget&&<div className={panel}><div className="flex items-center justify-between"><h2 className="font-semibold">重置用户密码</h2><button className="text-sm underline" onClick={()=>setPasswordTarget("")}>取消</button></div><form onSubmit={updateUserPassword} className="mt-4 flex flex-wrap gap-3"><input required type="password" minLength={8} placeholder="设置新密码（至少 8 位）" value={resetPassword} onChange={e=>setResetPassword(e.target.value)} className="min-w-64 flex-1 rounded-lg border bg-background px-3 py-2.5 text-sm"/><button disabled={userBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white">确认重置密码</button></form></div>}
+          {userMessage&&<p role="status" className="text-sm">{userMessage}</p>}
+        </div>}
         {section === "images" && <div className={panel}><h2 className="mb-4 font-semibold">最近处理记录</h2><div className="space-y-3">{data.recentImages.map(item=><div key={item.id} className="flex flex-wrap justify-between gap-2 border-b pb-3 text-sm"><div><p className="font-medium">{item.originalName}</p><p className="text-xs text-muted-foreground">用户 ID：{item.userId}</p></div><span className="text-muted-foreground">{date(item.createdAt)}</span></div>)}</div></div>}
         {section === "invitations" && <div className={panel}><h2 className="mb-4 font-semibold">最近邀请记录</h2><div className="space-y-3">{data.recentInvitations.map(item=><div key={item.id} className="grid gap-1 border-b pb-3 text-sm sm:grid-cols-3"><p>邀请人：{item.inviter.email}</p><p>受邀人：{item.invitedUser.email}</p><p>状态：{item.status}</p></div>)}{data.recentInvitations.length===0&&<p className="text-sm text-muted-foreground">暂无邀请记录</p>}</div></div>}
         {section === "points" && <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div>}

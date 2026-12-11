@@ -11,7 +11,6 @@ import { Button } from "@workspace/ui/components/button";
 import HistoryCard from "@/app/app/_components/HistoryCard";
 import FileSelector from "@/app/app/_components/FileSelector";
 import ProcessedImageCard from "@/app/app/_components/ProcessedImageCard";
-import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import DynamicNavigation from "@/components/DynamicNavigation";
@@ -460,8 +459,6 @@ export default function App() {
           )}
         </section>
       </main>
-
-      <Footer />
     </>
   );
 }

@@ -31,7 +31,7 @@ export default function LanguageToggle() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Select language"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(true)}
         onFocus={() => setOpen(true)}
         className="inline-flex h-9 items-center gap-2 rounded-full border px-3 text-sm font-semibold transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
@@ -44,7 +44,7 @@ export default function LanguageToggle() {
         <div
           role="menu"
           aria-label="Language"
-          className="absolute right-0 top-full z-[100] min-w-36 translate-y-1 rounded-xl border bg-background p-1 opacity-100 shadow-lg transition-all duration-150"
+          className="absolute right-0 top-full z-[100] min-w-36 rounded-xl border bg-background p-1 pt-2 shadow-lg"
         >
           {languages.map((item) => (
             <button

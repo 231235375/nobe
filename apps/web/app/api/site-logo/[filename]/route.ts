@@ -14,7 +14,7 @@ export async function GET(_request: Request, context: { params: Promise<{ filena
   try {
     const file = await readFile(path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", "site", filename));
     const extension = filename.split(".").pop()?.toLowerCase() || "png";
-    return new NextResponse(file, { headers: { "Content-Type": types[extension], "Cache-Control": "public, max-age=3600" } });
+    return new NextResponse(file, { headers: { "Content-Type": types[extension] || "application/octet-stream", "Cache-Control": "public, max-age=3600" } });
   } catch {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

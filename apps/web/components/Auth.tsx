@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card";
 import { Button } from "@workspace/ui/components/button";
-import LanguageToggle from "@/components/LanguageToggle";
+import SiteHeader from "@/components/SiteHeader";
 import { useLanguage } from "@/components/language-provider";
 
 export default function Auth({ type }: { type: "signin" | "signup" }) {
@@ -72,14 +72,9 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   }
 
   return (
-    <main className="relative flex flex-col justify-center items-center gap-6 min-h-screen w-full px-4 py-10">
-      <div className="absolute right-5 top-5"><LanguageToggle /></div>
-      <Link href="/" className="flex items-center gap-2 hover:opacity-90">
-        <Image src="/logo.png" alt="Nobe" width={28} height={28} />
-        <h1 className="text-2xl font-bold">Nobe</h1>
-      </Link>
-
-      <Card className="w-full max-w-sm">
+    <>
+      <SiteHeader />
+      <main className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center gap-6 px-4 py-10">\n      <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>{type === "signin" ? t("signInTitle") : t("createAccount")}</CardTitle>
           <CardDescription>{type === "signin" ? t("welcomeBack") : t("joinToday")}</CardDescription>
@@ -143,6 +138,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
           )}
         </CardFooter>
       </Card>
-    </main>
+      </main>
+    </>
   );
 }

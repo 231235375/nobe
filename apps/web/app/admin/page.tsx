@@ -45,7 +45,7 @@ export default function AdminPage() {
 
   const date = (value: string) => new Date(value).toLocaleString();
 
-  async function submitAdjustment(event: React.FormEvent<HTMLFormElement>) {
+  async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAdjusting(true);
     setAdjustmentMessage("");

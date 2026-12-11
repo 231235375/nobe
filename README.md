@@ -10,8 +10,9 @@ Nobe is an online AI background-removal service being developed from the open-so
 - The new stack uses a separate Compose project, separate database volumes, and host port `3001` so it can be tested alongside an existing Nobe deployment.
 - The Rembg worker and UploadThing integration have been removed. Background removal now calls the Photoroom Remove Background API from the server.
 - Email/password registration and login are enabled. New accounts receive 10 points; each successful removal costs 1 point, and failed processing is refunded.
-- Images are stored on a persistent Docker volume and served through authenticated private routes.
-- Referral links are supported. After an invited user completes their first successful removal, the inviter receives 10 points and the invited user receives 5 points.
+- Images are stored on a persistent Docker volume and served through authenticated private routes. Supported uploads are PNG, JPEG, WEBP and HEIC, up to 50 MB per image; the upload picker matches these formats.
+- Image processing is rate-limited to 20 requests per user per minute to protect the API account.
+- Referral links are supported. A referral code must be applied within 24 hours of registration and before the first successful removal. After that first successful removal, the inviter receives 10 points and the invited user receives 5 points; self-referrals and repeat bindings are rejected.
 - Admin dashboard includes user/image/invitation summaries and audited manual point adjustments; access is restricted by `ADMIN_EMAIL` or the database admin role.
 - Point balances and transaction records are exposed to the workspace; referral links and reward status are visible to users.
 - Advanced image editing controls (canvas background replacement, crop, rotate, edge refinement) are not yet implemented; the current NoBG workspace remains intentionally simple.

@@ -174,6 +174,7 @@ export default function App() {
       setState("done");
     } catch (error) {
       console.error("Image processing failed:", error);
+      await fetchPoints();
       const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
       setProcessingError(typeof message === "string" ? message : t("errorTitle"));
       setState("error");

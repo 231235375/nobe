@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
 export default function ImagePreview({
@@ -12,7 +13,10 @@ export default function ImagePreview({
   alt: string;
   onClose: () => void;
 }) {
+  const [mounted, setMounted] = useState(false);
+
   useEffect(() => {
+    setMounted(true);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -25,7 +29,9 @@ export default function ImagePreview({
     };
   }, [onClose]);
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       className="fixed inset-x-0 bottom-3 top-16 z-40 flex items-center justify-center bg-black/35 p-3 backdrop-blur-[2px] sm:bottom-5 sm:p-5 md:top-20"
       role="dialog"
@@ -51,6 +57,7 @@ export default function ImagePreview({
           className="max-h-[calc(100dvh-8rem)] max-w-[88vw] select-none rounded-xl object-contain sm:max-h-[calc(100dvh-9rem)] sm:max-w-[min(88vw,920px)]"
         />
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

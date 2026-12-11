@@ -247,7 +247,6 @@ export default function App() {
               className="flex justify-between items-center gap-2 hover:opacity-90"
             >
               <SiteLogo />
-              <h1 className="text-2xl font-bold">Nobe</h1>
             </Link>
 
             <div className="flex items-center gap-2 sm:gap-3">

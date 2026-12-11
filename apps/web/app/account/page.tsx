@@ -18,6 +18,9 @@ export default function AccountPage() {
   const [pointsBalance, setPointsBalance] = useState(0);
   const [pointsHistory, setPointsHistory] = useState<{ id: string; amount: number; type: string; description: string | null; createdAt: string }[]>([]);
   const [pointsError, setPointsError] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponBusy, setCouponBusy] = useState(false);
+  const [couponMessage, setCouponMessage] = useState("");
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [avatarBusy, setAvatarBusy] = useState(false);
@@ -39,6 +42,25 @@ export default function AccountPage() {
     } catch (error) {
       setPointsError(error instanceof Error ? error.message : "无法加载积分记录");
     }
+  }
+
+  async function redeemCoupon(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCouponBusy(true); setCouponMessage("");
+    try {
+      const response = await fetch("/api/account/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: couponCode }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "卡券兑换失败");
+      setCouponCode("");
+      setCouponMessage(`兑换成功，已增加 ${result.points} 积分。`);
+      await loadPoints();
+    } catch (error) {
+      setCouponMessage(error instanceof Error ? error.message : "卡券兑换失败");
+    } finally { setCouponBusy(false); }
   }
 
   async function loadProfile() {
@@ -140,6 +162,16 @@ export default function AccountPage() {
       </section>
 
       <section className="mt-6 rounded-2xl border bg-background p-6">
+        <h2 className="text-lg font-semibold">积分卡券兑换</h2>
+        <p className="mt-1 text-sm text-muted-foreground">输入兑换码即可将卡券积分充值到当前账户。每张卡券只能使用一次。</p>
+        <form onSubmit={redeemCoupon} className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <input value={couponCode} onChange={e=>setCouponCode(e.target.value.toUpperCase())} maxLength={50} required autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder="请输入 NOBE 兑换码" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2.5 font-mono text-sm tracking-wide"/>
+          <Button type="submit" disabled={couponBusy || !couponCode.trim()}>{couponBusy?"核销中…":"立即兑换"}</Button>
+        </form>
+        {couponMessage&&<p role="status" className="mt-3 text-sm">{couponMessage}</p>}
+      </section>
+
+      <section className="mt-6 rounded-2xl border bg-background p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-semibold">{t("pointHistory")}</h2>
@@ -163,6 +195,7 @@ export default function AccountPage() {
                   : entry.type === "processing_refund" ? t("processingRefund")
                   : entry.type === "referral_reward" ? t("referralReward")
                   : entry.type === "referral_bonus" ? t("referralBonus")
+                  : entry.type === "coupon_redemption" ? "卡券兑换"
                   : entry.type === "admin_adjustment" ? t("adminAdjustment")
                   : entry.type;
                 return (

@@ -21,6 +21,6 @@ export async function PATCH(request: Request) {
   if (!body || typeof body.name !== "string") return NextResponse.json({ error: "Invalid name" }, { status: 400 });
   const name = body.name.trim();
   if (!name || name.length > 40) return NextResponse.json({ error: "昵称需为 1–40 个字符" }, { status: 400 });
-  const user = await prisma.user.update({ where: { id: session.user.id }, data: { name }, select: { id: true, name: true, email: true, image: true, createdAt: true, role: true } });
+  const user = await prisma.user.update({ where: { id: session.user.id }, data: { name }, select: { id: true, uid: true, name: true, email: true, image: true, createdAt: true, role: true } });
   return NextResponse.json(user);
 }

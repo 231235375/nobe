@@ -256,7 +256,6 @@ export default function App() {
                 <LanguageToggle />
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
                 <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
-                <Link href="/referrals" className="text-sm text-muted-foreground hover:text-foreground">{t("inviteFriends")}</Link>
                 {isAdmin && (
                   <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
                     {t("adminTitle")}

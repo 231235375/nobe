@@ -12,6 +12,7 @@ import {
   IconPhoto,
 } from "@tabler/icons-react";
 import { State } from "@/app/app/page";
+import { useLanguage } from "@/components/language-provider";
 
 export default function FileSelector({
   className,
@@ -24,6 +25,7 @@ export default function FileSelector({
   };
   setState: (value: State) => void;
 }) {
+  const { t } = useLanguage();
   const [
     { files, isDragging, errors },
     {
@@ -49,7 +51,7 @@ export default function FileSelector({
       .filter((file): file is File => file instanceof File);
   }, [files, filesListRef]);
 
-  const handleContinue = () => {
+  const handle{t("continue")} = () => {
     setState("processing");
   };
 
@@ -69,7 +71,7 @@ export default function FileSelector({
         <input
           {...getInputProps()}
           className="sr-only"
-          aria-label="Add images"
+          aria-label={t("addImage")}
         />
 
         <div className="flex flex-col items-center justify-center text-center">
@@ -79,14 +81,14 @@ export default function FileSelector({
           >
             <IconPhotoPlus className="size-6 opacity-60" />
           </div>
-          <p className="mb-1.5 text-lg font-medium">Add Image(s)</p>
+          <p className="mb-1.5 text-lg font-medium">{t("addImage")}</p>
           <p className="mb-2 text-muted-foreground">
-            Drag & Drop / Click to browse images
+            {t("dragDrop")}
           </p>
           <div className="flex flex-wrap justify-center gap-1 text-sm text-muted-foreground/70">
-            <span>Max 10 files</span>
+            <span>{t("maxFiles")}</span>
             <span> • </span>
-            <span>Upto 10MB each</span>
+            <span>{t("each")}</span>
           </div>
         </div>
       </div>
@@ -169,7 +171,7 @@ export default function FileSelector({
                 onClick={clearFiles}
               >
                 <IconTrash className="size-4" aria-hidden="true" />
-                <span>Remove All</span>
+                <span>{t("removeAll")}</span>
               </Button>
 
               <Button

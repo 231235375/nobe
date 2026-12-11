@@ -181,3 +181,19 @@ model NavigationItem {
   @@index([parentId, sortOrder])
   @@map("navigation_item")
 }
+
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  content     String   @db.Text
+  style       String   @default("banner")
+  buttonText  String   @default("知道了")
+  active      Boolean  @default(false)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([active, startsAt, endsAt])
+  @@map("announcement")
+}

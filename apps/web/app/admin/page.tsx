@@ -11,7 +11,7 @@ type Overview = {
   recentImages: { id: string; originalName: string; userId: string; createdAt: string }[];
   recentInvitations: { id: string; status: string; createdAt: string; rewardedAt: string | null; inviter: { email: string }; invitedUser: { email: string } }[];
 };
-type Settings = { siteName: string; description: string; keywords: string; footerText: string };
+type Settings = { siteName: string; description: string; keywords: string; footerText: string; logoUrl?: string | null };
 type ManagedUser = { id: string; uid: number; name: string; email: string; role: string; banned: boolean; createdAt: string; points: number };
 type NavigationItem = { id: string; label: string; url: string; parentId: string | null; sortOrder: number; showOnHome: boolean; showInApp: boolean; active: boolean };
 type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation";
@@ -22,6 +22,8 @@ export default function AdminPage() {
   const [section, setSection] = useState<Section>("overview");
   const [data, setData] = useState<Overview | null>(null);
   const [settings, setSettings] = useState<Settings>(defaults);
+  const [logoUploading, setLogoUploading] = useState(false);
+  const [logoMessage, setLogoMessage] = useState("");
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userId, setUserId] = useState("");
@@ -177,6 +179,23 @@ export default function AdminPage() {
     } catch (error) { setMessage(error instanceof Error ? error.message : t("adjustmentError")); }
     finally { setSaving(false); }
   }
+  async function uploadSiteLogo(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setLogoUploading(true); setLogoMessage("");
+    try {
+      const form = new FormData(); form.append("file", file);
+      const response = await fetch("/api/admin/logo", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Logo 上传失败");
+      setSettings((current) => ({ ...current, logoUrl: result.logoUrl }));
+      setLogoMessage("网站 Logo 上传成功，首页和工作台将使用新 Logo。");
+    } catch (error) {
+      setLogoMessage(error instanceof Error ? error.message : "Logo 上传失败，请重试。");
+    } finally { setLogoUploading(false); }
+  }
+
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setMessage("");
     try {
@@ -246,7 +265,22 @@ export default function AdminPage() {
           </div>
           <div className={panel}><h2 className="mb-4 font-semibold">当前导航列表</h2>{navigationBusy&&<p className="text-sm text-muted-foreground">正在处理…</p>}{navigationItems.filter(item=>!item.parentId).map(root=><div key={root.id} className="border-b py-3 last:border-0"><div className="flex flex-wrap items-center justify-between gap-2"><div><p className="font-medium">{root.label} <span className="ml-2 text-xs text-muted-foreground">{root.url}</span></p><p className="mt-1 text-xs text-muted-foreground">{root.showOnHome?"首页":"—"} · {root.showInApp?"工作台":"—"} · {root.active?"已启用":"已隐藏"} · 排序 {root.sortOrder}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...root,parentId:root.parentId||"",sortOrder:String(root.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(root)}>删除</button></div></div>{navigationItems.filter(child=>child.parentId===root.id).map(child=><div key={child.id} className="ml-6 mt-3 flex flex-wrap items-center justify-between gap-2 border-l-2 pl-3"><div><p className="text-sm">↳ {child.label} <span className="text-xs text-muted-foreground">{child.url}</span></p><p className="text-xs text-muted-foreground">{child.showOnHome?"首页":"—"} · {child.showInApp?"工作台":"—"} · {child.active?"已启用":"已隐藏"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setNavigationForm({...child,parentId:child.parentId||"",sortOrder:String(child.sortOrder)})}>编辑</button><button className="text-red-600 underline" onClick={()=>deleteNavigation(child)}>删除</button></div></div>)}</div>)}{navigationItems.length===0&&!navigationBusy&&<p className="text-sm text-muted-foreground">暂时没有导航项目，请在上方添加。</p>}</div>
         </div>}
-        {section === "website" && <div className={panel}><div className="mb-5"><h2 className="font-semibold">网站基础信息与 SEO</h2><p className="mt-1 text-sm text-muted-foreground">修改后将用于网站标题、搜索摘要、关键词和页脚展示。</p></div><form onSubmit={saveSettings} className="grid max-w-3xl gap-5"><label className="text-sm font-medium">网站名称<input required maxLength={80} value={settings.siteName} onChange={e=>setSettings({...settings,siteName:e.target.value})} className={field}/></label><label className="text-sm font-medium">网站描述词（Meta Description）<textarea required maxLength={320} rows={3} value={settings.description} onChange={e=>setSettings({...settings,description:e.target.value})} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{settings.description.length}/320</span></label><label className="text-sm font-medium">SEO 关键词（逗号分隔）<textarea rows={3} maxLength={1000} value={settings.keywords} onChange={e=>setSettings({...settings,keywords:e.target.value})} className={field}/></label><div className="border-t pt-5"><h3 className="font-semibold">页脚内容</h3><label className="mt-3 block text-sm font-medium">页脚文字<textarea required maxLength={500} rows={3} value={settings.footerText} onChange={e=>setSettings({...settings,footerText:e.target.value})} className={field}/></label></div><button disabled={saving} className="w-fit rounded-lg bg-[#111111] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{saving?"保存中…":"保存网站设置"}</button>{message&&<p role="status" className="text-sm text-green-600">{message}</p>}</form></div>}
+        {section === "website" && <div className="space-y-5">
+          <div className={panel}>
+            <h2 className="font-semibold">网站 Logo</h2>
+            <p className="mt-1 text-sm text-muted-foreground">建议尺寸：512 × 512 像素（正方形，1:1）；支持 PNG、JPG、WEBP，文件最大 5MB。推荐使用透明背景 PNG，以获得最佳显示效果。</p>
+            <div className="mt-4 flex flex-wrap items-center gap-5">
+              <div className="grid size-20 place-items-center rounded-xl border bg-muted/40 p-2">{settings.logoUrl ? <img src={settings.logoUrl} alt="当前网站 Logo" className="max-h-full max-w-full object-contain" /> : <img src="/logo.png" alt="默认 Logo" className="max-h-full max-w-full object-contain" />}</div>
+              <label className="inline-flex cursor-pointer items-center rounded-lg bg-[#111111] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#292929]">
+                {logoUploading ? "上传中…" : "上传 / 更换 Logo"}
+                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={logoUploading} onChange={uploadSiteLogo} className="sr-only" />
+              </label>
+              <span className="text-xs text-muted-foreground">上传后自动应用于首页和工作台顶部。</span>
+            </div>
+            {logoMessage && <p role="status" className="mt-3 text-sm">{logoMessage}</p>}
+          </div>
+          <div className={panel}><div className="mb-5"><h2 className="font-semibold">网站基础信息与 SEO</h2><p className="mt-1 text-sm text-muted-foreground">修改后将用于网站标题、搜索摘要、关键词和页脚展示。</p></div><form onSubmit={saveSettings} className="grid max-w-3xl gap-5"><label className="text-sm font-medium">网站名称<input required maxLength={80} value={settings.siteName} onChange={e=>setSettings({...settings,siteName:e.target.value})} className={field}/></label><label className="text-sm font-medium">网站描述词（Meta Description）<textarea required maxLength={320} rows={3} value={settings.description} onChange={e=>setSettings({...settings,description:e.target.value})} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{settings.description.length}/320</span></label><label className="text-sm font-medium">SEO 关键词（逗号分隔）<textarea rows={3} maxLength={1000} value={settings.keywords} onChange={e=>setSettings({...settings,keywords:e.target.value})} className={field}/></label><div className="border-t pt-5"><h3 className="font-semibold">页脚内容</h3><label className="mt-3 block text-sm font-medium">页脚文字<textarea required maxLength={500} rows={3} value={settings.footerText} onChange={e=>setSettings({...settings,footerText:e.target.value})} className={field}/></label></div><button disabled={saving} className="w-fit rounded-lg bg-[#111111] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{saving?"保存中…":"保存网站设置"}</button>{message&&<p role="status" className="text-sm text-green-600">{message}</p>}</form></div>}
+        </div>}
       </section>
     </div>
   </main>;

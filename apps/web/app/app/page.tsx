@@ -252,18 +252,22 @@ export default function App() {
               <h1 className="text-2xl font-bold">Nobe</h1>
             </Link>
 
-            <div className="flex justify-center items-center gap-6">
-              <DynamicNavigation surface="app" />
-              <LanguageToggle />
-              <AnimatedThemeToggler className="hover:cursor-pointer" />
-              <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
-              <Link href="/referrals" className="hidden text-sm text-muted-foreground hover:text-foreground sm:inline">{t("inviteFriends")}</Link>
-              {isAdmin && (
-                <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
-                  {t("adminTitle")}
-                </Link>
-              )}
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="hidden md:flex items-center gap-5">
+                <DynamicNavigation surface="app" />
+                <LanguageToggle />
+                <AnimatedThemeToggler className="hover:cursor-pointer" />
+                <span className="rounded-full border px-3 py-1 text-sm font-medium">{t("points")}: {pointsBalance}</span>
+                <Link href="/referrals" className="text-sm text-muted-foreground hover:text-foreground">{t("inviteFriends")}</Link>
+                {isAdmin && (
+                  <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
+                    {t("adminTitle")}
+                  </Link>
+                )}
+              </div>
+              <span className="hidden sm:inline-flex md:hidden rounded-full border px-2.5 py-1 text-xs font-medium">{t("points")}: {pointsBalance}</span>
               <AvatarDropdown session={session} />
+              <MobileHeaderMenu authMode="authenticated" />
             </div>
           </div>
         </div>

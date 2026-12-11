@@ -28,6 +28,16 @@ docker compose up -d --build
 
 The new web container listens on `127.0.0.1:3001`. It does not replace or stop an existing service listening on port `3000`.
 
+When routing the test domain through Nginx, set the request body limit and upstream timeout to support large images and API processing:
+
+```nginx
+client_max_body_size 55m;
+proxy_read_timeout 190s;
+proxy_send_timeout 190s;
+```
+
+Keep the Photoroom API key only in the server-side `.env` file.
+
 Useful commands:
 
 ```bash

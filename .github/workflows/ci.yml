@@ -9,11 +9,37 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: nobe
+          POSTGRES_USER: nobe
+          POSTGRES_PASSWORD: ci-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nobe -d nobe"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     env:
-      DATABASE_URL: postgresql://nobe:nobe@127.0.0.1:5432/nobe?schema=public
+      DATABASE_URL: postgresql://nobe:ci-password@127.0.0.1:5432/nobe?schema=public
       REDIS_URL: redis://127.0.0.1:6379
+      POSTGRES_PASSWORD: ci-password
       BETTER_AUTH_SECRET: ci-only-secret-that-is-not-used-in-production
       BETTER_AUTH_URL: http://localhost:3000
+      ADMIN_EMAIL: admin@example.test
+      PHOTOROOM_API_KEY: ci-placeholder-not-a-real-key
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,6 +55,10 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Generate Prisma Client
         run: pnpm --filter web prisma:generate
+      - name: Validate database migrations
+        run: pnpm --filter web prisma:migrate-deploy
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
       - name: Type check
         run: pnpm --filter web typecheck
       - name: Build web app

@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
+import { getImageExpiresAt } from "@/lib/image-retention";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
@@ -165,7 +166,7 @@ export async function POST(request: NextRequest) {
     taskId = typeof submittedTaskId === "string" && /^[a-zA-Z0-9_-]{8,128}$/.test(submittedTaskId) ? submittedTaskId : randomUUID();
     const previousImage = await prisma.processedImage.findFirst({ where: { userId: session.user.id, taskId } });
     if (previousImage) {
-      return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt } });
+      return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt, expiresAt: getImageExpiresAt(previousImage.createdAt).toISOString() } });
     }
     const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { pointsPerImage: true } });
     const pointsCost = pointSettings?.pointsPerImage ?? 1;
@@ -288,6 +289,7 @@ export async function POST(request: NextRequest) {
         sourceUrl: image.sourceUrl,
         resultUrl: image.resultUrl,
         createdAt: image.createdAt,
+        expiresAt: getImageExpiresAt(image.createdAt).toISOString(),
       },
     });
   } catch (error) {

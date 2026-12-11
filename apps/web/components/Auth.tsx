@@ -73,7 +73,8 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   return (
     <>
       <SiteHeader />
-      <main className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center gap-6 px-4 py-10">\n      <Card className="w-full max-w-sm">
+      <main className="relative flex min-h-[calc(100vh-64px)] w-full flex-col items-center justify-center gap-6 px-4 py-10">
+        <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>{type === "signin" ? t("signInTitle") : t("createAccount")}</CardTitle>
           <CardDescription>{type === "signin" ? t("welcomeBack") : t("joinToday")}</CardDescription>

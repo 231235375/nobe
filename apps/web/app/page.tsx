@@ -8,6 +8,7 @@ import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-to
 import { InteractiveHoverButton } from "@workspace/ui/components/interactive-hover-button";
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
+import DynamicNavigation from "@/components/DynamicNavigation";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconDownload,
@@ -51,6 +52,7 @@ export default function Landing() {
             </nav>
 
             <div className="flex justify-center items-center gap-4">
+              <DynamicNavigation surface="app" />
               <LanguageToggle />
               <AnimatedThemeToggler className="hover:cursor-pointer" />
               {isPending ? (

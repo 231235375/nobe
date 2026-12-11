@@ -49,7 +49,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated" }: Props) 
             <div className="flex items-center justify-between py-3">
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 <IconSunMoon className="size-4" />
-                {t("settings")}
+                Theme
               </span>
               <AnimatedThemeToggler className="flex h-9 w-9 items-center justify-center rounded-lg border hover:bg-muted" />
             </div>
@@ -59,12 +59,12 @@ export default function MobileHeaderMenu({ authMode = "authenticated" }: Props) 
                   <div className="col-span-2 h-10 animate-pulse rounded-lg bg-muted" />
                 ) : (
                   <>
-                    <Button className="w-full" onClick={() => { setOpen(false); window.location.href = "/signup"; }}>
+                    <Link href="/signup" onClick={() => setOpen(false)} className="inline-flex h-10 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
                       {t("signUp")}
-                    </Button>
-                    <Button variant="secondary" className="w-full" onClick={() => { setOpen(false); window.location.href = "/signin"; }}>
+                    </Link>
+                    <Link href="/signin" onClick={() => setOpen(false)} className="inline-flex h-10 items-center justify-center rounded-lg bg-secondary px-3 text-sm font-medium text-secondary-foreground transition-colors hover:bg-secondary/80">
                       {t("signIn")}
-                    </Button>
+                    </Link>
                   </>
                 )}
               </div>

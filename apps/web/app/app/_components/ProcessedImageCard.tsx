@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import ImageEditor from "@/components/ImageEditor";
 import { Button } from "@workspace/ui/components/button";
 import { IconCloudDownload, IconLoader } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
@@ -15,6 +16,7 @@ export default function ProcessedImageCard({
 }) {
   const { t } = useLanguage();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const isLoading = loadedSrc !== src;
@@ -45,6 +47,7 @@ export default function ProcessedImageCard({
   };
 
   return (
+    <>
     <div className="flex flex-col justify-between border rounded-xl p-4 bg-card shadow-sm hover:shadow-md transition-shadow relative group w-full max-w-xs">
       <div className="relative aspect-square w-full rounded-lg overflow-hidden border bg-accent/20 flex items-center justify-center mb-3">
         {isLoading && (
@@ -78,6 +81,9 @@ export default function ProcessedImageCard({
         </div>
 
         <div className="flex items-center gap-2 mt-2 w-full">
+          <Button size="sm" variant="outline" className="flex-1 cursor-pointer text-xs" onClick={() => setEditorOpen(true)}>
+            <span>{t("editImage")}</span>
+          </Button>
           <Button
             size="sm"
             variant="default"
@@ -90,5 +96,7 @@ export default function ProcessedImageCard({
         </div>
       </div>
     </div>
+    {editorOpen && <ImageEditor src={src} originalName={originalName} onClose={() => setEditorOpen(false)} />}
+    </>
   );
 }

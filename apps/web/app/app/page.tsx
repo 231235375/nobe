@@ -137,7 +137,7 @@ export default function App() {
     setUploadProgress(0);
     setTotalUploadCount(files.length);
     setCurrentUploadIndex(1);
-    const completed: { src: string; originalName: string }[] = [];
+    const completed: { src: string; originalSrc?: string; originalName: string }[] = [];
 
     try {
       for (let i = 0; i < files.length; i++) {

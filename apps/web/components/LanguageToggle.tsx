@@ -13,7 +13,7 @@ const languages: { code: Language; label: string; nativeName: string }[] = [
 
 export default function LanguageToggle() {
   const { language, setLanguage } = useLanguage();
-  const current = languages.find((item) => item.code === language) ?? languages[0];
+  const current = languages.find((item) => item.code === language) ?? languages[0]!;
 
   return (
     <div className="group relative inline-flex h-9 items-center">

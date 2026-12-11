@@ -18,8 +18,12 @@ export async function GET() {
       take: 20,
       select: { id: true, amount: true, type: true, description: true, createdAt: true },
     }),
-    prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, pointsPerImage: true } }),
+    prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, pointsPerImage: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true } }),
   ]);
 
-  return NextResponse.json({ balance: account?.balance ?? 0, transactions, briaPointsCost: settings?.briaPointsCost ?? settings?.pointsPerImage ?? 1, nanoPointsCost: settings?.nanoPointsCost ?? 1 });
+  return NextResponse.json({ balance: account?.balance ?? 0, transactions, briaPointsCost: settings?.briaPointsCost ?? settings?.pointsPerImage ?? 1, nanoPointsCost: settings?.nanoPointsCost ?? 1,
+    briaDisplayName: settings?.briaDisplayName ?? "Bria RMBG 3.0",
+    briaDescription: settings?.briaDescription ?? "快速一键智能抠图，精准识别主体并保留边缘细节。",
+    nanoDisplayName: settings?.nanoDisplayName ?? "Nano Banana 3",
+    nanoDescription: settings?.nanoDescription ?? "AI 精细抠图，支持自定义描述词与蒙版控制。" });
 }

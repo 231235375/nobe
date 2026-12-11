@@ -234,7 +234,7 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/navigation", { method: navigationForm.id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存导航失败");
-      setNavigationForm({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, active: true });
+      setNavigationForm({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, showOnMobile: true, active: true });
       setNavigationMessage("导航已保存"); await loadNavigation();
     } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "保存导航失败"); }
     finally { setNavigationBusy(false); }

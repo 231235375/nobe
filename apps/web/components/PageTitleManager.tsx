@@ -38,7 +38,7 @@ export default function PageTitleManager() {
       return;
     }
     const titles = pageTitles[language] || pageTitles.zh;
-    let page = titles.fallback;
+    let page: string = titles.fallback;
     if (pathname === "/app" || pathname.startsWith("/app/")) page = titles.workspace;
     else if (pathname === "/account" || pathname.startsWith("/account/")) page = titles.account;
     else if (pathname === "/settings" || pathname.startsWith("/settings/")) page = titles.settings;

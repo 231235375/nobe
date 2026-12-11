@@ -38,18 +38,6 @@ export default function Landing() {
 
             <nav className="hidden md:flex items-center gap-5 lg:gap-8 text-sm lg:text-base font-medium text-muted-foreground">
               <DynamicNavigation surface="home" />
-              <Link
-                href="#features"
-                className="hover:text-foreground transition-colors"
-              >
-                {t("features")}
-              </Link>
-              <Link
-                href="#how-it-works"
-                className="hover:text-foreground transition-colors"
-              >
-                {t("howItWorks")}
-              </Link>
             </nav>
 
             <div className="flex items-center gap-2">

@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const siteName = settings?.siteName || "Nobe";
   const description = settings?.description || "Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.";
   const keywords = settings?.keywords?.split(",").map((item) => item.trim()).filter(Boolean) || [];
-  return { title: `${siteName} — AI Background Remover`, description, keywords };
+  return { title: siteName, description, keywords };
 }
 
 export default function RootLayout({

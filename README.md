@@ -51,7 +51,7 @@ docker compose logs -f web
 docker compose down
 ```
 
-Do not run `docker compose down -v` unless you intentionally want to delete the new stack's database and Redis volumes.
+`docker compose down` stops the containers but keeps all data in `./data/`. Do not delete that directory unless you intentionally want to erase the database, Redis state, and stored images.
 
 ## Upstream license
 

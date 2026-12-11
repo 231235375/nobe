@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { LanguageProvider } from "@/components/language-provider";
+import AnnouncementDisplay from "@/components/AnnouncementDisplay";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -13,7 +14,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
       enableColorScheme
     >
-      <LanguageProvider>{children}</LanguageProvider>
+      <LanguageProvider><AnnouncementDisplay />{children}</LanguageProvider>
     </NextThemesProvider>
   );
 }

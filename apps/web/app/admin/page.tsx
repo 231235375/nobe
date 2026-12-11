@@ -147,8 +147,6 @@ export default function AdminPage() {
     finally { setSaving(false); }
   }
 
-  useEffect(() => { if (section === "users") loadUsers(1); }, [section]);
-
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
@@ -168,7 +166,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/app" className="mt-6 block rounded-lg border px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">← 返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">

@@ -70,3 +70,14 @@ ALTER TABLE "invitation"
 ALTER TABLE "invitation"
   ADD CONSTRAINT "invitation_invitedUserId_fkey"
   FOREIGN KEY ("invitedUserId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Existing accounts also receive the one-time welcome grant.
+INSERT INTO "points_account" ("id", "userId", "balance", "createdAt", "updatedAt")
+SELECT gen_random_uuid()::text, "id", 10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM "user"
+ON CONFLICT ("userId") DO NOTHING;
+
+INSERT INTO "points_transaction" ("id", "userId", "amount", "type", "transactionKey", "createdAt")
+SELECT gen_random_uuid()::text, "id", 10, 'signup_bonus', 'signup:' || "id", CURRENT_TIMESTAMP
+FROM "user"
+ON CONFLICT ("transactionKey") DO NOTHING;

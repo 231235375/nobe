@@ -16,7 +16,8 @@ export default function DynamicNavigation({ surface }: { surface: "home" | "app"
   }, [surface]);
 
   const isHomeLink = (url: string) => {
-    const normalized = url.trim().replace(/\\/$/, "").toLowerCase();
+    const trimmed = url.trim().toLowerCase();
+    const normalized = trimmed.endsWith("/") ? trimmed.slice(0, -1) : trimmed;
     return normalized === "" || normalized === "/" || normalized === "https://www.nobe.cc" || normalized === "https://nobe.cc";
   };
   const visibleItems = surface === "app" ? items.filter((item) => !isHomeLink(item.url) && item.label.trim().toLowerCase() !== "nobe") : items;

@@ -41,10 +41,6 @@ export default function Footer({ showFriendLinks = true, alwaysShow = false, sho
       <footer className="w-full border-t border-white/[0.06] bg-[#08090D] px-6 py-8 text-zinc-300">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4">
           {footerText && <p className="whitespace-pre-wrap text-xs leading-6 tracking-[0.12em] text-zinc-400">{footerText}</p>}
-          <div className="flex w-full items-center justify-between gap-4 border-t border-white/10 pt-5">
-            <span className="font-[var(--font-heading)] text-base font-semibold tracking-[0.28em] text-zinc-100">NOBE<span className="ml-1 text-sky-400">.</span></span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-zinc-500">AI IMAGE WORKSPACE</span>
-          </div>
         </div>
       </footer>
     </div>

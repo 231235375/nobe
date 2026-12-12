@@ -187,6 +187,7 @@ export default function App() {
     setTotalUploadCount(files.length);
     setCurrentUploadIndex(1);
     const completed: { src: string; originalSrc?: string; originalName: string; expiresAt: string; label?: string }[] = [];
+    let pendingNanoTaskId = "";
 
     try {
       for (let i = 0; i < files.length; i++) {
@@ -198,7 +199,9 @@ export default function App() {
 
         const form = new FormData();
         form.append("file", file);
-        form.append("taskId", crypto.randomUUID());
+        const localTaskId = crypto.randomUUID();
+        form.append("taskId", localTaskId);
+        if (selectedEngine === "nano") pendingNanoTaskId = `nano_${localTaskId}`;
         if (selectedEngine === "nano") {
           const detailLabels: Record<string, string> = {
             hair: "细微发丝与飘散的头发",
@@ -262,6 +265,46 @@ export default function App() {
           /timeout|timed out|超时/i.test(timeoutMessage)
         );
         if (isNanoTimeout) {
+          // The browser request may time out while GrsAI is still processing.
+          // Recover the original provider task instead of submitting it again.
+          if (pendingNanoTaskId) {
+            for (let attempt = 0; attempt < 90; attempt++) {
+              try {
+                const statusResponse = await axios.get("/api/process/nano/status", {
+                  params: { taskId: pendingNanoTaskId },
+                  timeout: 20000,
+                });
+                const task = statusResponse.data?.task;
+                if (task?.status === "succeeded" && Array.isArray(task.resultUrls) && task.resultUrls.length > 0) {
+                  const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
+                  task.resultUrls.forEach((url: string, index: number) => {
+                    completed.push({
+                      src: url,
+                      originalName: files[0]?.name || "Nano Banana 3",
+                      expiresAt,
+                      label: task.resultUrls.length > 1 ? `图层 ${index + 1}` : undefined,
+                    });
+                  });
+                  setProcessedImages(completed);
+                  setShowNanoTimeout(false);
+                  setProcessingState(null);
+                  setState("done");
+                  await fetchPoints();
+                  return;
+                }
+                if (task?.status === "failed") {
+                  setProcessingError("GrsAI 已确认任务失败，请联系管理员核查本次积分。");
+                  setShowNanoTimeout(false);
+                  setProcessingState(null);
+                  setState("error");
+                  return;
+                }
+              } catch (statusError) {
+                console.error("Nano task recovery check failed:", statusError);
+              }
+              await new Promise((resolve) => setTimeout(resolve, 4000));
+            }
+          }
           setShowNanoTimeout(true);
           setProcessingError("");
           setProcessingState(null);

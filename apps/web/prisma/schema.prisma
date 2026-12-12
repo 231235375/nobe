@@ -179,6 +179,12 @@ model SiteSetting {
   workspaceIntroText String @default("专注于精准抠图、保留细节与高品质图像处理的创作空间。")
   inviterRewardPoints Int @default(10)
   inviteeRewardPoints Int @default(5)
+  paymentPackagesJson String @default("[]")
+  alipayOfficialEnabled Boolean @default(false)
+  alipayOfficialAppId String?
+  alipayOfficialGateway String @default("https://openapi.alipay.com/gateway.do")
+  alipayOfficialNotifyUrl String?
+  alipayOfficialReturnUrl String?
   updatedAt   DateTime @updatedAt
 
   @@map("site_setting")

@@ -146,6 +146,7 @@ export async function POST(request: NextRequest) {
   let chargedPoints = 0;
   let doNotRefundOnTimeout = false;
   let providerAccepted = false;
+  let providerFailed = false;
   let taskId: string | undefined;
   const apiModel = "nano_banana_3";
 
@@ -287,6 +288,7 @@ export async function POST(request: NextRequest) {
         }
         if (["failed", "error", "cancelled"].includes((status?.status || "").toLowerCase())) {
           const detail = typeof status?.error === "string" ? status.error : status?.error?.message;
+          providerFailed = true;
           await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "failed", error: typeof detail === "string" ? detail.slice(0, 1000) : status?.status } });
           console.error("GrsAI Nano Banana 3 job failed:", requestId, detail || status?.status);
           throw new ProcessError("Nano Banana 3 could not process this image. Your point will be refunded.", 502);
@@ -359,7 +361,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (sourcePath) await unlink(sourcePath).catch(() => undefined);
     await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
-    if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout && !providerAccepted) {
+    if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout && (!providerAccepted || providerFailed)) {
       try {
         await refundPoints(session.user.id, taskId, chargedPoints, apiModel);
       } catch (refundError) {

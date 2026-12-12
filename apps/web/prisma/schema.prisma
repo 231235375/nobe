@@ -43,6 +43,9 @@ model ProcessedImage {
   resultUrl    String
   taskId       String?
   apiModel     String   @default("bria_rmbg_3")
+  sourceStorageKey String?
+  resultStorageKey String?
+  layerStorageKeysJson String?
   createdAt    DateTime @default(now())
 
   @@index([userId])
@@ -167,6 +170,14 @@ model SiteSetting {
   photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?
   grsaiApiKeyEncrypted String?
+  ossEnabled Boolean @default(false)
+  ossRegion String?
+  ossEndpoint String?
+  ossBucket String?
+  ossAccessKeyId String?
+  ossAccessKeySecretEncrypted String?
+  ossCustomDomain String?
+  ossPathPrefix String @default("nobe")
   pointsPerImage Int @default(1)
   briaPointsCost Int @default(1)
   nanoPointsCost Int @default(1)

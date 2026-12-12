@@ -84,6 +84,7 @@ export default function App() {
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
   const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
+  const [showNanoTimeout, setShowNanoTimeout] = useState(false);
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
   const [nanoCustomPrompt, setNanoCustomPrompt] = useState("");
@@ -251,9 +252,25 @@ export default function App() {
         setProcessingState(null);
         setState("idle");
       } else {
-        const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
-        setProcessingError(typeof message === "string" ? message : t("errorTitle"));
-        setState("error");
+        const timeoutMessage = error instanceof Error ? error.message : "";
+        const isNanoTimeout = selectedEngine === "nano" && (
+          (axios.isAxiosError(error) && (
+            error.code === "ECONNABORTED" ||
+            error.code === "ETIMEDOUT" ||
+            error.response?.status === 504
+          )) ||
+          /timeout|timed out|超时/i.test(timeoutMessage)
+        );
+        if (isNanoTimeout) {
+          setShowNanoTimeout(true);
+          setProcessingError("");
+          setProcessingState(null);
+          setState("idle");
+        } else {
+          const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
+          setProcessingError(typeof message === "string" ? message : t("errorTitle"));
+          setState("error");
+        }
       }
     } finally {
       setIsUploading(false);
@@ -701,6 +718,20 @@ export default function App() {
           )}
         </section>
       </main>
+      {showNanoTimeout && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="nano-timeout-title">
+          <div className="w-full max-w-sm rounded-2xl border bg-background p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600">
+              <IconAlertOctagon size={26} />
+            </div>
+            <h2 id="nano-timeout-title" className="text-lg font-semibold">图片处理超时</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Nano Banana 3 处理时间较长，本次请求暂未完成。请稍后重试；如果问题持续出现，可以尝试降低输出尺寸。</p>
+            <div className="mt-5">
+              <Button className="h-10 min-h-10 w-full px-4 py-2" onClick={() => setShowNanoTimeout(false)}>知道了</Button>
+            </div>
+          </div>
+        </div>
+      )}
       {showInsufficientPoints && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="insufficient-points-title">
           <div className="w-full max-w-sm rounded-2xl border bg-background p-6 text-center shadow-2xl">

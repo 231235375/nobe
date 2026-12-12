@@ -37,7 +37,7 @@ export function encryptOssSecret(value: string) {
   return encryptSecret(value);
 }
 
-export async function getOssConfig(): Promise<OssConfig | null> {
+export async function getOssConfig(includeDisabled = false): Promise<OssConfig | null> {
   const setting = await prisma.siteSetting.findUnique({
     where: { id: "global" },
     select: {
@@ -45,7 +45,7 @@ export async function getOssConfig(): Promise<OssConfig | null> {
       ossAccessKeyId: true, ossAccessKeySecretEncrypted: true, ossCustomDomain: true, ossPathPrefix: true,
     },
   });
-  if (!setting?.ossEnabled) return null;
+  if (!setting || (!setting.ossEnabled && !includeDisabled)) return null;
   if (!setting.ossEndpoint || !setting.ossBucket || !setting.ossAccessKeyId || !setting.ossAccessKeySecretEncrypted) {
     throw new Error("阿里云 OSS 配置不完整，请检查地域、Endpoint、Bucket 和密钥。");
   }
@@ -102,7 +102,7 @@ export async function getOssObject(key: string) {
 }
 
 export async function deleteOssObject(key: string) {
-  const config = await getOssConfig();
+  const config = await getOssConfig(true);
   if (!config) return;
   const signed = authorization(config, "DELETE", key);
   const response = await fetch(signed.url, { method: "DELETE", headers: signed.headers, signal: AbortSignal.timeout(30000), cache: "no-store" });

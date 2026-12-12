@@ -33,7 +33,7 @@ export default function ImagePreview({
 
   return createPortal(
     <div
-      className="fixed inset-x-0 bottom-3 top-16 z-40 flex items-center justify-center bg-black/35 p-3 backdrop-blur-[2px] sm:bottom-5 sm:p-5 md:top-20"
+      className="fixed inset-x-0 bottom-3 top-16 z-[30] flex items-center justify-center bg-black/35 p-3 backdrop-blur-[2px] sm:bottom-5 sm:p-5 md:top-20" style={{ zIndex: 30 }}
       role="dialog"
       aria-modal="true"
       aria-label="Image preview"

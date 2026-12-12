@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
     await chargePoints(session.user.id, taskId, pointsCost, apiModel);
     chargedPoints = pointsCost;
 
-    const imageId = randomUUID();
+    const imageId = taskId.replace(/^nano_/, "");
     const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
     await mkdir(userDir, { recursive: true });
     sourcePath = path.join(userDir, imageId + "-source" + extensionFor(file));

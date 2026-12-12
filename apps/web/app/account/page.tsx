@@ -134,7 +134,7 @@ export default function AccountPage() {
   return <main className="min-h-screen bg-muted/30">
     <SiteHeader />
     <div className="mx-auto max-w-3xl p-5 md:p-10">
-      <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/app" />} nativeButton={false}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>{t("goToApp")}</Button>
+      <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/workspace" />} nativeButton={false}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>{t("goToApp")}</Button>
       <h1 className="mt-5 text-2xl font-bold">{t("account")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">管理你的个人资料、头像和账户安全。</p>
 

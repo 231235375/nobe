@@ -27,7 +27,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (session) router.push("/app");
+    if (session) router.push("/workspace");
   }, [session, router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -40,7 +40,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
           name: name.trim(),
           email: email.trim(),
           password,
-          callbackURL: "/app",
+          callbackURL: "/workspace",
         });
         if (result.error) throw new Error(result.error.message || t("authError"));
         const referralCode = new URLSearchParams(window.location.search).get("ref");
@@ -56,11 +56,11 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
         const result = await authClient.signIn.email({
           email: email.trim(),
           password,
-          callbackURL: "/app",
+          callbackURL: "/workspace",
         });
         if (result.error) throw new Error(result.error.message || t("authError"));
       }
-      router.push("/app");
+      router.push("/workspace");
       router.refresh();
     } catch (err) {
       console.error("Email authentication failed:", err);

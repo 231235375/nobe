@@ -23,7 +23,9 @@ export async function GET(
   if (!image || image.createdAt.getTime() <= Date.now() - IMAGE_RETENTION_MS) return NextResponse.json({ error: "Image has expired or was not found" }, { status: 404 });
 
   const variant = request.nextUrl.searchParams.get("variant");
-  if (variant !== "source" && variant !== "result") {
+  const layerIndex = Number(request.nextUrl.searchParams.get("index"));
+  const isLayer = variant === "layer" && Number.isInteger(layerIndex) && layerIndex >= 1 && layerIndex < 20;
+  if (variant !== "source" && variant !== "result" && !isLayer) {
     return NextResponse.json({ error: "Invalid image variant" }, { status: 400 });
   }
 
@@ -32,7 +34,9 @@ export async function GET(
     const files = await readdir(directory);
     const filename = variant === "result"
       ? files.find((name) => name.startsWith(`${id}-result.`))
-      : files.find((name) => name.startsWith(`${id}-source.`));
+      : isLayer
+        ? files.find((name) => name.startsWith(`${id}-layer-${layerIndex}.`))
+        : files.find((name) => name.startsWith(`${id}-source.`));
     if (!filename) return NextResponse.json({ error: "Image file not found" }, { status: 404 });
 
     const filePath = path.join(directory, filename);

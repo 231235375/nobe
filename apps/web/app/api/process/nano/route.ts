@@ -145,6 +145,7 @@ export async function POST(request: NextRequest) {
   const resultPaths: string[] = [];
   let chargedPoints = 0;
   let doNotRefundOnTimeout = false;
+  let providerAccepted = false;
   let taskId: string | undefined;
   const apiModel = "nano_banana_3";
 
@@ -239,6 +240,14 @@ export async function POST(request: NextRequest) {
       results?: ({ url?: string } | string)[];
       error?: string | { message?: string };
     } | null;
+    if (submission?.id) {
+      providerAccepted = true;
+      await prisma.nanoProcessingTask.upsert({
+        where: { userId_localTaskId: { userId: session.user.id, localTaskId: taskId } },
+        create: { userId: session.user.id, localTaskId: taskId, providerTaskId: submission.id, status: submission.status || "processing" },
+        update: { providerTaskId: submission.id, status: submission.status || "processing", error: null },
+      });
+    }
     let resultUrls = (submission?.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
 
     if (resultUrls.length === 0 && submission?.id) {
@@ -273,10 +282,12 @@ export async function POST(request: NextRequest) {
         if (status?.status === "succeeded") {
           resultUrls = (status.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
           completed = true;
+          await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "succeeded", resultUrlsJson: JSON.stringify(resultUrls), error: null } });
           break;
         }
         if (["failed", "error", "cancelled"].includes((status?.status || "").toLowerCase())) {
           const detail = typeof status?.error === "string" ? status.error : status?.error?.message;
+          await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "failed", error: typeof detail === "string" ? detail.slice(0, 1000) : status?.status } });
           console.error("GrsAI Nano Banana 3 job failed:", requestId, detail || status?.status);
           throw new ProcessError("Nano Banana 3 could not process this image. Your point will be refunded.", 502);
         }
@@ -332,6 +343,7 @@ export async function POST(request: NextRequest) {
       return savedImage;
     });
 
+    if (submission?.id) await prisma.nanoProcessingTask.update({ where: { providerTaskId: submission.id }, data: { status: "saved", resultUrlsJson: JSON.stringify(resultUrls) } });
     return NextResponse.json({
       image: {
         id: image.id,
@@ -347,7 +359,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (sourcePath) await unlink(sourcePath).catch(() => undefined);
     await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
-    if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout) {
+    if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout && !providerAccepted) {
       try {
         await refundPoints(session.user.id, taskId, chargedPoints, apiModel);
       } catch (refundError) {
@@ -361,9 +373,11 @@ export async function POST(request: NextRequest) {
     if (error instanceof ProcessError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
-    const message = error instanceof Error && error.name === "TimeoutError"
-      ? "Image processing timed out. Your point has been refunded."
-      : "Unable to process this image right now. Your point has been refunded.";
+    const message = providerAccepted
+      ? "GrsAI 已接收任务，但暂时无法完成结果保存。积分不会自动退还，请稍后查询任务状态。"
+      : error instanceof Error && error.name === "TimeoutError"
+        ? "Image processing timed out. Your point has been refunded."
+        : "Unable to process this image right now. Your point has been refunded.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

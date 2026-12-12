@@ -86,6 +86,19 @@ export default function App() {
 
   const { data: session, isPending } = authClient.useSession();
 
+  useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
+      .then((settings: { siteName?: string }) => {
+        if (active) document.title = `工作台 - ${settings.siteName?.trim() || "Nobe"}`;
+      })
+      .catch(() => {
+        if (active) document.title = "工作台 - Nobe";
+      });
+    return () => { active = false; };
+  }, []);
+
   const fetchPoints = async () => {
     try {
       const res = await axios.get("/api/account/points");

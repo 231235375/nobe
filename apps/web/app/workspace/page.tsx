@@ -370,7 +370,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">已接入</span>
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">可用</span>
                     <span>自定义提示词 · 细节保留</span>
                   </div>
                 </button>
@@ -392,7 +392,6 @@ export default function App() {
                       <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
                       <p className="mt-1 text-sm text-muted-foreground">自定义抠图指令，控制主体保留、边缘细节与透明背景。</p>
                     </div>
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600">已接入 GrsAI</span>
                   </div>
 
                   <div className="space-y-2">
@@ -455,7 +454,7 @@ export default function App() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t pt-4">
-                    <p className="text-xs leading-relaxed text-muted-foreground">选择图片后将通过 GrsAI Nano Banana 3 处理，费用按上方显示的积分扣除。</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">选择图片后将通过 Nano Banana 3 处理，费用按上方显示的积分扣除。</p>
                     <FileSelector
                       filesListRef={filesListRef}
                       setState={setState}

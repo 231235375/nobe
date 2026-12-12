@@ -434,7 +434,7 @@ export default function App() {
 
       <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-8 py-5 md:py-7">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
-          {(state === "idle" || (state === "processing" && selectedEngine === "nano")) && (
+          {(state === "idle" || (selectedEngine === "nano" && ["processing", "done", "error"].includes(state))) && (
             <div className="flex flex-col items-stretch gap-5 w-full max-w-4xl md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
@@ -516,7 +516,7 @@ export default function App() {
                   />
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
-              ) : nanoApiEnabled ? (
+              ) : nanoApiEnabled && state !== "processing" ? (
                 <div className="w-full rounded-xl border border-primary/15 bg-card/80 p-4 shadow-lg shadow-primary/[0.03] backdrop-blur sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>

@@ -85,6 +85,7 @@ export default function App() {
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
   const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
   const [showNanoTimeout, setShowNanoTimeout] = useState(false);
+  const [nanoElapsedSeconds, setNanoElapsedSeconds] = useState(0);
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
   const [nanoCustomPrompt, setNanoCustomPrompt] = useState("");
@@ -275,7 +276,7 @@ export default function App() {
                   timeout: 20000,
                 });
                 const task = statusResponse.data?.task;
-                if (task?.status === "succeeded" && Array.isArray(task.resultUrls) && task.resultUrls.length > 0) {
+                if (["succeeded", "saved"].includes(task?.status) && Array.isArray(task.resultUrls) && task.resultUrls.length > 0) {
                   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
                   const imageId = pendingNanoTaskId.replace(/^nano_/, "");
                   task.resultUrls.forEach((_: string, index: number) => {
@@ -346,6 +347,16 @@ export default function App() {
       .then((result: { isAdmin?: boolean }) => setIsAdmin(result.isAdmin === true))
       .catch(() => setIsAdmin(false));
   }, [session]);
+
+  useEffect(() => {
+    if (state !== "processing" || selectedEngine !== "nano") {
+      setNanoElapsedSeconds(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => setNanoElapsedSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [state, selectedEngine]);
 
   useEffect(() => {
     if (state === "done") {
@@ -619,6 +630,33 @@ export default function App() {
             </div>
           )}
 
+          {state === "processing" && selectedEngine === "nano" && (
+            <div className="relative mx-auto flex w-full max-w-xl flex-col items-center overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-b from-card via-card to-primary/[0.04] px-6 py-9 text-center shadow-2xl shadow-primary/10 sm:px-10 sm:py-11">
+              <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/10 blur-3xl" />
+              <div className="relative mb-5 flex size-20 items-center justify-center rounded-[1.75rem] border border-primary/15 bg-background shadow-lg shadow-primary/10">
+                <div className="absolute inset-0 rounded-[1.75rem] bg-primary/5 animate-pulse" />
+                <IconSparkles className="relative size-9 text-primary" />
+                <span className="absolute -right-1 -top-1 size-4 rounded-full border-[3px] border-background bg-emerald-500" />
+              </div>
+              <p className="relative text-xl font-semibold tracking-tight">AI 正在精细处理图片</p>
+              <p className="relative mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+                {nanoElapsedSeconds < 60 ? "正在分析画面并识别主体，请稍候片刻。" : nanoElapsedSeconds < 180 ? "正在进行细节处理，发丝、边缘与纹理都在精细优化中。" : nanoElapsedSeconds < 300 ? "本次处理可能需要更长时间，AI 仍在努力生成，请耐心等待。" : "处理时间较长，我们正在持续确认任务状态，完成后会自动保存结果。"}
+              </p>
+              <div className="relative mt-7 w-full max-w-sm">
+                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div className="h-full w-1/3 rounded-full bg-primary animate-[nano-progress_1.8s_ease-in-out_infinite]" />
+                </div>
+                <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                  <span>{processingState === "uploading" ? "正在上传图片…" : "正在连接并等待 AI 返回结果…"}</span>
+                  <span className="tabular-nums">{Math.floor(nanoElapsedSeconds / 60).toString().padStart(2, "0")}:{(nanoElapsedSeconds % 60).toString().padStart(2, "0")}</span>
+                </div>
+              </div>
+              <div className="relative mt-7 flex w-full max-w-sm items-start gap-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.06] px-4 py-3 text-left">
+                <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" />
+                <p className="text-xs leading-5 text-muted-foreground">请保持页面开启，无需重复提交。若处理时间较长，系统会继续查询原任务，完成后自动保存到历史记录。</p>
+              </div>
+            </div>
+          )}
           {state === "processing" && selectedEngine !== "nano" && (
             <div className="flex w-full max-w-xl flex-col items-center gap-5 rounded-3xl border bg-card/80 px-6 py-12 text-center shadow-xl shadow-primary/5 backdrop-blur">
               {processingState === "uploading" && (

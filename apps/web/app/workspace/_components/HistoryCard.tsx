@@ -12,7 +12,6 @@ import { cn } from "@workspace/ui/lib/utils";
 import type { HistoryItem } from "@/app/workspace/page";
 import { useLanguage } from "@/components/language-provider";
 import ImageEditor from "@/components/ImageEditor";
-import ImagePreview from "@/components/ImagePreview";
 import RetentionNotice from "@/components/RetentionNotice";
 
 export default function HistoryCard({
@@ -32,7 +31,6 @@ export default function HistoryCard({
 
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const isLoading = loadedSrc !== displaySrc;
@@ -53,14 +51,7 @@ export default function HistoryCard({
             </div>
           )}
 
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={() => setPreviewOpen(true)}
-            aria-label={`放大预览：${item.originalName}`}
-            title="点击放大预览"
-            className="absolute inset-0 z-0 flex h-full w-full cursor-zoom-in items-center justify-center disabled:cursor-wait"
-          >
+          <div className="absolute inset-0 z-0 flex h-full w-full items-center justify-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               ref={imgRef}
@@ -73,7 +64,7 @@ export default function HistoryCard({
                 isLoading ? "opacity-0" : "opacity-100"
               )}
             />
-          </button>
+          </div>
 
           {item.sourceUrl && (
             <button
@@ -164,7 +155,6 @@ export default function HistoryCard({
         </div>
       </div>
       {editorOpen && <ImageEditor src={item.resultUrl} originalSrc={item.sourceUrl} originalName={item.originalName} onClose={() => setEditorOpen(false)} />}
-      {previewOpen && <ImagePreview src={displaySrc} alt={item.originalName} onClose={() => setPreviewOpen(false)} />}
     </>
   );
 }

@@ -74,7 +74,7 @@ export default function AdminPage() {
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
-  const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与蒙版控制。");
+  const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与透明背景。");
   const [workspaceUploadHint, setWorkspaceUploadHint] = useState("点击下方区域或拖放图片，开始处理。");
   const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、保留细节与高品质图像处理的创作空间。");
   const [apiDisplayBusy, setApiDisplayBusy] = useState(false);
@@ -271,7 +271,7 @@ export default function AdminPage() {
       setBriaDisplayName(points.briaDisplayName || "Bria RMBG 3.0");
       setBriaDescription(points.briaDescription || "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(points.nanoDisplayName || "Nano Banana 3");
-      setNanoDescription(points.nanoDescription || "AI 精细抠图，支持自定义描述词与蒙版控制。");
+      setNanoDescription(points.nanoDescription || "AI 精细抠图，支持自定义描述词与透明背景。");
       setWorkspaceUploadHint(points.workspaceUploadHint || "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(points.workspaceIntroText || "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
       setBriaPointsCost(String(points.briaPointsCost ?? points.pointsPerImage ?? 1));

@@ -643,7 +643,7 @@ export default function App() {
           )}
 
           {state === "processing" && selectedEngine === "nano" && (
-            <div className="relative mx-auto flex w-full max-w-xl flex-col items-center overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-b from-card via-card to-primary/[0.04] px-6 py-9 text-center shadow-2xl shadow-primary/10 sm:px-10 sm:py-11">
+            <div className="relative mx-auto mt-5 flex w-full max-w-xl flex-col items-center overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-b from-card via-card to-primary/[0.04] px-6 py-9 text-center shadow-2xl shadow-primary/10 sm:px-10 sm:py-11">
               <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/10 blur-3xl" />
               <div className="relative mb-5 flex size-20 items-center justify-center rounded-[1.75rem] border border-primary/15 bg-background shadow-lg shadow-primary/10">
                 <div className="absolute inset-0 rounded-[1.75rem] bg-primary/5 animate-pulse" />

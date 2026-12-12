@@ -169,6 +169,8 @@ model SiteSetting {
   pointsPerImage Int @default(1)
   briaPointsCost Int @default(1)
   nanoPointsCost Int @default(1)
+  briaApiEnabled Boolean @default(true)
+  nanoApiEnabled Boolean @default(true)
   briaDisplayName String @default("Bria RMBG 3.0")
   briaDescription String @default("快速一键智能抠图，精准识别主体并保留边缘细节。")
   nanoDisplayName String @default("Nano Banana 3")

@@ -276,16 +276,19 @@ export default function App() {
                 });
                 const task = statusResponse.data?.task;
                 if (task?.status === "succeeded" && Array.isArray(task.resultUrls) && task.resultUrls.length > 0) {
-                  const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString();
-                  task.resultUrls.forEach((url: string, index: number) => {
+                  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+                  const imageId = pendingNanoTaskId.replace(/^nano_/, "");
+                  task.resultUrls.forEach((_: string, index: number) => {
                     completed.push({
-                      src: url,
+                      src: index === 0 ? `/api/images/${imageId}?variant=result` : `/api/images/${imageId}?variant=layer&index=${index}`,
+                      originalSrc: `/api/images/${imageId}?variant=source`,
                       originalName: files[0]?.name || "Nano Banana 3",
                       expiresAt,
                       label: task.resultUrls.length > 1 ? `图层 ${index + 1}` : undefined,
                     });
                   });
                   setProcessedImages(completed);
+                  await fetchHistory();
                   setShowNanoTimeout(false);
                   setProcessingState(null);
                   setState("done");

@@ -52,6 +52,8 @@ export default function App() {
   const router = useRouter();
   const { t } = useLanguage();
   const [state, setState] = useState<State>("idle");
+  // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
+  const isProcessing = state === "processing";
   const [processingState, setProcessingState] = useState<
     "uploading" | "queued" | "removing-bg" | null
   >(null);
@@ -516,7 +518,7 @@ export default function App() {
                   />
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
-              ) : nanoApiEnabled && state !== "processing" ? (
+              ) : nanoApiEnabled && !isProcessing ? (
                 <div className="w-full rounded-xl border border-primary/15 bg-card/80 p-4 shadow-lg shadow-primary/[0.03] backdrop-blur sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -619,10 +621,10 @@ export default function App() {
                     <Button
                       type="button"
                       className="w-full sm:w-auto sm:min-w-40 sm:self-end"
-                      disabled={nanoFileCount === 0 || state === "processing" || isUploading}
+                      disabled={nanoFileCount === 0 || isProcessing || isUploading}
                       onClick={() => setState("processing")}
                     >
-                      {state === "processing" || isUploading ? (
+                      {isProcessing || isUploading ? (
                         <>
                           <IconLoader size={17} className="animate-spin" />
                           正在处理...

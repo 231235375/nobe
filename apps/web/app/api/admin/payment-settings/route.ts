@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { randomUUID } from "crypto";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { encryptAlipayPrivateKey } from "@/lib/alipay";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -43,11 +44,11 @@ export async function GET() {
   if ("error" in access) return access.error;
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" }, create: { id: "global" }, update: {},
-    select: { paymentPackagesJson: true, alipayOfficialEnabled: true, alipayOfficialAppId: true, alipayOfficialGateway: true, alipayOfficialNotifyUrl: true, alipayOfficialReturnUrl: true },
+    select: { paymentPackagesJson: true, alipayOfficialEnabled: true, alipayOfficialAppId: true, alipayOfficialPrivateKeyEncrypted: true, alipayOfficialPublicKey: true, alipayOfficialGateway: true, alipayOfficialNotifyUrl: true, alipayOfficialReturnUrl: true },
   });
   let packages = [];
   try { packages = JSON.parse(settings.paymentPackagesJson || "[]"); } catch { packages = []; }
-  return NextResponse.json({ packages, alipayOfficialEnabled: settings.alipayOfficialEnabled, alipayOfficialAppId: settings.alipayOfficialAppId || "", alipayOfficialGateway: settings.alipayOfficialGateway, alipayOfficialNotifyUrl: settings.alipayOfficialNotifyUrl || "", alipayOfficialReturnUrl: settings.alipayOfficialReturnUrl || "" });
+  return NextResponse.json({ packages, alipayOfficialEnabled: settings.alipayOfficialEnabled, alipayOfficialAppId: settings.alipayOfficialAppId || "", alipayOfficialPrivateKeyConfigured: !!settings.alipayOfficialPrivateKeyEncrypted, alipayOfficialPublicKeyConfigured: !!settings.alipayOfficialPublicKey, alipayOfficialGateway: settings.alipayOfficialGateway, alipayOfficialNotifyUrl: settings.alipayOfficialNotifyUrl || "", alipayOfficialReturnUrl: settings.alipayOfficialReturnUrl || "" });
 }
 
 export async function PUT(request: NextRequest) {
@@ -58,13 +59,21 @@ export async function PUT(request: NextRequest) {
     const packages = parsePackages(body.packages);
     const alipayOfficialEnabled = body.alipayOfficialEnabled === true;
     const alipayOfficialAppId = typeof body.alipayOfficialAppId === "string" ? body.alipayOfficialAppId.trim().slice(0, 120) : "";
+    const privateKeyInput = typeof body.alipayOfficialPrivateKey === "string" ? body.alipayOfficialPrivateKey.trim() : "";
+    const publicKeyInput = typeof body.alipayOfficialPublicKey === "string" ? body.alipayOfficialPublicKey.trim() : "";
+    let alipayOfficialPrivateKeyEncrypted: string | undefined;
+    if (privateKeyInput) {
+      if (privateKeyInput.length < 30 || privateKeyInput.length > 12000) throw new Error("支付宝应用私钥格式或长度不正确。");
+      alipayOfficialPrivateKeyEncrypted = encryptAlipayPrivateKey(privateKeyInput);
+    }
+    const alipayOfficialPublicKey = publicKeyInput ? publicKeyInput.slice(0, 12000) : undefined;
     const alipayOfficialGateway = typeof body.alipayOfficialGateway === "string" && body.alipayOfficialGateway.trim()
       ? body.alipayOfficialGateway.trim().slice(0, 500) : "https://openapi.alipay.com/gateway.do";
     const alipayOfficialNotifyUrl = typeof body.alipayOfficialNotifyUrl === "string" ? body.alipayOfficialNotifyUrl.trim().slice(0, 500) : "";
     const alipayOfficialReturnUrl = typeof body.alipayOfficialReturnUrl === "string" ? body.alipayOfficialReturnUrl.trim().slice(0, 500) : "";
     await prisma.siteSetting.upsert({
-      where: { id: "global" }, create: { id: "global", paymentPackagesJson: JSON.stringify(packages), alipayOfficialEnabled, alipayOfficialAppId, alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl },
-      update: { paymentPackagesJson: JSON.stringify(packages), alipayOfficialEnabled, alipayOfficialAppId, alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl },
+      where: { id: "global" }, create: { id: "global", paymentPackagesJson: JSON.stringify(packages), alipayOfficialEnabled, alipayOfficialAppId, alipayOfficialPrivateKeyEncrypted: alipayOfficialPrivateKeyEncrypted ?? null, alipayOfficialPublicKey: alipayOfficialPublicKey ?? null, alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl },
+      update: { paymentPackagesJson: JSON.stringify(packages), alipayOfficialEnabled, alipayOfficialAppId, ...(alipayOfficialPrivateKeyEncrypted ? { alipayOfficialPrivateKeyEncrypted } : {}), ...(alipayOfficialPublicKey !== undefined ? { alipayOfficialPublicKey } : {}), alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl },
     });
     return NextResponse.json({ success: true, packages });
   } catch (error) {

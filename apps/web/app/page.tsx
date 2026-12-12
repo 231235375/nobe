@@ -87,7 +87,7 @@ export default function Landing() {
 
       <main className="w-full overflow-hidden">
         <section className="relative mx-auto grid min-h-[680px] w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-20 sm:px-8 md:min-h-[720px] md:grid-cols-[1.02fr_0.98fr] md:gap-8 md:px-10 md:pb-28 md:pt-24">
-          <div className="relative z-10 mx-auto w-full max-w-2xl text-center md:mx-0 md:text-left">
+          <div className="relative z-10 mx-auto w-full max-w-2xl -translate-y-8 text-center md:mx-0 md:text-left">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.06] px-4 py-2 text-xs font-semibold tracking-wide text-primary sm:text-sm">
               <IconSparkles size={16} stroke={1.8} />
               <span>NOBE · AI IMAGE WORKSPACE</span>

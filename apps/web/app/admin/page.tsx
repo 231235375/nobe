@@ -66,6 +66,11 @@ export default function AdminPage() {
   const [navigationBusy, setNavigationBusy] = useState(false);
   const [briaKey, setBriaKey] = useState("");
   const [briaConfigured, setBriaConfigured] = useState(false);
+  const [grsaiKey, setGrsaiKey] = useState("");
+  const [grsaiConfigured, setGrsaiConfigured] = useState(false);
+  const [grsaiSource, setGrsaiSource] = useState<"admin" | "environment" | "none">("none");
+  const [grsaiBusy, setGrsaiBusy] = useState(false);
+  const [grsaiMessage, setGrsaiMessage] = useState("");
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
@@ -255,6 +260,11 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "API 配置读取失败");
       setBriaConfigured(!!result.configured);
       setBriaSource(result.source || "none");
+      const grsaiResponse = await fetch("/api/admin/grsai", { cache: "no-store" });
+      const grsaiResult = await grsaiResponse.json();
+      if (!grsaiResponse.ok) throw new Error(grsaiResult.error || "GrsAI 配置读取失败");
+      setGrsaiConfigured(!!grsaiResult.configured);
+      setGrsaiSource(grsaiResult.source || "none");
       const pointsResponse = await fetch("/api/admin/points", { cache: "no-store" });
       const points = await pointsResponse.json();
       if (!pointsResponse.ok) throw new Error(points.error || "API 显示设置读取失败");
@@ -281,6 +291,33 @@ export default function AdminPage() {
       setApiDisplayMessage("API 名称和描述已保存，工作台卡片将显示最新内容。");
     } catch (error) { setApiDisplayMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setApiDisplayBusy(false); }
+  }
+
+  async function saveGrsaiKey(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!grsaiKey.trim()) { setGrsaiMessage("请先输入 GrsAI API Key。"); return; }
+    setGrsaiBusy(true); setGrsaiMessage("");
+    try {
+      const response = await fetch("/api/admin/grsai", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: grsaiKey }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存 GrsAI API Key 失败");
+      setGrsaiKey(""); setGrsaiConfigured(true); setGrsaiSource("admin");
+      setGrsaiMessage("GrsAI API Key 已加密保存，Nano Banana 3 服务已配置。");
+    } catch (error) { setGrsaiMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    finally { setGrsaiBusy(false); }
+  }
+
+  async function clearGrsaiKey() {
+    if (!window.confirm("确定清除后台保存的 GrsAI API Key 吗？")) return;
+    setGrsaiBusy(true); setGrsaiMessage("");
+    try {
+      const response = await fetch("/api/admin/grsai", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "清除 GrsAI API Key 失败");
+      setGrsaiConfigured(!!result.configured); setGrsaiSource(result.source || "none");
+      setGrsaiMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "GrsAI API Key 已清除，Nano Banana 3 暂未配置密钥。");
+    } catch (error) { setGrsaiMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }
+    finally { setGrsaiBusy(false); }
   }
 
   async function saveBriaKey(event: FormEvent<HTMLFormElement>) {
@@ -625,6 +662,27 @@ export default function AdminPage() {
               </div>
             </form>
             {briaMessage && <p role="status" className="mt-4 text-sm">{briaMessage}</p>}
+          </div>
+          <div className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><h2 className="font-semibold">GrsAI · Nano Banana 3 API 配置</h2><p className="mt-1 max-w-2xl text-sm text-muted-foreground">使用 GrsAI 的 nano-banana-3 模型。API Key 将加密保存，不会在页面回显。</p></div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${grsaiConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{grsaiConfigured ? "已配置" : "尚未配置"}</span>
+            </div>
+            <div className="mt-5 rounded-xl border bg-muted/30 p-4 text-sm">
+              <p className="font-medium">当前密钥来源</p>
+              <p className="mt-1 text-muted-foreground">{grsaiSource === "admin" ? "后台安全存储（已加密）" : grsaiSource === "environment" ? "服务器环境变量 GRSAI_API_KEY" : "未检测到可用的 API Key"}</p>
+              <p className="mt-2 text-xs text-muted-foreground">支持全球节点 https://grsaiapi.com；当前服务端通过 Bearer Token 鉴权。</p>
+            </div>
+            <form onSubmit={saveGrsaiKey} className="mt-5 grid max-w-2xl gap-3">
+              <label className="text-sm font-medium">GrsAI API Key
+                <input type="password" autoComplete="new-password" value={grsaiKey} onChange={e=>setGrsaiKey(e.target.value)} placeholder={grsaiConfigured ? "已配置。如需更换，请输入新的 API Key" : "请粘贴 GrsAI API Key"} maxLength={500} className={field}/>
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={grsaiBusy || !grsaiKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{grsaiBusy ? "保存中…" : "保存 / 更新 API Key"}</button>
+                {grsaiConfigured && <button type="button" disabled={grsaiBusy} onClick={clearGrsaiKey} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
+              </div>
+            </form>
+            {grsaiMessage && <p role="status" className="mt-4 text-sm">{grsaiMessage}</p>}
           </div>
           <div className={panel}>
             <h3 className="font-semibold">配置说明</h3>

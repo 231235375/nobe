@@ -3,9 +3,10 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getGrsAIApiKey } from "@/lib/grsai";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { getImageExpiresAt } from "@/lib/image-retention";
+import { getOssConfig, uploadOssObject, buildOssImageKey } from "@/lib/oss";
 
 export const runtime = "nodejs";
 
@@ -71,9 +72,31 @@ export async function GET(request: NextRequest) {
           });
           savedPaths.push(output);
         }
-        const sourceNames = await import("node:fs/promises").then(({ readdir }) => readdir(userDir));
-        const hasSource = sourceNames.some((name) => name.startsWith(`${imageId}-source.`));
+        const sourceNames = await readdir(userDir);
+        const sourceName = sourceNames.find((name) => name.startsWith(imageId + "-source."));
+        const hasSource = !!sourceName;
         const resultUrl = `/api/images/${imageId}?variant=result`;
+        let sourceStorageKey: string | null = null;
+        let resultStorageKey: string | null = null;
+        const layerStorageKeys: string[] = [];
+        const ossConfig = await getOssConfig();
+        if (ossConfig) {
+          if (sourceName) {
+            sourceStorageKey = buildOssImageKey(session.user.id, imageId, sourceName.slice(imageId.length + 1), ossConfig.pathPrefix);
+            await uploadOssObject(sourceStorageKey, await readFile(path.join(userDir, sourceName)), "application/octet-stream");
+          }
+          for (let index = 0; index < savedPaths.length; index++) {
+            const output = savedPaths[index];
+            if (!output) continue;
+            const ext = path.extname(output);
+            const key = index === 0
+              ? buildOssImageKey(session.user.id, imageId, "result" + ext, ossConfig.pathPrefix)
+              : buildOssImageKey(session.user.id, imageId, "layer-" + index + ext, ossConfig.pathPrefix);
+            await uploadOssObject(key, await readFile(output), ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg");
+            if (index === 0) resultStorageKey = key;
+            else layerStorageKeys.push(key);
+          }
+        }
         await prisma.processedImage.upsert({
           where: { userId_taskId: { userId: session.user.id, taskId: task.localTaskId } },
           create: {
@@ -84,9 +107,15 @@ export async function GET(request: NextRequest) {
             originalName: "Nano Banana 3",
             sourceUrl: hasSource ? `/api/images/${imageId}?variant=source` : resultUrl,
             resultUrl,
+            sourceStorageKey,
+            resultStorageKey,
+            layerStorageKeysJson: layerStorageKeys.length ? JSON.stringify(layerStorageKeys) : null,
           },
           update: {},
         });
+        if (ossConfig) {
+          await Promise.all([...savedPaths, ...(sourceName ? [path.join(userDir, sourceName)] : [])].map((filePath) => unlink(filePath).catch(() => undefined)));
+        }
         const updated = await prisma.nanoProcessingTask.update({
           where: { id: task.id },
           data: { status: "saved", resultUrlsJson: JSON.stringify(resultUrls), error: null },

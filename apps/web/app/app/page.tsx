@@ -454,10 +454,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
-                    当前 GrsAI Nano Banana 3 文档提供通过提示词控制图层拆分和透明度的能力，但未提供蒙版图片上传参数。因此这里仅启用提示词与细节保留选项，不展示无法生效的蒙版画笔。
-                  </div>
-
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t pt-4">
                     <p className="text-xs leading-relaxed text-muted-foreground">选择图片后将通过 GrsAI Nano Banana 3 处理，费用按上方显示的积分扣除。</p>
                     <FileSelector

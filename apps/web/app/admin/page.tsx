@@ -20,7 +20,7 @@ type FriendLink = { id: string; name: string; url: string; sortOrder: number; ac
 type Announcement = { id: string; title: string; content: string; style: "banner" | "modal"; buttonText: string; active: boolean; startsAt: string | null; endsAt: string | null };
 type Coupon = { id: string; batchId: string; codeHint: string; points: number; expiresAt: string | null; disabledAt: string | null; redeemedAt: string | null; redeemedByEmail: string | null; createdAt: string };
 type PaymentPackage = { id: string; name: string; priceCents: number; points: number; bonusPoints: number; description: string; sortOrder: number; active: boolean };
-type Section = "overview" | "users" | "images" | "invitations" | "points" | "packages" | "website" | "navigation" | "friendLinks" | "announcements" | "api" | "payments";
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "packages" | "website" | "navigation" | "friendLinks" | "announcements" | "api" | "payments" | "oss";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
@@ -109,6 +109,17 @@ export default function AdminPage() {
   const [alipayOfficialReturnUrl, setAlipayOfficialReturnUrl] = useState("");
   const [paymentBusy, setPaymentBusy] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState("");
+  const [ossEnabled, setOssEnabled] = useState(false);
+  const [ossRegion, setOssRegion] = useState("");
+  const [ossEndpoint, setOssEndpoint] = useState("");
+  const [ossBucket, setOssBucket] = useState("");
+  const [ossAccessKeyId, setOssAccessKeyId] = useState("");
+  const [ossAccessKeySecret, setOssAccessKeySecret] = useState("");
+  const [ossSecretConfigured, setOssSecretConfigured] = useState(false);
+  const [ossCustomDomain, setOssCustomDomain] = useState("");
+  const [ossPathPrefix, setOssPathPrefix] = useState("nobe");
+  const [ossBusy, setOssBusy] = useState(false);
+  const [ossMessage, setOssMessage] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -528,6 +539,42 @@ export default function AdminPage() {
     finally { setSaving(false); }
   }
 
+  async function loadOssSettings() {
+    setOssBusy(true); setOssMessage("");
+    try {
+      const response = await fetch("/api/admin/oss", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "OSS 配置加载失败");
+      setOssEnabled(result.enabled === true); setOssRegion(result.region || ""); setOssEndpoint(result.endpoint || "");
+      setOssBucket(result.bucket || ""); setOssAccessKeyId(result.accessKeyId || ""); setOssSecretConfigured(result.secretConfigured === true);
+      setOssCustomDomain(result.customDomain || ""); setOssPathPrefix(result.pathPrefix || "nobe"); setOssAccessKeySecret("");
+    } catch (error) { setOssMessage(error instanceof Error ? error.message : "OSS 配置加载失败"); }
+    finally { setOssBusy(false); }
+  }
+
+  async function saveOssSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setOssBusy(true); setOssMessage("");
+    try {
+      const response = await fetch("/api/admin/oss", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: ossEnabled, region: ossRegion, endpoint: ossEndpoint, bucket: ossBucket, accessKeyId: ossAccessKeyId, accessKeySecret: ossAccessKeySecret, customDomain: ossCustomDomain, pathPrefix: ossPathPrefix }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "OSS 配置保存失败");
+      setOssAccessKeySecret(""); setOssSecretConfigured(result.secretConfigured === true); setOssMessage("阿里云 OSS 配置已保存。新上传的图片将按当前存储设置保存。");
+    } catch (error) { setOssMessage(error instanceof Error ? error.message : "OSS 配置保存失败"); }
+    finally { setOssBusy(false); }
+  }
+
+  async function testOssSettings() {
+    if (!ossEndpoint.trim() || !ossBucket.trim() || !ossAccessKeyId.trim() || !ossAccessKeySecret.trim()) { setOssMessage("请填写 Endpoint、Bucket、AccessKey ID 和 AccessKey Secret 后再测试。"); return; }
+    setOssBusy(true); setOssMessage("");
+    try {
+      const response = await fetch("/api/admin/oss", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: ossEndpoint, bucket: ossBucket, accessKeyId: ossAccessKeyId, accessKeySecret: ossAccessKeySecret }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "OSS 连接测试失败");
+      setOssMessage(result.message || "OSS 连接成功。");
+    } catch (error) { setOssMessage(error instanceof Error ? error.message : "OSS 连接测试失败"); }
+    finally { setOssBusy(false); }
+  }
+
   async function loadPaymentSettings() {
     setPaymentBusy(true); setPaymentMessage("");
     try {
@@ -619,7 +666,7 @@ export default function AdminPage() {
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
-    { id: "points", label: "积分管理" }, { id: "packages", label: "积分套餐" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "announcements", label: "站内公告" }, { id: "api", label: "API 配置" }, { id: "payments", label: "充值与支付" },
+    { id: "points", label: "积分管理" }, { id: "packages", label: "积分套餐" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "announcements", label: "站内公告" }, { id: "api", label: "API 配置" }, { id: "oss", label: "阿里云 OSS" }, { id: "payments", label: "充值与支付" },
   ];
   const panel = "rounded-2xl border bg-card p-5 shadow-sm";
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -635,7 +682,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") { loadPointsSettings(); loadCoupons(); } if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); if (item.id === "packages") loadPointPackages(); if (item.id === "payments") loadPaymentSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") { loadPointsSettings(); loadCoupons(); } if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); if (item.id === "packages") loadPointPackages(); if (item.id === "payments") loadPaymentSettings(); if (item.id === "oss") loadOssSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/workspace" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -744,6 +791,38 @@ export default function AdminPage() {
               {packageLoading?<p className="p-5 text-sm text-muted-foreground">正在加载积分套餐…</p>:paymentPackages.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{item.name} <span className="ml-2 text-primary">¥{(item.priceCents/100).toFixed(2)}</span></p><p className="mt-1 text-xs text-muted-foreground">{item.points.toLocaleString()} 积分 + 赠送 {item.bonusPoints.toLocaleString()} · 排序 {item.sortOrder} · {item.active?"已上架":"已下架"}</p>{item.description&&<p className="mt-1 text-xs text-muted-foreground">{item.description}</p>}</div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setPackageForm({id:item.id,name:item.name,price:(item.priceCents/100).toFixed(2),points:String(item.points),bonusPoints:String(item.bonusPoints),description:item.description,sortOrder:String(item.sortOrder),active:item.active})}>编辑</button><button disabled={packageBusy} className="text-red-600 underline disabled:opacity-50" onClick={()=>deletePaymentPackage(item.id)}>删除</button></div></div>)}
               {!packageLoading&&paymentPackages.length===0&&<p className="p-4 text-sm text-muted-foreground">暂无积分套餐，请在上方添加。</p>}
             </div>
+          </div>
+        </div>}
+        {section === "oss" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><h2 className="font-semibold">阿里云对象存储 OSS</h2><p className="mt-1 text-sm text-muted-foreground">配置私有 Bucket。AccessKey Secret 会使用服务器密钥加密保存，不会回显给浏览器。</p></div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${ossEnabled ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}>{ossEnabled ? "OSS 已启用" : "当前使用本地存储"}</span>
+            </div>
+            <form onSubmit={saveOssSettings} className="mt-5 grid gap-4 md:grid-cols-2">
+              <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={ossEnabled} onChange={e=>setOssEnabled(e.target.checked)} className="size-4"/>启用阿里云 OSS（启用后新处理图片写入 OSS）</label>
+              <label className="text-sm">地域（Region）<input required value={ossRegion} onChange={e=>setOssRegion(e.target.value)} placeholder="例如：oss-cn-hangzhou" className={field}/></label>
+              <label className="text-sm">Bucket 名称<input required value={ossBucket} onChange={e=>setOssBucket(e.target.value)} placeholder="你的 Bucket 名称" className={field}/></label>
+              <label className="text-sm md:col-span-2">Endpoint<input required value={ossEndpoint} onChange={e=>setOssEndpoint(e.target.value)} placeholder="oss-cn-hangzhou.aliyuncs.com" className={field}/><span className="mt-1 block text-xs text-muted-foreground">填写 Endpoint 主机名，不需要添加 https://。</span></label>
+              <label className="text-sm">AccessKey ID<input required value={ossAccessKeyId} onChange={e=>setOssAccessKeyId(e.target.value)} autoComplete="off" className={field}/></label>
+              <label className="text-sm">AccessKey Secret<input type="password" value={ossAccessKeySecret} onChange={e=>setOssAccessKeySecret(e.target.value)} autoComplete="new-password" placeholder={ossSecretConfigured?"已加密保存；留空表示不修改":"请输入 AccessKey Secret"} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{ossSecretConfigured?"Secret 已加密保存，不会回显。":"尚未配置 Secret。"}</span></label>
+              <label className="text-sm">自定义访问域名（可选）<input value={ossCustomDomain} onChange={e=>setOssCustomDomain(e.target.value)} placeholder="例如：img.example.com" className={field}/><span className="mt-1 block text-xs text-muted-foreground">预留 CDN/自定义域名配置；图片仍由 Nobe 权限接口读取。</span></label>
+              <label className="text-sm">对象目录前缀<input value={ossPathPrefix} onChange={e=>setOssPathPrefix(e.target.value)} placeholder="nobe" className={field}/></label>
+              <div className="flex flex-wrap gap-2 md:col-span-2">
+                <button disabled={ossBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{ossBusy?"保存中…":"保存 OSS 配置"}</button>
+                <button type="button" disabled={ossBusy} onClick={testOssSettings} className="rounded-lg border px-5 py-2.5 text-sm font-medium disabled:opacity-50">测试 OSS 连接</button>
+              </div>
+            </form>
+            {ossMessage&&<p role="status" className="mt-4 rounded-lg bg-muted/50 p-3 text-sm">{ossMessage}</p>}
+          </div>
+          <div className={panel}>
+            <h3 className="font-semibold">存储说明</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
+              <li>Bria 与 Nano Banana 的原图、处理结果及拆分图层会统一使用当前启用的存储方式。</li>
+              <li>关闭 OSS 后，新图片恢复保存到服务器本地目录。</li>
+              <li>切换前已保存在本地的历史图片不会自动迁移或删除，仍可正常访问。</li>
+              <li>建议使用专门创建的 RAM 子账号 AccessKey，仅授予指定 Bucket 的读写权限，避免使用主账号密钥。</li>
+            </ul>
           </div>
         </div>}
         {section === "payments" && <div className="space-y-5">

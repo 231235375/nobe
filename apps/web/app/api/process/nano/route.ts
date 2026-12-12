@@ -207,6 +207,12 @@ export async function POST(request: NextRequest) {
     await chargePoints(session.user.id, taskId, pointsCost, apiModel);
     chargedPoints = pointsCost;
 
+    const imageId = randomUUID();
+    const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
+    await mkdir(userDir, { recursive: true });
+    sourcePath = path.join(userDir, imageId + "-source" + extensionFor(file));
+    await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
+
     const imageBuffer = Buffer.from(await file.arrayBuffer());
     const imageBase64 = imageBuffer.toString("base64");
     const mimeType = file.type;
@@ -304,12 +310,6 @@ export async function POST(request: NextRequest) {
     if (resultUrls.length === 0 || resultUrls.length > 20 || resultUrls.some((url) => !url.startsWith("https://"))) {
       throw new ProcessError("GrsAI returned an invalid or empty image result.", 502);
     }
-
-    const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
-    await mkdir(userDir, { recursive: true });
-    const imageId = randomUUID();
-    sourcePath = path.join(userDir, imageId + "-source" + extensionFor(file));
-    await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
 
     for (let index = 0; index < resultUrls.length; index++) {
       const resultUrl = resultUrls[index];

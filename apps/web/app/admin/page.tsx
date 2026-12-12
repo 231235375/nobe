@@ -19,7 +19,8 @@ type NavigationItem = { id: string; label: string; url: string; parentId: string
 type FriendLink = { id: string; name: string; url: string; sortOrder: number; active: boolean };
 type Announcement = { id: string; title: string; content: string; style: "banner" | "modal"; buttonText: string; active: boolean; startsAt: string | null; endsAt: string | null };
 type Coupon = { id: string; batchId: string; codeHint: string; points: number; expiresAt: string | null; disabledAt: string | null; redeemedAt: string | null; redeemedByEmail: string | null; createdAt: string };
-type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "friendLinks" | "announcements" | "api";
+type PaymentPackage = { id: string; name: string; priceCents: number; points: number; bonusPoints: number; description: string; sortOrder: number; active: boolean };
+type Section = "overview" | "users" | "images" | "invitations" | "points" | "website" | "navigation" | "friendLinks" | "announcements" | "api" | "payments";
 const defaults: Settings = { siteName: "Nobe", description: "", keywords: "", footerText: "Powered by Nobe" };
 
 export default function AdminPage() {
@@ -92,6 +93,15 @@ export default function AdminPage() {
   const [announcementForm, setAnnouncementForm] = useState({ id: "", title: "", content: "", style: "banner" as "banner" | "modal", buttonText: "知道了", active: true, startsAt: "", endsAt: "" });
   const [announcementBusy, setAnnouncementBusy] = useState(false);
   const [announcementMessage, setAnnouncementMessage] = useState("");
+  const [paymentPackages, setPaymentPackages] = useState<PaymentPackage[]>([]);
+  const [packageForm, setPackageForm] = useState({ id: "", name: "", price: "9.90", points: "30", bonusPoints: "0", description: "", sortOrder: "0", active: true });
+  const [alipayOfficialEnabled, setAlipayOfficialEnabled] = useState(false);
+  const [alipayOfficialAppId, setAlipayOfficialAppId] = useState("");
+  const [alipayOfficialGateway, setAlipayOfficialGateway] = useState("https://openapi.alipay.com/gateway.do");
+  const [alipayOfficialNotifyUrl, setAlipayOfficialNotifyUrl] = useState("");
+  const [alipayOfficialReturnUrl, setAlipayOfficialReturnUrl] = useState("");
+  const [paymentBusy, setPaymentBusy] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -511,10 +521,57 @@ export default function AdminPage() {
     finally { setSaving(false); }
   }
 
+  async function loadPaymentSettings() {
+    setPaymentBusy(true); setPaymentMessage("");
+    try {
+      const response = await fetch("/api/admin/payment-settings", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "充值设置加载失败");
+      setPaymentPackages(Array.isArray(result.packages) ? result.packages : []);
+      setAlipayOfficialEnabled(result.alipayOfficialEnabled === true);
+      setAlipayOfficialAppId(result.alipayOfficialAppId || "");
+      setAlipayOfficialGateway(result.alipayOfficialGateway || "https://openapi.alipay.com/gateway.do");
+      setAlipayOfficialNotifyUrl(result.alipayOfficialNotifyUrl || "");
+      setAlipayOfficialReturnUrl(result.alipayOfficialReturnUrl || "");
+    } catch (error) { setPaymentMessage(error instanceof Error ? error.message : "充值设置加载失败"); }
+    finally { setPaymentBusy(false); }
+  }
+
+  function addPaymentPackage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const item: PaymentPackage = {
+      id: packageForm.id || crypto.randomUUID(), name: packageForm.name.trim(),
+      priceCents: Math.round(Number(packageForm.price) * 100), points: Number(packageForm.points),
+      bonusPoints: Number(packageForm.bonusPoints), description: packageForm.description.trim(),
+      sortOrder: Number(packageForm.sortOrder), active: packageForm.active,
+    };
+    if (!item.name || !Number.isSafeInteger(item.priceCents) || item.priceCents < 1 || !Number.isSafeInteger(item.points) || item.points < 1 ||
+      !Number.isSafeInteger(item.bonusPoints) || item.bonusPoints < 0 || !Number.isSafeInteger(item.sortOrder)) {
+      setPaymentMessage("请填写有效的套餐名称、价格和积分数量。"); return;
+    }
+    setPaymentPackages(current => [...current.filter(value => value.id !== item.id), item].sort((a,b)=>a.sortOrder-b.sortOrder));
+    setPackageForm({ id: "", name: "", price: "9.90", points: "30", bonusPoints: "0", description: "", sortOrder: "0", active: true });
+    setPaymentMessage("套餐已加入待保存列表，请点击下方保存按钮。");
+  }
+
+  async function savePaymentSettings() {
+    setPaymentBusy(true); setPaymentMessage("");
+    try {
+      const response = await fetch("/api/admin/payment-settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        packages: paymentPackages, alipayOfficialEnabled, alipayOfficialAppId, alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl,
+      }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存充值设置失败");
+      setPaymentPackages(result.packages || paymentPackages);
+      setPaymentMessage("充值套餐与支付预留设置已保存。");
+    } catch (error) { setPaymentMessage(error instanceof Error ? error.message : "保存充值设置失败"); }
+    finally { setPaymentBusy(false); }
+  }
+
   const nav: { id: Section; label: string }[] = [
     { id: "overview", label: "数据概览" }, { id: "users", label: "用户管理" },
     { id: "images", label: "图片记录" }, { id: "invitations", label: "邀请记录" },
-    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "announcements", label: "站内公告" }, { id: "api", label: "API 配置" },
+    { id: "points", label: "积分管理" }, { id: "website", label: "网站设置" }, { id: "navigation", label: "首页与工作台导航" }, { id: "friendLinks", label: "友情链接" }, { id: "announcements", label: "站内公告" }, { id: "api", label: "API 配置" }, { id: "payments", label: "充值与支付" },
   ];
   const panel = "rounded-2xl border bg-card p-5 shadow-sm";
   const field = "mt-2 w-full rounded-lg border bg-background px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring";
@@ -530,7 +587,7 @@ export default function AdminPage() {
     <div className="mx-auto flex max-w-[1500px] flex-col md:min-h-[calc(100vh-4rem)] md:flex-row">
       <aside className="w-full shrink-0 border-b bg-background p-4 md:w-64 md:border-b-0 md:border-r md:p-5">
         <p className="mb-3 px-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">Management</p>
-        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") { loadPointsSettings(); loadCoupons(); } if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
+        <nav className="grid grid-cols-2 gap-1 md:grid-cols-1">{nav.map(item => <button key={item.id} onClick={() => { setSection(item.id); setMessage(""); if (item.id === "users") loadUsers(1); if (item.id === "points") { loadPointsSettings(); loadCoupons(); } if (item.id === "navigation") loadNavigation(); if (item.id === "friendLinks") loadFriendLinks(); if (item.id === "announcements") loadAnnouncements(); if (item.id === "api") loadBriaSettings(); if (item.id === "payments") loadPaymentSettings(); }} className={`rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${section === item.id ? "bg-[#111111] font-semibold text-white shadow" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>{item.label}</button>)}</nav>
         <Link href="/workspace" className="mt-6 inline-flex w-full items-center justify-center rounded-full bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#292929] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>返回工作台</Link>
       </aside>
       <section className="min-w-0 flex-1 p-5 md:p-8">
@@ -617,6 +674,34 @@ export default function AdminPage() {
             {announcementMessage&&<p role="status" className="mt-3 text-sm">{announcementMessage}</p>}
           </div>
           <div className={panel}><h2 className="mb-4 font-semibold">公告列表</h2>{announcementBusy&&<p className="mb-3 text-sm text-muted-foreground">正在处理…</p>}{announcements.map(item=><div key={item.id} className="flex flex-wrap items-start justify-between gap-3 border-b py-4 last:border-0"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><p className="font-medium">{item.title}</p><span className="rounded-full bg-muted px-2 py-1 text-xs">{item.style==="banner"?"顶部横幅":"弹窗公告"}</span><span className={item.active?"text-xs text-green-600":"text-xs text-muted-foreground"}>{item.active?"已启用":"已停用"}</span></div><p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{item.content}</p><p className="mt-2 text-xs text-muted-foreground">开始：{item.startsAt?date(item.startsAt):"立即"} · 结束：{item.endsAt?date(item.endsAt):"长期"}</p></div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setAnnouncementForm({...item,startsAt:item.startsAt?new Date(item.startsAt).toISOString().slice(0,16):"",endsAt:item.endsAt?new Date(item.endsAt).toISOString().slice(0,16):""})}>编辑</button><button disabled={announcementBusy} className="text-red-600 underline" onClick={()=>deleteAnnouncement(item)}>删除</button></div></div>)}{announcements.length===0&&!announcementBusy&&<p className="text-sm text-muted-foreground">暂无公告。</p>}</div>
+        </div>}
+        {section === "payments" && <div className="space-y-5">
+          <div className={panel}>
+            <div className="mb-4"><h2 className="font-semibold">积分充值套餐管理</h2><p className="mt-1 text-sm text-muted-foreground">前台充值页面会自动展示已上架套餐。价格按人民币填写，积分与赠送积分均为整数；当前仅展示套餐，尚未启用真实收款。</p></div>
+            <form onSubmit={addPaymentPackage} className="grid gap-3 md:grid-cols-2">
+              <label className="text-sm md:col-span-2">套餐名称<input required maxLength={60} value={packageForm.name} onChange={e=>setPackageForm({...packageForm,name:e.target.value})} placeholder="例如：标准套餐" className={field}/></label>
+              <label className="text-sm">售价（人民币）<input required type="number" min="0.01" max="1000000" step="0.01" value={packageForm.price} onChange={e=>setPackageForm({...packageForm,price:e.target.value})} className={field}/></label>
+              <label className="text-sm">基础积分<input required type="number" min="1" max="100000000" step="1" value={packageForm.points} onChange={e=>setPackageForm({...packageForm,points:e.target.value})} className={field}/></label>
+              <label className="text-sm">赠送积分<input required type="number" min="0" max="100000000" step="1" value={packageForm.bonusPoints} onChange={e=>setPackageForm({...packageForm,bonusPoints:e.target.value})} className={field}/></label>
+              <label className="text-sm">排序（数字越小越靠前）<input type="number" value={packageForm.sortOrder} onChange={e=>setPackageForm({...packageForm,sortOrder:e.target.value})} className={field}/></label>
+              <label className="text-sm md:col-span-2">套餐说明（选填）<input maxLength={200} value={packageForm.description} onChange={e=>setPackageForm({...packageForm,description:e.target.value})} className={field}/></label>
+              <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={packageForm.active} onChange={e=>setPackageForm({...packageForm,active:e.target.checked})}/>上架并在前台显示</label>
+              <div className="flex gap-2 md:col-span-2"><button className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white">{packageForm.id?"更新套餐":"添加套餐"}</button>{packageForm.id&&<button type="button" onClick={()=>setPackageForm({id:"",name:"",price:"9.90",points:"30",bonusPoints:"0",description:"",sortOrder:"0",active:true})} className="rounded-lg border px-4 py-2.5 text-sm">取消编辑</button>}</div>
+            </form>
+            <div className="mt-5 divide-y rounded-xl border">{paymentPackages.map(item=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="font-semibold">{item.name} <span className="ml-2 text-primary">¥{(item.priceCents/100).toFixed(2)}</span></p><p className="mt-1 text-xs text-muted-foreground">{item.points.toLocaleString()} 积分 + 赠送 {item.bonusPoints.toLocaleString()} · 排序 {item.sortOrder} · {item.active?"已上架":"已下架"}</p>{item.description&&<p className="mt-1 text-xs text-muted-foreground">{item.description}</p>}</div><div className="flex gap-3 text-sm"><button className="underline" onClick={()=>setPackageForm({id:item.id,name:item.name,price:(item.priceCents/100).toFixed(2),points:String(item.points),bonusPoints:String(item.bonusPoints),description:item.description,sortOrder:String(item.sortOrder),active:item.active})}>编辑</button><button className="text-red-600 underline" onClick={()=>setPaymentPackages(current=>current.filter(value=>value.id!==item.id))}>删除</button></div></div>)}{paymentPackages.length===0&&<p className="p-4 text-sm text-muted-foreground">暂无充值套餐，请在上方添加。</p>}</div>
+          </div>
+          <div className={panel}>
+            <h2 className="font-semibold">支付宝官方接口预留</h2><p className="mt-1 text-sm text-muted-foreground">先保存应用基础参数，暂不发起真实支付。应用私钥和支付宝公钥将在正式接入时使用加密配置方式单独添加。</p>
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <label className="text-sm md:col-span-2">支付宝 AppID<input value={alipayOfficialAppId} onChange={e=>setAlipayOfficialAppId(e.target.value)} placeholder="暂未申请可留空" className={field}/></label>
+              <label className="text-sm md:col-span-2">网关地址<input value={alipayOfficialGateway} onChange={e=>setAlipayOfficialGateway(e.target.value)} className={field}/></label>
+              <label className="text-sm">异步通知地址<input value={alipayOfficialNotifyUrl} onChange={e=>setAlipayOfficialNotifyUrl(e.target.value)} placeholder="后续接入时生成" className={field}/></label>
+              <label className="text-sm">同步返回地址<input value={alipayOfficialReturnUrl} onChange={e=>setAlipayOfficialReturnUrl(e.target.value)} placeholder="后续接入时生成" className={field}/></label>
+              <label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={alipayOfficialEnabled} onChange={e=>setAlipayOfficialEnabled(e.target.checked)}/>标记为计划启用（当前不会开放支付入口）</label>
+            </div>
+            <p className="mt-3 rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">注意：当前没有接入签名生成、支付下单、异步验签或退款接口。即使勾选此项，也不会产生真实收款。</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3"><button disabled={paymentBusy} onClick={savePaymentSettings} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{paymentBusy?"保存中…":"保存充值与支付设置"}</button>{paymentMessage&&<p role="status" className="text-sm">{paymentMessage}</p>}</div>
+          </div>
         </div>}
         {section === "api" && <div className="space-y-5">
 

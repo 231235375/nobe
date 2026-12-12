@@ -21,6 +21,7 @@ export type FileWithPreview = {
   file: File | FileMetadata;
   id: string;
   preview?: string;
+  addedAt?: number;
 };
 
 export type FileUploadOptions = {
@@ -224,6 +225,9 @@ export const useFileUpload = (
               file,
               id: generateUniqueId(file),
               preview: createPreview(file),
+              // Record when the user selected/dropped the file, not the file's
+              // filesystem lastModified timestamp.
+              addedAt: Date.now(),
             });
           }
         });

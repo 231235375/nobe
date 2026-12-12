@@ -25,7 +25,7 @@ export async function GET() {
     briaDisplayName: settings?.briaDisplayName ?? "Bria RMBG 3.0",
     briaDescription: settings?.briaDescription ?? "快速一键智能抠图，精准识别主体并保留边缘细节。",
     nanoDisplayName: settings?.nanoDisplayName ?? "Nano Banana 3",
-    nanoDescription: settings?.nanoDescription ?? "AI 精细抠图，支持自定义描述词与蒙版控制。",
+    nanoDescription: settings?.nanoDescription ?? "AI 精细抠图，支持自定义描述词与透明背景。",
     workspaceUploadHint: settings?.workspaceUploadHint ?? "点击下方区域或拖放图片，开始处理。",
     workspaceIntroText: settings?.workspaceIntroText ?? "专注于精准抠图、保留细节与高品质图像处理的创作空间。" });
 }

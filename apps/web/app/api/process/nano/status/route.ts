@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     select: { id: true, localTaskId: true, providerTaskId: true, status: true, resultUrlsJson: true, error: true, createdAt: true, updatedAt: true },
   });
   if (!task) return NextResponse.json({ error: "未找到该任务。" }, { status: 404 });
-  if (["succeeded", "saved", "failed"].includes(task.status)) {
+  if (["saved", "failed"].includes(task.status)) {
     return NextResponse.json({ task: { ...task, resultUrls: task.resultUrlsJson ? JSON.parse(task.resultUrlsJson) : [] } });
   }
 

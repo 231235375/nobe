@@ -11,7 +11,7 @@ async function removeLocalImageFiles(userId: string, ids: string[]) {
   for (const id of ids) {
     try {
       const names = await readdir(directory);
-      const matches = names.filter((name) => name === `${id}-result.png` || name.startsWith(`${id}-source.`));
+      const matches = names.filter((name) => name.startsWith(`${id}-`));
       await Promise.all(matches.map((name) => unlink(path.join(directory, name)).catch(() => undefined)));
     } catch {
       // Missing files are already deleted; history cleanup should still complete.
@@ -29,9 +29,22 @@ export async function GET() {
       where: { userId: session.user.id, createdAt: { gt: cutoff } },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json({
-      images: images.map((image) => ({ ...image, expiresAt: getImageExpiresAt(image.createdAt).toISOString() })),
-    });
+    const directory = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
+    const imagesWithLayers = await Promise.all(images.map(async (image) => {
+      let layerFiles: string[] = [];
+      try {
+        layerFiles = (await readdir(directory)).filter((name) => new RegExp(`^${image.id}-layer-\\d+\\.`).test(name));
+      } catch {
+        // A missing local directory is handled as an empty layer list.
+      }
+      layerFiles.sort((a, b) => Number(a.match(/-layer-(\\d+)\\./)?.[1] || 0) - Number(b.match(/-layer-(\\d+)\\./)?.[1] || 0));
+      const layers = [
+        { url: image.resultUrl, label: "图层 1" },
+        ...layerFiles.map((name) => ({ url: `/api/images/${image.id}?variant=layer&index=${Number(name.match(/-layer-(\\d+)\\./)?.[1])}`, label: `图层 ${Number(name.match(/-layer-(\\d+)\\./)?.[1]) + 1}` })),
+      ];
+      return { ...image, layers: layers.length > 1 ? layers : [], expiresAt: getImageExpiresAt(image.createdAt).toISOString() };
+    }));
+    return NextResponse.json({ images: imagesWithLayers });
   } catch (error) {
     console.error("Failed to fetch image history:", error);
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

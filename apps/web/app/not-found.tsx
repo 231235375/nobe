@@ -96,7 +96,7 @@ export default function NotFound() {
         </section>
       </main>
 
-      <Footer alwaysShow showOnMobile />
+      <Footer showFriendLinks={false} alwaysShow showOnMobile />
     </div>
   );
 }

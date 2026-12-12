@@ -434,7 +434,7 @@ export default function App() {
 
       <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-8 py-5 md:py-7">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
-          {(state === "idle" || (selectedEngine === "nano" && ["processing", "done", "error"].includes(state))) && (
+          {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
             <div className="flex flex-col items-stretch gap-5 w-full max-w-4xl md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">

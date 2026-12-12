@@ -408,6 +408,16 @@ export default function App() {
                   </div>
 
                   <div className="space-y-2">
+                    <label className="text-sm font-medium">上传图片</label>
+                    <FileSelector
+                      filesListRef={filesListRef}
+                      setState={setState}
+                      showContinue={false}
+                      className="w-full"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
                     <label htmlFor="nano-prompt" className="text-sm font-medium">自定义描述词</label>
                     <textarea
                       id="nano-prompt"
@@ -466,13 +476,17 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t pt-4">
-                    <p className="text-xs leading-relaxed text-muted-foreground">选择图片后将通过 Nano Banana 3 处理，费用按上方显示的积分扣除。</p>
-                    <FileSelector
-                      filesListRef={filesListRef}
-                      setState={setState}
-                      className="w-full sm:w-auto"
-                    />
+                  <div className="flex flex-col gap-3 border-t pt-4">
+                    <p className="text-xs leading-relaxed text-muted-foreground">确认图片、描述词及输出参数后开始处理；费用按上方显示的积分扣除。</p>
+                    <Button
+                      type="button"
+                      className="w-full sm:w-auto sm:min-w-40 sm:self-end"
+                      disabled={filesListRef.current.length === 0}
+                      onClick={() => setState("processing")}
+                    >
+                      <IconSparkles size={17} />
+                      确认并开始处理
+                    </Button>
                   </div>
                 </div>
               )}

@@ -86,6 +86,8 @@ export default function App() {
   const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
+  const [nanoCustomPrompt, setNanoCustomPrompt] = useState("");
+  const [isNanoPromptFocused, setIsNanoPromptFocused] = useState(false);
   const [nanoFileCount, setNanoFileCount] = useState(0);
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
 
@@ -209,9 +211,7 @@ export default function App() {
             ? `请完整保留以下细节：${selectedDetails.join("、")}。`
             : "";
           form.append("mode", nanoMode);
-          form.append("prompt", nanoMode === "layers"
-            ? "请将图片中的主要视觉元素进行专业图层拆分。识别并分离每一个独立的前景对象、人物、物品、文字、装饰元素及可独立编辑的部分，每个元素分别输出为一张独立的 PNG 透明背景图层。保持每个图层在原图中的位置、尺寸、比例、颜色、纹理和细节，不要重新设计、裁剪或改变元素。不同元素不要合并到同一图层，背景不需要单独输出，图层之间应便于在图像编辑软件中按原位置叠加还原原图。"
-            : `请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。${detailPrompt}`);
+          form.append("prompt", nanoCustomPrompt.trim());
           form.append("imageSize", nanoImageSize);
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
@@ -465,6 +465,24 @@ export default function App() {
                     </div>
                     {nanoMode === "layers" && <p className="text-xs leading-relaxed text-muted-foreground">系统会尝试将画面中的独立元素分别输出为透明 PNG。拆分数量由模型判断，复杂画面可能无法完全分离；每次任务按一次调用扣除积分。</p>}
                   </div>
+                  <div className="space-y-2">
+                    <label htmlFor="nano-custom-prompt" className="text-sm font-medium">描述词（选填）</label>
+                    <textarea
+                      id="nano-custom-prompt"
+                      value={nanoCustomPrompt}
+                      onChange={(event) => setNanoCustomPrompt(event.target.value)}
+                      onFocus={() => setIsNanoPromptFocused(true)}
+                      onBlur={() => setIsNanoPromptFocused(false)}
+                      placeholder={isNanoPromptFocused ? "" : nanoMode === "layers"
+                        ? "例如：请将人物、汽车、文字和装饰元素分别拆分为独立图层，每个图层输出透明 PNG，并保持原图中的位置和比例。"
+                        : "例如：请保留人物的发丝、衣物边缘和透明饰品，移除背景，不要改变主体的任何细节。"}
+                      rows={3}
+                      maxLength={4000}
+                      className="w-full resize-y rounded-xl border bg-background px-3 py-2.5 text-sm leading-6 outline-none transition placeholder:text-muted-foreground/70 focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
+                    />
+                    <p className="text-xs text-muted-foreground">可填写希望 AI 特别处理的内容；留空时将使用系统默认指令。</p>
+                  </div>
+
 
                   <div className="space-y-2">
                     <label htmlFor="nano-image-size" className="text-sm font-medium">输出尺寸</label>

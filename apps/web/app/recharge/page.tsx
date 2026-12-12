@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import SiteHeader from "@/components/SiteHeader";
 import Footer from "@/components/Footer";
-import { IconCreditCard, IconSparkles, IconArrowLeft } from "@tabler/icons-react";
+import { IconCreditCard, IconSparkles } from "@tabler/icons-react";
+import { Button } from "@workspace/ui/components/button";
 
 type RechargePackage = { id: string; name: string; priceCents: number; points: number; bonusPoints: number; description: string };
 
@@ -49,7 +50,7 @@ export default function RechargePage() {
     <SiteHeader />
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 md:py-14">
       <div className="mb-8">
-        <Link href="/workspace" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition hover:text-foreground"><IconArrowLeft size={16}/>返回工作台</Link>
+        <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/workspace" />} nativeButton={false}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>返回工作台</Button>
         <div className="mt-5 flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary"><IconCreditCard size={22}/></span><div><h1 className="text-2xl font-bold tracking-tight">积分充值</h1><p className="mt-1 text-sm text-muted-foreground">选择适合你的积分套餐，解锁更多 AI 图像处理次数。</p></div></div>
       </div>
       {loading ? <div className="rounded-2xl border p-10 text-center text-sm text-muted-foreground">正在加载套餐…</div> : packages.length === 0 ? (

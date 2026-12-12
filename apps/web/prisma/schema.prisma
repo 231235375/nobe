@@ -165,6 +165,7 @@ model SiteSetting {
   logoUrl     String?
   photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?
+  grsaiApiKeyEncrypted String?
   pointsPerImage Int @default(1)
   briaPointsCost Int @default(1)
   nanoPointsCost Int @default(1)

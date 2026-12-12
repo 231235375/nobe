@@ -16,7 +16,7 @@ export default function SiteHeader() {
   const { t } = useLanguage();
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/85 px-3 py-2 backdrop-blur-md sm:px-6 md:px-10 md:py-3">
+    <header className="sticky top-0 z-[100] w-full border-b bg-background/85 px-3 py-2 backdrop-blur-md sm:px-6 md:px-10 md:py-3">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
         <Link href="/" aria-label="Nobe 首页" className="flex shrink-0 items-center gap-2 hover:opacity-90">
           <SiteLogo />

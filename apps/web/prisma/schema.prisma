@@ -182,6 +182,8 @@ model SiteSetting {
   paymentPackagesJson String @default("[]")
   alipayOfficialEnabled Boolean @default(false)
   alipayOfficialAppId String?
+  alipayOfficialPrivateKeyEncrypted String?
+  alipayOfficialPublicKey String?
   alipayOfficialGateway String @default("https://openapi.alipay.com/gateway.do")
   alipayOfficialNotifyUrl String?
   alipayOfficialReturnUrl String?

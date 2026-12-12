@@ -19,6 +19,7 @@ export default function FileSelector({
   filesListRef,
   setState,
   showContinue = true,
+  onFilesChange,
 }: {
   className?: string;
   filesListRef: {
@@ -26,6 +27,7 @@ export default function FileSelector({
   };
   setState: (value: State) => void;
   showContinue?: boolean;
+  onFilesChange?: (count: number) => void;
 }) {
   const { t } = useLanguage();
   const [
@@ -48,10 +50,12 @@ export default function FileSelector({
   });
 
   useEffect(() => {
-    filesListRef.current = files
+    const selectedFiles = files
       .map((f) => f.file)
       .filter((file): file is File => file instanceof File);
-  }, [files, filesListRef]);
+    filesListRef.current = selectedFiles;
+    onFilesChange?.(selectedFiles.length);
+  }, [files, filesListRef, onFilesChange]);
 
   const handleContinue = () => {
     setState("processing");

@@ -85,7 +85,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
             {surface === "app" && typeof pointsBalance === "number" && (
               <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
                 <span className="font-medium text-muted-foreground">{t("points")}</span>
-                <span className="font-semibold tabular-nums text-primary">{pointsBalance}</span>
+                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">充值</Link></span>
               </div>
             )}
             <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">

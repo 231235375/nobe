@@ -121,6 +121,9 @@ export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
+  const apiSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaApiEnabled: true } });
+  if (apiSettings?.briaApiEnabled === false) return NextResponse.json({ error: "Bria RMBG 3.0 当前暂未开放使用。" }, { status: 403 });
+
   const apiKey = await getBriaApiKey();
   if (!apiKey) return NextResponse.json({ error: "Image processing is not configured yet." }, { status: 503 });
 

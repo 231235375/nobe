@@ -145,6 +145,7 @@ export async function POST(request: NextRequest) {
   const resultPaths: string[] = [];
   let chargedPoints = 0;
   let doNotRefundOnTimeout = false;
+  let submissionStarted = false;
   let providerAccepted = false;
   let providerFailed = false;
   let taskId: string | undefined;
@@ -216,6 +217,7 @@ export async function POST(request: NextRequest) {
     const imageBuffer = Buffer.from(await file.arrayBuffer());
     const imageBase64 = imageBuffer.toString("base64");
     const mimeType = file.type;
+    submissionStarted = true;
     const submitResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -227,7 +229,7 @@ export async function POST(request: NextRequest) {
         imageSize,
         replyType: "json",
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(120000),
       cache: "no-store",
     });
 
@@ -259,7 +261,7 @@ export async function POST(request: NextRequest) {
 
     if (resultUrls.length === 0 && submission?.id) {
       const requestId = submission.id;
-      const deadline = Date.now() + 480000;
+      const deadline = Date.now() + 390000;
       let completed = false;
 
       while (Date.now() < deadline) {
@@ -359,7 +361,9 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    if (sourcePath) await unlink(sourcePath).catch(() => undefined);
+    const ambiguousSubmissionTimeout = submissionStarted && !providerAccepted && error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    if (ambiguousSubmissionTimeout) doNotRefundOnTimeout = true;
+    if (sourcePath && !ambiguousSubmissionTimeout) await unlink(sourcePath).catch(() => undefined);
     await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
     if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout && (!providerAccepted || providerFailed)) {
       try {

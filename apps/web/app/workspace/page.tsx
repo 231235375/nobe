@@ -82,6 +82,7 @@ export default function App() {
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
   const [nanoPrompt, setNanoPrompt] = useState("Precisely remove the background. Preserve the subject, fine edges, and all original details.");
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
+  const [nanoFileCount, setNanoFileCount] = useState(0);
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
 
   const { data: session, isPending } = authClient.useSession();
@@ -413,6 +414,7 @@ export default function App() {
                       filesListRef={filesListRef}
                       setState={setState}
                       showContinue={false}
+                      onFilesChange={setNanoFileCount}
                       className="w-full"
                     />
                   </div>
@@ -481,7 +483,7 @@ export default function App() {
                     <Button
                       type="button"
                       className="w-full sm:w-auto sm:min-w-40 sm:self-end"
-                      disabled={filesListRef.current.length === 0}
+                      disabled={nanoFileCount === 0}
                       onClick={() => setState("processing")}
                     >
                       <IconSparkles size={17} />

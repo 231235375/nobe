@@ -263,7 +263,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full max-w-full px-4 sm:px-6 xl:px-8 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md md:[&_*]:font-sans">
+      <header className="sticky top-0 z-[100] w-full max-w-full px-4 sm:px-6 xl:px-8 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link

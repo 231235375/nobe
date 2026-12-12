@@ -59,7 +59,7 @@ export async function GET(
       contentType = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : ext === ".heic" ? "image/heic" : "image/jpeg";
     }
 
-    return new NextResponse(bytes, {
+    return new NextResponse(new Uint8Array(bytes), {
       headers: {
         "Content-Type": contentType,
         "Content-Length": String(bytes.length),

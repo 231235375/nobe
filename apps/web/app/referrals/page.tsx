@@ -25,7 +25,7 @@ export default function ReferralsPage() {
     <main className="min-h-screen bg-muted/30">
       <SiteHeader />
       <div className="mx-auto w-full max-w-3xl p-5 md:p-10">
-        <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/app" />} nativeButton={false}>
+        <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/workspace" />} nativeButton={false}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5" />
             <path d="m12 19-7-7 7-7" />

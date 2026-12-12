@@ -11,7 +11,7 @@ import { getImageExpiresAt } from "@/lib/image-retention";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
-export const maxDuration = 180;
+export const maxDuration = 600;
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -144,6 +144,7 @@ export async function POST(request: NextRequest) {
   let sourcePath: string | undefined;
   const resultPaths: string[] = [];
   let chargedPoints = 0;
+  let doNotRefundOnTimeout = false;
   let taskId: string | undefined;
   const apiModel = "nano_banana_3";
 
@@ -242,7 +243,7 @@ export async function POST(request: NextRequest) {
 
     if (resultUrls.length === 0 && submission?.id) {
       const requestId = submission.id;
-      const deadline = Date.now() + 110000;
+      const deadline = Date.now() + 480000;
       let completed = false;
 
       while (Date.now() < deadline) {
@@ -281,7 +282,10 @@ export async function POST(request: NextRequest) {
         }
       }
 
-      if (!completed) throw new ProcessError("Nano Banana 3 processing timed out. Your point will be refunded.", 504);
+      if (!completed) {
+        doNotRefundOnTimeout = true;
+        throw new ProcessError("Nano Banana 3 仍在处理中，等待时间较长。为避免重复扣费，本次不会自动退还积分；请稍后查看处理记录或联系管理员核查任务状态。", 504);
+      }
     }
 
     if (resultUrls.length === 0 || resultUrls.length > 20 || resultUrls.some((url) => !url.startsWith("https://"))) {
@@ -343,7 +347,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (sourcePath) await unlink(sourcePath).catch(() => undefined);
     await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
-    if (chargedPoints > 0 && taskId) {
+    if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout) {
       try {
         await refundPoints(session.user.id, taskId, chargedPoints, apiModel);
       } catch (refundError) {

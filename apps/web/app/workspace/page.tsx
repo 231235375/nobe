@@ -71,6 +71,8 @@ export default function App() {
   const [pointsBalance, setPointsBalance] = useState(0);
   const [briaPointsCost, setBriaPointsCost] = useState(1);
   const [nanoPointsCost, setNanoPointsCost] = useState(1);
+  const [briaApiEnabled, setBriaApiEnabled] = useState(true);
+  const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
@@ -107,6 +109,11 @@ export default function App() {
       setPointsBalance(balance);
       setBriaPointsCost(Math.max(0, Number(res.data.briaPointsCost ?? res.data.pointsPerImage ?? 1)));
       setNanoPointsCost(Math.max(0, Number(res.data.nanoPointsCost ?? 1)));
+      const briaEnabled = res.data.briaApiEnabled !== false;
+      const nanoEnabled = res.data.nanoApiEnabled !== false;
+      setBriaApiEnabled(briaEnabled);
+      setNanoApiEnabled(nanoEnabled);
+      setSelectedEngine((current) => current === "bria" && !briaEnabled && nanoEnabled ? "nano" : current === "nano" && !nanoEnabled && briaEnabled ? "bria" : current);
       setBriaDisplayName(typeof res.data.briaDisplayName === "string" ? res.data.briaDisplayName : "Bria RMBG 3.0");
       setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
@@ -334,8 +341,9 @@ export default function App() {
                 
               </div>
 
+              {(briaApiEnabled || nanoApiEnabled) ? (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 w-full">
-                <button
+                {briaApiEnabled && <button
                   type="button"
                   onClick={() => setSelectedEngine("bria")}
                   aria-pressed={selectedEngine === "bria"}
@@ -360,9 +368,9 @@ export default function App() {
                     <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-400">可用</span>
                     <span>自动处理</span>
                   </div>
-                </button>
+                </button>}
 
-                <button
+                {nanoApiEnabled && <button
                   type="button"
                   onClick={() => setSelectedEngine("nano")}
                   aria-pressed={selectedEngine === "nano"}
@@ -387,10 +395,15 @@ export default function App() {
                     <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">可用</span>
                     <span>自定义提示词 · 细节保留</span>
                   </div>
-                </button>
+                </button>}
               </div>
+              ) : (
+                <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+                  当前暂无开放的图像处理 API，请稍后再来。
+                </div>
+              )}
 
-              {selectedEngine === "bria" ? (
+              {(selectedEngine === "bria" && briaApiEnabled) || (!nanoApiEnabled && briaApiEnabled) ? (
                 <div className="flex flex-col items-center gap-3 w-full rounded-xl border border-dashed border-primary/25 bg-card/55 p-3 sm:p-4">
                   <FileSelector
                     filesListRef={filesListRef}
@@ -399,7 +412,7 @@ export default function App() {
                   />
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
-              ) : (
+              ) : nanoApiEnabled ? (
                 <div className="w-full rounded-xl border border-primary/15 bg-card/80 p-4 shadow-lg shadow-primary/[0.03] backdrop-blur sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>

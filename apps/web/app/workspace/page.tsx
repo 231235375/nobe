@@ -61,7 +61,7 @@ export default function App() {
   const filesListRef = useRef<File[]>([]);
 
   const [processedImages, setProcessedImages] = useState<
-    { src: string; originalSrc?: string; originalName: string; expiresAt: string }[]
+    { src: string; originalSrc?: string; originalName: string; expiresAt: string; label?: string }[]
   >([]);
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
@@ -84,6 +84,7 @@ export default function App() {
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
   const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
+  const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
   const [nanoFileCount, setNanoFileCount] = useState(0);
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
 
@@ -181,7 +182,7 @@ export default function App() {
     setUploadProgress(0);
     setTotalUploadCount(files.length);
     setCurrentUploadIndex(1);
-    const completed: { src: string; originalSrc?: string; originalName: string; expiresAt: string }[] = [];
+    const completed: { src: string; originalSrc?: string; originalName: string; expiresAt: string; label?: string }[] = [];
 
     try {
       for (let i = 0; i < files.length; i++) {
@@ -206,7 +207,10 @@ export default function App() {
           const detailPrompt = selectedDetails.length
             ? `请完整保留以下细节：${selectedDetails.join("、")}。`
             : "";
-          form.append("prompt", `请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。${detailPrompt}`);
+          form.append("mode", nanoMode);
+          form.append("prompt", nanoMode === "layers"
+            ? "请将图片中的主要视觉元素进行专业图层拆分。识别并分离每一个独立的前景对象、人物、物品、文字、装饰元素及可独立编辑的部分，每个元素分别输出为一张独立的 PNG 透明背景图层。保持每个图层在原图中的位置、尺寸、比例、颜色、纹理和细节，不要重新设计、裁剪或改变元素。不同元素不要合并到同一图层，背景不需要单独输出，图层之间应便于在图像编辑软件中按原位置叠加还原原图。"
+            : `请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。${detailPrompt}`);
           form.append("imageSize", nanoImageSize);
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
@@ -222,7 +226,14 @@ export default function App() {
 
         const image = response.data.image;
         if (!image?.resultUrl) throw new Error("The processing service returned no image.");
-        completed.push({ src: image.resultUrl, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt: image.expiresAt || new Date(new Date(image.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString() });
+        const expiresAt = image.expiresAt || new Date(new Date(image.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+        if (selectedEngine === "nano" && nanoMode === "layers" && Array.isArray(image.layers) && image.layers.length > 0) {
+          image.layers.forEach((layer: { url: string; label?: string }, index: number) => {
+            completed.push({ src: layer.url, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt, label: layer.label || `图层 ${index + 1}` });
+          });
+        } else {
+          completed.push({ src: image.resultUrl, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt });
+        }
         setProcessedImages([...completed]);
       }
 
@@ -440,6 +451,21 @@ export default function App() {
                   </div>
 
                   <div className="space-y-2">
+                    <label className="text-sm font-medium">处理模式</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => setNanoMode("background")} aria-pressed={nanoMode === "background"} className={cn("rounded-xl border px-3 py-3 text-left transition", nanoMode === "background" ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background hover:bg-muted/40")}>
+                        <span className="block text-sm font-semibold">智能抠图</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">移除背景，保留完整主体</span>
+                      </button>
+                      <button type="button" onClick={() => setNanoMode("layers")} aria-pressed={nanoMode === "layers"} className={cn("rounded-xl border px-3 py-3 text-left transition", nanoMode === "layers" ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background hover:bg-muted/40")}>
+                        <span className="block text-sm font-semibold">图层拆分</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">将独立元素拆成透明图层</span>
+                      </button>
+                    </div>
+                    {nanoMode === "layers" && <p className="text-xs leading-relaxed text-muted-foreground">系统会尝试将画面中的独立元素分别输出为透明 PNG。拆分数量由模型判断，复杂画面可能无法完全分离；每次任务按一次调用扣除积分。</p>}
+                  </div>
+
+                  <div className="space-y-2">
                     <label htmlFor="nano-image-size" className="text-sm font-medium">输出尺寸</label>
                     <select
                       id="nano-image-size"
@@ -454,7 +480,7 @@ export default function App() {
                     <p className="text-xs text-muted-foreground">可根据图片用途选择输出尺寸，尺寸越高通常处理成本和耗时也越高。</p>
                   </div>
 
-                  <div className="space-y-3">
+                  {nanoMode === "background" && <div className="space-y-3">
                     <div>
                       <h4 className="text-sm font-medium">精细细节保留</h4>
                       <p className="mt-1 text-xs text-muted-foreground">选择需要完整保留的细节。</p>
@@ -482,10 +508,10 @@ export default function App() {
                         </label>
                       ))}
                     </div>
-                  </div>
+                  </div>}
 
                   <div className="flex flex-col gap-3 border-t pt-4">
-                    <p className="text-xs leading-relaxed text-muted-foreground">确认图片、描述词及输出参数后开始处理；费用按上方显示的积分扣除。</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">确认图片、处理模式及输出参数后开始处理；费用按上方显示的积分扣除。</p>
                     <Button
                       type="button"
                       className="w-full sm:w-auto sm:min-w-40 sm:self-end"
@@ -557,12 +583,12 @@ export default function App() {
                         : "896px",
                 }}
               >
-                {processedImages.map(({ src, originalSrc, originalName, expiresAt }) => (
+                {processedImages.map(({ src, originalSrc, originalName, expiresAt, label }) => (
                   <ProcessedImageCard
                     key={src}
                     src={src}
                     originalSrc={originalSrc}
-                    originalName={originalName}
+                    originalName={label ? `${originalName} · ${label}` : originalName}
                     expiresAt={expiresAt}
                   />
                 ))}

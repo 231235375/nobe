@@ -29,9 +29,10 @@ export async function GET(
 
   try {
     const directory = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
+    const files = await readdir(directory);
     const filename = variant === "result"
-      ? `${id}-result.png`
-      : (await readdir(directory)).find((name) => name.startsWith(`${id}-source.`));
+      ? files.find((name) => name.startsWith(`${id}-result.`))
+      : files.find((name) => name.startsWith(`${id}-source.`));
     if (!filename) return NextResponse.json({ error: "Image file not found" }, { status: 404 });
 
     const filePath = path.join(directory, filename);

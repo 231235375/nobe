@@ -18,12 +18,14 @@ export default function FileSelector({
   className,
   filesListRef,
   setState,
+  showContinue = true,
 }: {
   className?: string;
   filesListRef: {
     current: File[];
   };
   setState: (value: State) => void;
+  showContinue?: boolean;
 }) {
   const { t } = useLanguage();
   const [
@@ -174,15 +176,17 @@ export default function FileSelector({
                 <span>{t("removeAll")}</span>
               </Button>
 
-              <Button
-                size="sm"
-                variant="default"
-                className="leading-tight hover:cursor-pointer"
-                onClick={handleContinue}
-              >
-                <span>{t("continue")}</span>
-                <IconArrowNarrowRight className="size-4" aria-hidden="true" />
-              </Button>
+              {showContinue && (
+                <Button
+                  size="sm"
+                  variant="default"
+                  className="leading-tight hover:cursor-pointer"
+                  onClick={handleContinue}
+                >
+                  <span>{t("continue")}</span>
+                  <IconArrowNarrowRight className="size-4" aria-hidden="true" />
+                </Button>
+              )}
             </div>
           )}
         </div>

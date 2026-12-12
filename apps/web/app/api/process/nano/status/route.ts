@@ -83,7 +83,9 @@ export async function GET(request: NextRequest) {
         if (ossConfig) {
           if (sourceName) {
             sourceStorageKey = buildOssImageKey(session.user.id, imageId, sourceName.slice(imageId.length + 1), ossConfig.pathPrefix);
-            await uploadOssObject(sourceStorageKey, await readFile(path.join(userDir, sourceName)), "application/octet-stream");
+            const sourceExt = path.extname(sourceName).toLowerCase();
+            const sourceContentType = sourceExt === ".png" ? "image/png" : sourceExt === ".webp" ? "image/webp" : sourceExt === ".heic" ? "image/heic" : "image/jpeg";
+            await uploadOssObject(sourceStorageKey, await readFile(path.join(userDir, sourceName)), sourceContentType);
           }
           for (let index = 0; index < savedPaths.length; index++) {
             const output = savedPaths[index];

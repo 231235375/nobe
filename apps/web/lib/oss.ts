@@ -56,8 +56,9 @@ function objectUrl(config: OssConfig, key: string) {
   const endpointText = config.endpoint!.trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
   const endpoint = new URL("https://" + endpointText);
   const host = endpoint.hostname.startsWith(config.bucket + ".") ? endpoint.hostname : config.bucket + "." + endpoint.hostname;
+  const port = endpoint.port ? ":" + endpoint.port : "";
   const encodedKey = key.split("/").map(encodeURIComponent).join("/");
-  return { url: new URL("https://" + host + endpoint.port.replace(/^$/, "") + "/" + encodedKey), host, resource: "/" + config.bucket + "/" + key };
+  return { url: new URL("https://" + host + port + "/" + encodedKey), host, resource: "/" + config.bucket + "/" + key };
 }
 
 function authorization(config: OssConfig, method: string, key: string, contentType = "", extraHeaders: Record<string, string> = {}) {

@@ -3,6 +3,9 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getGrsAIApiKey } from "@/lib/grsai";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { getImageExpiresAt } from "@/lib/image-retention";
 
 export const runtime = "nodejs";
 
@@ -45,11 +48,60 @@ export async function GET(request: NextRequest) {
     const resultUrls = (result.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
     const failed = ["failed", "error", "cancelled"].includes(status);
     const completed = status === "succeeded" && resultUrls.length > 0;
+    if (completed) {
+      const imageId = task.localTaskId.replace(/^nano_/, "");
+      const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
+      await mkdir(userDir, { recursive: true });
+      const savedPaths: string[] = [];
+      try {
+        for (let index = 0; index < resultUrls.length; index++) {
+          const url = resultUrls[index];
+          if (!url) throw new Error("GrsAI result URL missing");
+          const imageResponse = await fetch(url, { signal: AbortSignal.timeout(30000), cache: "no-store" });
+          if (!imageResponse.ok) throw new Error("Unable to download GrsAI result");
+          const buffer = Buffer.from(await imageResponse.arrayBuffer());
+          const png = buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+          const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+          const webp = buffer.length >= 12 && buffer.toString("ascii",0,4) === "RIFF" && buffer.toString("ascii",8,12) === "WEBP";
+          if (!png && !jpeg && !webp) throw new Error("GrsAI returned an unsupported image format");
+          const ext = png ? ".png" : webp ? ".webp" : ".jpg";
+          const output = path.join(userDir, index === 0 ? `${imageId}-result${ext}` : `${imageId}-layer-${index}${ext}`);
+          await writeFile(output, buffer, { flag: "wx" }).catch(async (error: NodeJS.ErrnoException) => {
+            if (error.code !== "EEXIST") throw error;
+          });
+          savedPaths.push(output);
+        }
+        const sourceNames = await import("node:fs/promises").then(({ readdir }) => readdir(userDir));
+        const hasSource = sourceNames.some((name) => name.startsWith(`${imageId}-source.`));
+        const resultUrl = `/api/images/${imageId}?variant=result`;
+        await prisma.processedImage.upsert({
+          where: { userId_taskId: { userId: session.user.id, taskId: task.localTaskId } },
+          create: {
+            id: imageId,
+            taskId: task.localTaskId,
+            apiModel: "nano_banana_3",
+            userId: session.user.id,
+            originalName: "Nano Banana 3",
+            sourceUrl: hasSource ? `/api/images/${imageId}?variant=source` : resultUrl,
+            resultUrl,
+          },
+          update: {},
+        });
+        const updated = await prisma.nanoProcessingTask.update({
+          where: { id: task.id },
+          data: { status: "saved", resultUrlsJson: JSON.stringify(resultUrls), error: null },
+          select: { id: true, localTaskId: true, providerTaskId: true, status: true, resultUrlsJson: true, error: true, createdAt: true, updatedAt: true },
+        });
+        return NextResponse.json({ task: { ...updated, resultUrls: updated.resultUrlsJson ? JSON.parse(updated.resultUrlsJson) : [], historySaved: true } });
+      } catch (saveError) {
+        console.error("Failed to persist recovered Nano result:", saveError);
+        return NextResponse.json({ task: { ...task, status: "succeeded", resultUrls, historySaved: false }, warning: "任务已完成，但结果保存暂时失败；请稍后重试查询。" });
+      }
+    }
     const updated = await prisma.nanoProcessingTask.update({
       where: { id: task.id },
       data: {
-        status: completed ? "succeeded" : failed ? "failed" : "processing",
-        resultUrlsJson: completed ? JSON.stringify(resultUrls) : undefined,
+        status: failed ? "failed" : "processing",
         error: failed ? (typeof result.error === "string" ? result.error : result.error?.message || status).slice(0, 1000) : null,
       },
       select: { id: true, localTaskId: true, providerTaskId: true, status: true, resultUrlsJson: true, error: true, createdAt: true, updatedAt: true },

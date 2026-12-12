@@ -19,6 +19,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
   processedImages ProcessedImage[]
+  nanoProcessingTasks NanoProcessingTask[]
   role          String    @default("user")
   banned        Boolean   @default(false)
   banReason     String?
@@ -238,4 +239,22 @@ model Announcement {
   updatedAt   DateTime @updatedAt
   @@index([active, startsAt, endsAt])
   @@map("announcement")
+}
+
+
+model NanoProcessingTask {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localTaskId    String
+  providerTaskId String   @unique
+  status         String   @default("processing")
+  resultUrlsJson String?
+  error          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, localTaskId])
+  @@index([userId, status, createdAt])
+  @@map("nano_processing_task")
 }

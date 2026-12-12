@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { getGrsaiApiKey } from "@/lib/grsai";
+import { getGrsAIApiKey } from "@/lib/grsai";
 import { mkdir, writeFile, unlink } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const apiKey = await getGrsaiApiKey();
+  const apiKey = await getGrsAIApiKey();
   if (!apiKey) return NextResponse.json({ error: "Image processing is not configured yet." }, { status: 503 });
 
   try {

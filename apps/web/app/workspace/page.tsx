@@ -3,7 +3,7 @@
 import axios from "axios";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 import AvatarDropdown from "@/components/AvatarDropdown";
@@ -67,6 +67,7 @@ export default function App() {
 
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [processingError, setProcessingError] = useState("");
+  const errorScrollPositionRef = useRef<number | null>(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [pointsBalance, setPointsBalance] = useState(0);
@@ -180,6 +181,13 @@ export default function App() {
       setIsDeletingAll(false);
     }
   };
+
+  useLayoutEffect(() => {
+    if (state !== "error" || errorScrollPositionRef.current === null) return;
+    const scrollY = errorScrollPositionRef.current;
+    window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
+    errorScrollPositionRef.current = null;
+  }, [state]);
 
   const uploadFiles = async (files: File[]) => {
     setIsUploading(true);
@@ -296,6 +304,7 @@ export default function App() {
                   return;
                 }
                 if (task?.status === "failed") {
+                  errorScrollPositionRef.current = window.scrollY;
                   setProcessingError("GrsAI 已确认任务失败，请联系管理员核查本次积分。");
                   setShowNanoTimeout(false);
                   setProcessingState(null);
@@ -313,6 +322,7 @@ export default function App() {
           setProcessingState(null);
           setState("idle");
         } else {
+          errorScrollPositionRef.current = window.scrollY;
           const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
           setProcessingError(typeof message === "string" ? message : t("errorTitle"));
           setState("error");
@@ -376,6 +386,7 @@ export default function App() {
           await uploadFiles(filesListRef.current);
         } catch (error) {
           console.error(error);
+          errorScrollPositionRef.current = window.scrollY;
           setState("error");
         }
       };

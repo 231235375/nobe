@@ -8,6 +8,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { getImageExpiresAt } from "@/lib/image-retention";
+import { getOssConfig, uploadOssObject, buildOssImageKey } from "@/lib/oss";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
@@ -331,6 +332,25 @@ export async function POST(request: NextRequest) {
       resultPaths.push(outputPath);
     }
 
+    let sourceStorageKey: string | null = null;
+    let resultStorageKey: string | null = null;
+    const layerStorageKeys: string[] = [];
+    const ossConfig = await getOssConfig();
+    if (ossConfig) {
+      sourceStorageKey = buildOssImageKey(session.user.id, imageId, "source" + extensionFor(file), ossConfig.pathPrefix);
+      resultStorageKey = buildOssImageKey(session.user.id, imageId, "result" + path.extname(resultPaths[0] || ".png"), ossConfig.pathPrefix);
+      await uploadOssObject(sourceStorageKey, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
+      for (let index = 0; index < resultPaths.length; index++) {
+        const outputPath = resultPaths[index];
+        if (!outputPath) continue;
+        const bytes = await readFile(outputPath);
+        const ext = path.extname(outputPath);
+        const key = index === 0 ? resultStorageKey : buildOssImageKey(session.user.id, imageId, "layer-" + index + ext, ossConfig.pathPrefix);
+        await uploadOssObject(key, bytes, ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : "image/jpeg");
+        if (index > 0) layerStorageKeys.push(key);
+      }
+    }
+
     const image = await prisma.$transaction(async (tx) => {
       const savedImage = await tx.processedImage.create({
         data: {
@@ -341,12 +361,20 @@ export async function POST(request: NextRequest) {
           originalName: file.name.slice(0, 255),
           sourceUrl: `/api/images/${imageId}?variant=source`,
           resultUrl: `/api/images/${imageId}?variant=result`,
+          sourceStorageKey,
+          resultStorageKey,
+          layerStorageKeysJson: layerStorageKeys.length ? JSON.stringify(layerStorageKeys) : null,
         },
       });
       await rewardReferralAfterFirstSuccessfulProcess(tx, session.user.id);
       return savedImage;
     });
 
+    if (ossConfig) {
+      if (sourcePath) await unlink(sourcePath).catch(() => undefined);
+      await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
+      sourcePath = undefined; resultPaths.length = 0;
+    }
     if (submission?.id) await prisma.nanoProcessingTask.update({ where: { providerTaskId: submission.id }, data: { status: "saved", resultUrlsJson: JSON.stringify(resultUrls) } });
     return NextResponse.json({
       image: {

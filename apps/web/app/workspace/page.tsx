@@ -82,7 +82,7 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
-  const [nanoPrompt, setNanoPrompt] = useState("Precisely remove the background. Preserve the subject, fine edges, and all original details.");
+  const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
   const [nanoFileCount, setNanoFileCount] = useState(0);
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
@@ -206,7 +206,7 @@ export default function App() {
           const detailPrompt = selectedDetails.length
             ? ` Preserve these details exactly: ${selectedDetails.join(", ")}.`
             : "";
-          form.append("prompt", `${nanoPrompt.trim()}${detailPrompt}`.trim());
+          form.append("prompt", `请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。${detailPrompt}`);
           form.append("imageSize", nanoImageSize);
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
@@ -233,9 +233,16 @@ export default function App() {
     } catch (error) {
       console.error("Image processing failed:", error);
       await fetchPoints();
-      const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
-      setProcessingError(typeof message === "string" ? message : t("errorTitle"));
-      setState("error");
+      if (axios.isAxiosError(error) && error.response?.status === 402) {
+        setShowInsufficientPoints(true);
+        setProcessingError("");
+        setProcessingState(null);
+        setState("idle");
+      } else {
+        const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
+        setProcessingError(typeof message === "string" ? message : t("errorTitle"));
+        setState("error");
+      }
     } finally {
       setIsUploading(false);
     }
@@ -430,20 +437,6 @@ export default function App() {
                       onFilesChange={setNanoFileCount}
                       className="w-full"
                     />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label htmlFor="nano-prompt" className="text-sm font-medium">自定义描述词</label>
-                    <textarea
-                      id="nano-prompt"
-                      value={nanoPrompt}
-                      onChange={(event) => setNanoPrompt(event.target.value)}
-                      rows={2}
-                      maxLength={1200}
-                      placeholder="描述需要移除的内容，以及必须保留的部分……"
-                      className="w-full resize-y rounded-xl border bg-background px-3 py-3 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
-                    />
-                    <p className="text-right text-xs text-muted-foreground">{nanoPrompt.length}/1200</p>
                   </div>
 
                   <div className="space-y-2">
@@ -652,6 +645,22 @@ export default function App() {
           )}
         </section>
       </main>
+      {showInsufficientPoints && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="insufficient-points-title">
+          <div className="w-full max-w-sm rounded-2xl border bg-background p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600">
+              <IconAlertOctagon size={26} />
+            </div>
+            <h2 id="insufficient-points-title" className="text-lg font-semibold">积分不足</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">当前积分不足以完成本次图片处理，请邀请好友获取积分奖励。</p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <Button variant="outline" className="flex-1" onClick={() => setShowInsufficientPoints(false)}>知道了</Button>
+              <Button className="flex-1" onClick={() => router.push("/referrals")}>邀请好友赚积分</Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Footer showFriendLinks={false} alwaysShow showOnMobile />
     </>
   );

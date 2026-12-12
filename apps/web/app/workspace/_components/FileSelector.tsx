@@ -141,14 +141,22 @@ export default function FileSelector({
                     <span>{formatBytes(file.file.size)}</span>
                     <span> • </span>
                     <span>
-                      {file.file instanceof File
-                        ? new Date(file.file.lastModified).toDateString()
+                      {file.addedAt
+                        ? new Date(file.addedAt).toLocaleDateString(undefined, {
+                            year: "numeric",
+                            month: "2-digit",
+                            day: "2-digit",
+                          })
                         : "Unknown Date"}
                     </span>
                     <span> • </span>
                     <span>
-                      {file.file instanceof File
-                        ? new Date(file.file.lastModified).toTimeString()
+                      {file.addedAt
+                        ? new Date(file.addedAt).toLocaleTimeString(undefined, {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })
                         : "Unknown Time"}
                     </span>
                   </div>

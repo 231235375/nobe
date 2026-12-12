@@ -80,7 +80,7 @@ export async function GET() {
     where: { id: "global" },
     create: { id: "global", pointsPerImage: 1, inviterRewardPoints: 10, inviteeRewardPoints: 5 },
     update: {},
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true },
   });
   return NextResponse.json(settings);
 }
@@ -98,6 +98,8 @@ export async function PUT(request: NextRequest) {
   const nanoDescription = typeof body?.nanoDescription === "string" ? body.nanoDescription.trim() : "AI 精细抠图，支持自定义描述词与蒙版控制。";
   const workspaceUploadHint = typeof body?.workspaceUploadHint === "string" ? body.workspaceUploadHint.trim() : "点击下方区域或拖放图片，开始处理。";
   const workspaceIntroText = typeof body?.workspaceIntroText === "string" ? body.workspaceIntroText.trim() : "专注于精准抠图、保留细节与高品质图像处理的创作空间。";
+  const briaApiEnabled = typeof body?.briaApiEnabled === "boolean" ? body.briaApiEnabled : true;
+  const nanoApiEnabled = typeof body?.nanoApiEnabled === "boolean" ? body.nanoApiEnabled : true;
   const inviterRewardPoints = Number(body?.inviterRewardPoints);
   const inviteeRewardPoints = Number(body?.inviteeRewardPoints);
   if (!Number.isSafeInteger(briaPointsCost) || briaPointsCost < 0 || briaPointsCost > 10000 || !Number.isSafeInteger(nanoPointsCost) || nanoPointsCost < 0 || nanoPointsCost > 10000) {
@@ -112,9 +114,9 @@ export async function PUT(request: NextRequest) {
   }
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, inviterRewardPoints, inviteeRewardPoints },
-    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, inviterRewardPoints, inviteeRewardPoints },
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints },
+    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true },
   });
   return NextResponse.json({ success: true, ...settings });
 }

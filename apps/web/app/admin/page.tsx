@@ -97,6 +97,10 @@ export default function AdminPage() {
   const [packageForm, setPackageForm] = useState({ id: "", name: "", price: "9.90", points: "30", bonusPoints: "0", description: "", sortOrder: "0", active: true });
   const [alipayOfficialEnabled, setAlipayOfficialEnabled] = useState(false);
   const [alipayOfficialAppId, setAlipayOfficialAppId] = useState("");
+  const [alipayOfficialPrivateKey, setAlipayOfficialPrivateKey] = useState("");
+  const [alipayOfficialPrivateKeyConfigured, setAlipayOfficialPrivateKeyConfigured] = useState(false);
+  const [alipayOfficialPublicKey, setAlipayOfficialPublicKey] = useState("");
+  const [alipayOfficialPublicKeyConfigured, setAlipayOfficialPublicKeyConfigured] = useState(false);
   const [alipayOfficialGateway, setAlipayOfficialGateway] = useState("https://openapi.alipay.com/gateway.do");
   const [alipayOfficialNotifyUrl, setAlipayOfficialNotifyUrl] = useState("");
   const [alipayOfficialReturnUrl, setAlipayOfficialReturnUrl] = useState("");
@@ -530,6 +534,9 @@ export default function AdminPage() {
       setPaymentPackages(Array.isArray(result.packages) ? result.packages : []);
       setAlipayOfficialEnabled(result.alipayOfficialEnabled === true);
       setAlipayOfficialAppId(result.alipayOfficialAppId || "");
+      setAlipayOfficialPrivateKeyConfigured(result.alipayOfficialPrivateKeyConfigured === true);
+      setAlipayOfficialPublicKeyConfigured(result.alipayOfficialPublicKeyConfigured === true);
+      setAlipayOfficialPrivateKey(""); setAlipayOfficialPublicKey("");
       setAlipayOfficialGateway(result.alipayOfficialGateway || "https://openapi.alipay.com/gateway.do");
       setAlipayOfficialNotifyUrl(result.alipayOfficialNotifyUrl || "");
       setAlipayOfficialReturnUrl(result.alipayOfficialReturnUrl || "");
@@ -558,11 +565,12 @@ export default function AdminPage() {
     setPaymentBusy(true); setPaymentMessage("");
     try {
       const response = await fetch("/api/admin/payment-settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        packages: paymentPackages, alipayOfficialEnabled, alipayOfficialAppId, alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl,
+        packages: paymentPackages, alipayOfficialEnabled, alipayOfficialAppId, alipayOfficialPrivateKey, alipayOfficialPublicKey, alipayOfficialGateway, alipayOfficialNotifyUrl, alipayOfficialReturnUrl,
       }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存充值设置失败");
       setPaymentPackages(result.packages || paymentPackages);
+      setAlipayOfficialPrivateKey(""); setAlipayOfficialPublicKey("");
       setPaymentMessage("充值套餐与支付预留设置已保存。");
     } catch (error) { setPaymentMessage(error instanceof Error ? error.message : "保存充值设置失败"); }
     finally { setPaymentBusy(false); }
@@ -694,6 +702,8 @@ export default function AdminPage() {
             <h2 className="font-semibold">支付宝官方接口预留</h2><p className="mt-1 text-sm text-muted-foreground">先保存应用基础参数，暂不发起真实支付。应用私钥和支付宝公钥将在正式接入时使用加密配置方式单独添加。</p>
             <div className="mt-4 grid gap-3 md:grid-cols-2">
               <label className="text-sm md:col-span-2">支付宝 AppID<input value={alipayOfficialAppId} onChange={e=>setAlipayOfficialAppId(e.target.value)} placeholder="暂未申请可留空" className={field}/></label>
+              <label className="text-sm md:col-span-2">支付宝应用私钥<textarea rows={4} value={alipayOfficialPrivateKey} onChange={e=>setAlipayOfficialPrivateKey(e.target.value)} placeholder={alipayOfficialPrivateKeyConfigured?"已保存加密私钥；留空表示不修改":"暂未配置，可留空"} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{alipayOfficialPrivateKeyConfigured?"已加密保存，不会回显。":"尚未配置私钥。"}</span></label>
+              <label className="text-sm md:col-span-2">支付宝公钥<textarea rows={4} value={alipayOfficialPublicKey} onChange={e=>setAlipayOfficialPublicKey(e.target.value)} placeholder={alipayOfficialPublicKeyConfigured?"已保存公钥；输入新值可替换":"暂未配置，可留空"} className={field}/><span className="mt-1 block text-xs text-muted-foreground">{alipayOfficialPublicKeyConfigured?"公钥已配置。":"尚未配置公钥。"}</span></label>
               <label className="text-sm md:col-span-2">网关地址<input value={alipayOfficialGateway} onChange={e=>setAlipayOfficialGateway(e.target.value)} className={field}/></label>
               <label className="text-sm">异步通知地址<input value={alipayOfficialNotifyUrl} onChange={e=>setAlipayOfficialNotifyUrl(e.target.value)} placeholder="后续接入时生成" className={field}/></label>
               <label className="text-sm">同步返回地址<input value={alipayOfficialReturnUrl} onChange={e=>setAlipayOfficialReturnUrl(e.target.value)} placeholder="后续接入时生成" className={field}/></label>

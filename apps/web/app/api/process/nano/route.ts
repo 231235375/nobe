@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getGrsAIApiKey } from "@/lib/grsai";
-import { mkdir, writeFile, unlink } from "node:fs/promises";
+import { mkdir, writeFile, unlink, readdir } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
@@ -171,7 +171,23 @@ export async function POST(request: NextRequest) {
     taskId = "nano_" + (typeof submittedTaskId === "string" && /^[a-zA-Z0-9_-]{8,128}$/.test(submittedTaskId) ? submittedTaskId : randomUUID());
     const previousImage = await prisma.processedImage.findFirst({ where: { userId: session.user.id, taskId } });
     if (previousImage) {
-      return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt, expiresAt: getImageExpiresAt(previousImage.createdAt).toISOString() } });
+      let existingLayers: { url: string; label: string }[] = [];
+      try {
+        const directory = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
+        const files = await readdir(directory);
+        const layerFiles = files.filter((name) => new RegExp(`^${previousImage.id}-layer-\\d+\\.`).test(name));
+        layerFiles.sort((a, b) => Number(a.match(/-layer-(\\d+)\\./)?.[1] || 0) - Number(b.match(/-layer-(\\d+)\\./)?.[1] || 0));
+        if (layerFiles.length > 0) existingLayers = [
+          { url: previousImage.resultUrl, label: "图层 1" },
+          ...layerFiles.map((name) => {
+            const index = Number(name.match(/-layer-(\\d+)\\./)?.[1]);
+            return { url: `/api/images/${previousImage.id}?variant=layer&index=${index}`, label: `图层 ${index + 1}` };
+          }),
+        ];
+      } catch {
+        // Return the primary result if optional layer files are unavailable.
+      }
+      return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt, expiresAt: getImageExpiresAt(previousImage.createdAt).toISOString(), layers: existingLayers } });
     }
     const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoPointsCost: true } });
     const pointsCost = pointSettings?.nanoPointsCost ?? 1;

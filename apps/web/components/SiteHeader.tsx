@@ -32,7 +32,7 @@ export default function SiteHeader() {
               <div className="h-9 w-24 animate-pulse rounded-full bg-muted/50" />
             ) : session ? (
               <>
-                <Button size="sm" className="rounded-full px-4" render={<Link href="/app" />} nativeButton={false}>
+                <Button size="sm" className="rounded-full px-4" render={<Link href="/workspace" />} nativeButton={false}>
                   {t("goToApp")}
                 </Button>
                 <AvatarDropdown session={session} />

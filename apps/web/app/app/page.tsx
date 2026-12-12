@@ -174,7 +174,22 @@ export default function App() {
         const form = new FormData();
         form.append("file", file);
         form.append("taskId", crypto.randomUUID());
-        const response = await axios.post("/api/process", form, {
+        if (selectedEngine === "nano") {
+          const detailLabels: Record<string, string> = {
+            hair: "fine hair strands and flyaway hairs",
+            transparent: "transparent and translucent materials",
+            texture: "original colors and textures",
+            text: "all text, logos and lettering",
+            holes: "all holes, cutouts and negative spaces",
+          };
+          const selectedDetails = preserveDetails.map((item) => detailLabels[item]).filter(Boolean);
+          const detailPrompt = selectedDetails.length
+            ? ` Preserve these details exactly: ${selectedDetails.join(", ")}.`
+            : "";
+          form.append("prompt", `${nanoPrompt.trim()}${detailPrompt}`.trim());
+        }
+        const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
+        const response = await axios.post(endpoint, form, {
           timeout: 180000,
           onUploadProgress: (event) => {
             if (event.total) {
@@ -355,8 +370,8 @@ export default function App() {
                     </span>
                   </div>
                   <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-400">即将推出</span>
-                    <span>提示词与蒙版控制</span>
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">已接入</span>
+                    <span>自定义提示词 · 细节保留</span>
                   </div>
                 </button>
               </div>
@@ -375,9 +390,9 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">自定义 AI 需要保留的图像细节。</p>
+                      <p className="mt-1 text-sm text-muted-foreground">自定义抠图指令，控制主体保留、边缘细节与透明背景。</p>
                     </div>
-                    <span className="rounded-full border px-3 py-1 text-xs font-medium text-muted-foreground">仅供预览</span>
+                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600">已接入 GrsAI</span>
                   </div>
 
                   <div className="space-y-2">
@@ -424,34 +439,17 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="space-y-3">
-                    <div>
-                      <h4 className="text-sm font-medium">蒙版编辑器</h4>
-                      <p className="mt-1 text-xs text-muted-foreground">涂抹需要保留或移除的区域。引擎接入后即可启用交互式蒙版。</p>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-[1fr_190px] gap-3">
-                      <div className="min-h-44 rounded-xl border border-dashed bg-[linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%),linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%)] [background-position:0_0,8px_8px] [background-size:16px_16px] flex flex-col items-center justify-center text-center p-5">
-                        <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-background/80 border text-muted-foreground">✳</div>
-                        <p className="text-sm font-medium">蒙版预览区域</p>
-                        <p className="mt-1 max-w-xs text-xs text-muted-foreground">Nano Banana 3 接入后，上传图片即可在此编辑蒙版。</p>
-                      </div>
-                      <div className="rounded-xl border p-3 space-y-4">
-                        <div className="grid grid-cols-2 gap-2">
-                          <button type="button" onClick={() => setMaskTool("brush")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "brush" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>画笔 · 保留</button>
-                          <button type="button" onClick={() => setMaskTool("eraser")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium", maskTool === "eraser" ? "bg-foreground text-background border-foreground" : "hover:bg-muted")}>橡皮擦 · 移除</button>
-                        </div>
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-xs"><label htmlFor="mask-brush-size" className="text-muted-foreground">画笔大小</label><span className="font-medium tabular-nums">{brushSize}px</span></div>
-                          <input id="mask-brush-size" type="range" min="4" max="96" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} className="w-full accent-foreground" />
-                        </div>
-                        <p className="text-[11px] leading-relaxed text-muted-foreground">白色：编辑/移除 · 黑色：保留</p>
-                      </div>
-                    </div>
+                  <div className="rounded-xl border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
+                    当前 GrsAI Nano Banana 3 文档提供通过提示词控制图层拆分和透明度的能力，但未提供蒙版图片上传参数。因此这里仅启用提示词与细节保留选项，不展示无法生效的蒙版画笔。
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t pt-4">
-                    <p className="text-xs leading-relaxed text-muted-foreground">Nano Banana 3 尚未接入。当前设置仅供预览，不会上传图片。</p>
-                    <Button type="button" disabled className="shrink-0">即将推出</Button>
+                    <p className="text-xs leading-relaxed text-muted-foreground">选择图片后将通过 GrsAI Nano Banana 3 处理，费用按上方显示的积分扣除。</p>
+                    <FileSelector
+                      filesListRef={filesListRef}
+                      setState={setState}
+                      className="w-full sm:w-auto"
+                    />
                   </div>
                 </div>
               )}

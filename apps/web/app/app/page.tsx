@@ -82,8 +82,6 @@ export default function App() {
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
   const [nanoPrompt, setNanoPrompt] = useState("Precisely remove the background. Preserve the subject, fine edges, and all original details.");
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
-  const [maskTool, setMaskTool] = useState<"brush" | "eraser">("brush");
-  const [brushSize, setBrushSize] = useState(32);
 
   const { data: session, isPending } = authClient.useSession();
 

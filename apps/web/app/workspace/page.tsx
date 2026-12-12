@@ -711,7 +711,7 @@ export default function App() {
             <p className="mt-2 text-sm leading-6 text-muted-foreground">当前积分不足以完成本次图片处理，请充值积分后再试。</p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               <Button variant="outline" className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => setShowInsufficientPoints(false)}>知道了</Button>
-              <Button className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => router.push("/referrals")}>去邀请好友</Button>
+              <Button className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => router.push("/recharge")}>去充值</Button>
             </div>
           </div>
         </div>

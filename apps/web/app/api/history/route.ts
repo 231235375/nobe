@@ -37,10 +37,10 @@ export async function GET() {
       } catch {
         // A missing local directory is handled as an empty layer list.
       }
-      layerFiles.sort((a, b) => Number(a.match(/-layer-(\\d+)\\./)?.[1] || 0) - Number(b.match(/-layer-(\\d+)\\./)?.[1] || 0));
+      layerFiles.sort((a, b) => Number(a.match(/-layer-(\d+)\./)?.[1] || 0) - Number(b.match(/-layer-(\d+)\./)?.[1] || 0));
       const layers = [
         { url: image.resultUrl, label: "图层 1" },
-        ...layerFiles.map((name) => ({ url: `/api/images/${image.id}?variant=layer&index=${Number(name.match(/-layer-(\\d+)\\./)?.[1])}`, label: `图层 ${Number(name.match(/-layer-(\\d+)\\./)?.[1]) + 1}` })),
+        ...layerFiles.map((name) => ({ url: `/api/images/${image.id}?variant=layer&index=${Number(name.match(/-layer-(\d+)\./)?.[1])}`, label: `图层 ${Number(name.match(/-layer-(\d+)\./)?.[1]) + 1}` })),
       ];
       return { ...image, layers: layers.length > 1 ? layers : [], expiresAt: getImageExpiresAt(image.createdAt).toISOString() };
     }));

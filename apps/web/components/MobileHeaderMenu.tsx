@@ -82,20 +82,20 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 {surface === "app" && isAdmin && <Link href="/admin" onClick={close} className={menuLink + " bg-[#111] text-white hover:bg-[#292929]"}>{t("adminTitle")}</Link>}
               </div>
             )}
-            <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
-              <div className="min-w-0">
+            {surface === "app" && typeof pointsBalance === "number" && (
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
+                <span className="font-medium text-muted-foreground">{t("points")}</span>
+                <span className="font-semibold tabular-nums text-primary">{pointsBalance}</span>
+              </div>
+            )}
+            <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
+              <div className="min-w-0 flex-1">
                 <LanguageToggle />
               </div>
               <div className="flex shrink-0 items-center gap-2 rounded-xl px-1 py-1">
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium"><IconSunMoon className="size-4 text-muted-foreground" />{t("settings") === "设置" ? "外观主题" : "Appearance"}</span>
                 <AnimatedThemeToggler className="flex h-10 w-10 items-center justify-center rounded-xl border hover:bg-muted" />
               </div>
-              {surface === "app" && typeof pointsBalance === "number" && (
-                <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
-                  <span className="font-medium text-muted-foreground">{t("points")}</span>
-                  <span className="font-semibold tabular-nums text-primary">{pointsBalance}</span>
-                </div>
-              )}
             </div>
           </div>
         </>

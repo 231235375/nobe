@@ -49,7 +49,16 @@ export async function getOssConfig(): Promise<OssConfig | null> {
   if (!setting.ossEndpoint || !setting.ossBucket || !setting.ossAccessKeyId || !setting.ossAccessKeySecretEncrypted) {
     throw new Error("阿里云 OSS 配置不完整，请检查地域、Endpoint、Bucket 和密钥。");
   }
-  return { ...setting };
+  return {
+    enabled: setting.ossEnabled,
+    region: setting.ossRegion,
+    endpoint: setting.ossEndpoint,
+    bucket: setting.ossBucket,
+    accessKeyId: setting.ossAccessKeyId,
+    accessKeySecretEncrypted: setting.ossAccessKeySecretEncrypted,
+    customDomain: setting.ossCustomDomain,
+    pathPrefix: setting.ossPathPrefix,
+  };
 }
 
 function objectUrl(config: OssConfig, key: string) {

@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
   }
 
   let sourcePath: string | undefined;
-  let resultPath: string | undefined;
+  const resultPaths: string[] = [];
   let chargedPoints = 0;
   let taskId: string | undefined;
   const apiModel = "nano_banana_3";
@@ -178,7 +178,10 @@ export async function POST(request: NextRequest) {
     const submittedPrompt = form.get("prompt");
     const customPrompt = typeof submittedPrompt === "string" ? submittedPrompt.trim() : "";
     if (customPrompt.length > 4000) throw new ProcessError("描述词不能超过 4000 个字符。", 400);
-    const prompt = customPrompt || "Precisely remove the background only. Keep the foreground subject unchanged. Preserve the exact subject shape, identity, colors, fine hair strands, transparent and translucent materials, original textures, text, logos, holes and all intricate edges. Do not crop, redraw, retouch, add, remove, or alter any part of the subject. Return the subject on a transparent background with clean natural alpha edges.";
+    const mode = form.get("mode") === "layers" ? "layers" : "background";
+    const prompt = customPrompt || (mode === "layers"
+      ? "请将图片中的主要视觉元素进行专业图层拆分。识别并分离每一个独立的前景对象、人物、物品、文字、装饰元素及可独立编辑的部分，每个元素分别输出为一张独立的 PNG 透明背景图层。保持每个图层在原图中的位置、尺寸、比例、颜色、纹理和细节，不要重新设计、裁剪或改变元素。不同元素不要合并到同一图层，背景不需要单独输出，图层之间应便于在图像编辑软件中按原位置叠加还原原图。"
+      : "请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。");
     const submittedImageSize = form.get("imageSize");
     const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" ? submittedImageSize : "2K";
     await chargePoints(session.user.id, taskId, pointsCost, apiModel);
@@ -218,9 +221,9 @@ export async function POST(request: NextRequest) {
       results?: { url?: string }[];
       error?: string | { message?: string };
     } | null;
-    let resultUrl = submission?.results?.[0]?.url;
+    let resultUrls = (submission?.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
 
-    if (!resultUrl && submission?.id) {
+    if (resultUrls.length === 0 && submission?.id) {
       const requestId = submission.id;
       const deadline = Date.now() + 110000;
       let completed = false;
@@ -245,12 +248,12 @@ export async function POST(request: NextRequest) {
 
         const status = await statusResponse.json().catch(() => null) as {
           status?: string;
-          results?: { url?: string }[];
+          results?: ({ url?: string } | string)[];
           error?: string | { message?: string };
         } | null;
 
         if (status?.status === "succeeded") {
-          resultUrl = status.results?.[0]?.url;
+          resultUrls = (status.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
           completed = true;
           break;
         }
@@ -264,28 +267,31 @@ export async function POST(request: NextRequest) {
       if (!completed) throw new ProcessError("Nano Banana 3 processing timed out. Your point will be refunded.", 504);
     }
 
-    if (typeof resultUrl !== "string" || !resultUrl.startsWith("https://")) {
-      throw new ProcessError("GrsAI returned an invalid result URL.", 502);
-    }
-    const resultResponse = await fetch(resultUrl, { signal: AbortSignal.timeout(30000), cache: "no-store" });
-    if (!resultResponse.ok) throw new ProcessError("Unable to download the processed image from GrsAI.", 502);
-    const result = Buffer.from(await resultResponse.arrayBuffer());
-    const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-    const isResultPng = result.length >= 8 && result.subarray(0, 8).equals(pngSignature);
-    const isResultJpeg = result[0] === 0xff && result[1] === 0xd8 && result[2] === 0xff;
-    const isResultWebp = result.length >= 12 && result.toString("ascii", 0, 4) === "RIFF" && result.toString("ascii", 8, 12) === "WEBP";
-    if (!isResultPng && !isResultJpeg && !isResultWebp) {
-      throw new ProcessError("GrsAI returned an invalid image result.", 502);
+    if (resultUrls.length === 0 || resultUrls.length > 20 || resultUrls.some((url) => !url.startsWith("https://"))) {
+      throw new ProcessError("GrsAI returned an invalid or empty image result.", 502);
     }
 
     const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
     await mkdir(userDir, { recursive: true });
     const imageId = randomUUID();
     sourcePath = path.join(userDir, imageId + "-source" + extensionFor(file));
-    resultPath = path.join(userDir, imageId + "-result" + (isResultPng ? ".png" : isResultWebp ? ".webp" : ".jpg"));
-
     await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
-    await writeFile(resultPath, result, { flag: "wx" });
+
+    for (let index = 0; index < resultUrls.length; index++) {
+      const resultResponse = await fetch(resultUrls[index], { signal: AbortSignal.timeout(30000), cache: "no-store" });
+      if (!resultResponse.ok) throw new ProcessError("Unable to download a processed image layer from GrsAI.", 502);
+      const result = Buffer.from(await resultResponse.arrayBuffer());
+      const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+      const isResultPng = result.length >= 8 && result.subarray(0, 8).equals(pngSignature);
+      const isResultJpeg = result[0] === 0xff && result[1] === 0xd8 && result[2] === 0xff;
+      const isResultWebp = result.length >= 12 && result.toString("ascii", 0, 4) === "RIFF" && result.toString("ascii", 8, 12) === "WEBP";
+      if (!isResultPng && !isResultJpeg && !isResultWebp) throw new ProcessError("GrsAI returned an invalid image layer.", 502);
+      const extension = isResultPng ? ".png" : isResultWebp ? ".webp" : ".jpg";
+      const filename = index === 0 ? `${imageId}-result${extension}` : `${imageId}-layer-${index}${extension}`;
+      const outputPath = path.join(userDir, filename);
+      await writeFile(outputPath, result, { flag: "wx" });
+      resultPaths.push(outputPath);
+    }
 
     const image = await prisma.$transaction(async (tx) => {
       const savedImage = await tx.processedImage.create({
@@ -311,11 +317,13 @@ export async function POST(request: NextRequest) {
         resultUrl: image.resultUrl,
         createdAt: image.createdAt,
         expiresAt: getImageExpiresAt(image.createdAt).toISOString(),
+        mode,
+        layers: resultUrls.map((_, index) => ({ url: index === 0 ? `/api/images/${imageId}?variant=result` : `/api/images/${imageId}?variant=layer&index=${index}`, label: `图层 ${index + 1}` })),
       },
     });
   } catch (error) {
     if (sourcePath) await unlink(sourcePath).catch(() => undefined);
-    if (resultPath) await unlink(resultPath).catch(() => undefined);
+    await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
     if (chargedPoints > 0 && taskId) {
       try {
         await refundPoints(session.user.id, taskId, chargedPoints, apiModel);

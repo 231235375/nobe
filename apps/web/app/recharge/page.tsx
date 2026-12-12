@@ -17,6 +17,19 @@ export default function RechargePage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
+      .then((settings: { siteName?: string }) => {
+        if (active) document.title = `购买套餐 - ${settings.siteName?.trim() || "Nobe"}`;
+      })
+      .catch(() => {
+        if (active) document.title = "购买套餐 - Nobe";
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     if (!isPending && !session) router.replace("/signin?callbackURL=%2Frecharge");
   }, [isPending, session, router]);
 

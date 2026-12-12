@@ -14,11 +14,13 @@ export default function ProcessedImageCard({
   originalSrc,
   originalName,
   expiresAt,
+  label,
 }: {
   src: string;
   originalSrc?: string;
   originalName: string;
   expiresAt: string;
+  label?: string;
 }) {
   const { t, language } = useLanguage();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -92,7 +94,7 @@ export default function ProcessedImageCard({
               className="text-sm font-medium truncate align-middle text-center w-full"
               title={originalName}
             >
-              {originalName}
+              {label ? `${originalName} · ${label}` : originalName}
             </p>
             <RetentionNotice expiresAt={expiresAt} language={language} />
           </div>

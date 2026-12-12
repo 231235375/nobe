@@ -31,7 +31,7 @@ export default function AdminPage() {
   const [logoMessage, setLogoMessage] = useState("");
   const [forbidden, setForbidden] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState("");
+  const [userUid, setUserUid] = useState("");
   const [amount, setAmount] = useState("10");
   const [briaPointsCost, setBriaPointsCost] = useState("1");
   const [nanoPointsCost, setNanoPointsCost] = useState("1");
@@ -463,7 +463,7 @@ export default function AdminPage() {
   async function submitAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ userId, amount: Number(amount), reason }) });
+      const response = await fetch("/api/admin/points", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ uid: Number(userUid), amount: Number(amount), reason }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Adjustment rejected");
       setMessage(t("adjustmentSuccess")); setReason("");
@@ -566,7 +566,7 @@ export default function AdminPage() {
             <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">兑换卡券记录</h2><button type="button" onClick={loadCoupons} className="rounded-lg border px-3 py-1.5 text-sm">刷新</button></div>
             <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="text-muted-foreground"><tr><th className="pb-3">兑换码尾号</th><th className="pb-3">积分</th><th className="pb-3">有效期</th><th className="pb-3">状态</th><th className="pb-3">兑换用户</th><th className="pb-3">操作</th></tr></thead><tbody>{coupons.map(item=><tr key={item.id} className="border-t"><td className="py-3 font-mono">•••• {item.codeHint}</td><td className="py-3">{item.points}</td><td className="py-3">{item.expiresAt?date(item.expiresAt):"永不过期"}</td><td className="py-3">{item.redeemedAt?"已兑换":item.disabledAt?"已停用":item.expiresAt&&new Date(item.expiresAt)<=new Date()?"已过期":"未兑换"}</td><td className="py-3">{item.redeemedByEmail||"—"}</td><td className="py-3">{!item.redeemedAt&&<button disabled={couponBusy} onClick={()=>toggleCoupon(item)} className="underline">{item.disabledAt?"重新启用":"停用"}</button>}</td></tr>)}</tbody></table>{coupons.length===0&&<p className="py-5 text-sm text-muted-foreground">暂无卡券记录。</p>}</div>
           </div>
-          <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 ID<input required value={userId} onChange={e=>setUserId(e.target.value)} className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因<input required maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div></div>}
+          <div className={panel}><h2 className="mb-4 font-semibold">人工调整用户积分</h2><form onSubmit={submitAdjustment} className="grid max-w-2xl gap-4 sm:grid-cols-2"><label className="text-sm">用户 UID<input required type="number" min="1" step="1" value={userUid} onChange={e=>setUserUid(e.target.value)} placeholder="输入用户 UID" className={field}/></label><label className="text-sm">积分变动（可为负数）<input required type="number" min="-10000" max="10000" step="1" value={amount} onChange={e=>setAmount(e.target.value)} className={field}/></label><label className="text-sm sm:col-span-2">调整原因（选填）<input maxLength={200} value={reason} onChange={e=>setReason(e.target.value)} placeholder="可不填写" className={field}/></label><button disabled={saving} className="rounded-lg bg-[#111111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50 sm:col-span-2">{saving?"保存中…":"提交积分调整"}</button></form>{message&&<p role="status" className="mt-4 text-sm">{message}</p>}</div></div>}
         {section === "navigation" && <div className="space-y-5">
           <div className={panel}>
             <div className="mb-4"><h2 className="font-semibold">导航显示规则</h2><p className="mt-1 text-sm text-muted-foreground">可分别控制导航在公开首页和登录后的工作台显示。一级导航支持添加二级下拉菜单。</p></div>

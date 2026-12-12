@@ -687,10 +687,10 @@ export default function AdminPage() {
           <div className={panel}>
             <h3 className="font-semibold">配置说明</h3>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-              <li>在 Bria Console 创建或复制 API Key。</li>
-              <li>将密钥粘贴到上方输入框，点击「保存 / 更新 API Key」。</li>
-              <li>保存成功后，网站后续抠图请求会自动使用新密钥。</li>
-              <li>如果后台密钥被清除，系统会尝试使用服务器环境变量；如果两处都没有配置，抠图功能会提示尚未配置。</li>
+              <li>分别在 Bria Console 和 GrsAI 控制台创建或复制对应的 API Key。</li>
+              <li>将密钥粘贴到对应服务的输入框，点击「保存 / 更新 API Key」。</li>
+              <li>保存成功后，工作台会按用户选择的引擎调用对应服务，两个 API 配置互不影响。</li>
+              <li>密钥会使用服务器密钥加密保存；清除后台密钥后，系统会尝试回退使用对应的服务器环境变量。</li>
             </ol>
           </div>
         </div>}

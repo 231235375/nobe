@@ -246,22 +246,22 @@ export default function ImageEditor({ src, originalSrc, originalName, onClose }:
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-2 top-16 z-[90] flex items-center justify-center bg-black/70 p-2 sm:bottom-4 sm:top-20 sm:p-4" role="dialog" aria-modal="true" aria-label={t("editImage")}>
-      <div className="flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl">
+    <div className="fixed inset-x-0 bottom-2 top-16 z-[90] flex items-center justify-center bg-transparent p-2 sm:bottom-4 sm:top-28 sm:p-4" role="dialog" aria-modal="true" aria-label={t("editImage")}>
+      <div className="flex h-full max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl">
         <header className="flex shrink-0 items-center justify-between gap-2 border-b px-3 py-2 sm:px-4 sm:py-3">
           <div className="flex items-center gap-2"><h2 className="font-semibold">{t("editImage")}</h2>{originalSrc && <button type="button" onClick={() => setShowOriginal((value) => !value)} className="rounded-md border px-3 py-1.5 text-xs hover:bg-muted">{showOriginal ? t("showResult") : t("compareOriginal")}</button>}</div>
           <button type="button" onClick={onClose} className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted">{t("close")}</button>
         </header>
 
         <div className="grid min-h-0 flex-1 gap-3 overflow-y-auto p-3 sm:gap-4 sm:p-4 md:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="flex min-h-[150px] items-center justify-center overflow-auto rounded-xl border bg-[linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px] p-3 dark:bg-muted">
+          <div className="flex min-h-[200px] items-center justify-center overflow-auto rounded-xl border bg-[linear-gradient(45deg,#e5e7eb_25%,transparent_25%),linear-gradient(-45deg,#e5e7eb_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e5e7eb_75%),linear-gradient(-45deg,transparent_75%,#e5e7eb_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0px] p-3 dark:bg-muted">
             {loading ? <p className="text-sm text-muted-foreground">{t("loading")}</p> : (
               <>
                 {showOriginal && originalSrc && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={originalSrc} alt={t("original")} className="max-h-[30dvh] max-w-full object-contain shadow-sm sm:max-h-[50dvh] md:max-h-[62vh]" />
                 )}
-                <canvas ref={canvasRef} className="max-h-[62vh] max-w-full object-contain shadow-sm" style={{ display: showOriginal && originalSrc ? "none" : "block" }} />
+                <canvas ref={canvasRef} className="max-h-[40dvh] max-w-full object-contain shadow-sm sm:max-h-[50dvh] lg:max-h-[58dvh]" style={{ display: showOriginal && originalSrc ? "none" : "block" }} />
               </>
             )}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

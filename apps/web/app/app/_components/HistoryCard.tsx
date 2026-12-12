@@ -9,7 +9,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
-import type { HistoryItem } from "@/app/app/page";
+import type { HistoryItem } from "@/app/workspace/page";
 import { useLanguage } from "@/components/language-provider";
 import ImageEditor from "@/components/ImageEditor";
 import ImagePreview from "@/components/ImagePreview";

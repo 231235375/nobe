@@ -196,15 +196,15 @@ export default function App() {
         form.append("taskId", crypto.randomUUID());
         if (selectedEngine === "nano") {
           const detailLabels: Record<string, string> = {
-            hair: "fine hair strands and flyaway hairs",
-            transparent: "transparent and translucent materials",
-            texture: "original colors and textures",
-            text: "all text, logos and lettering",
-            holes: "all holes, cutouts and negative spaces",
+            hair: "细微发丝与飘散的头发",
+            transparent: "透明及半透明材质",
+            texture: "原始颜色与纹理",
+            text: "所有文字、标志与字样",
+            holes: "所有镂空、孔洞与负空间",
           };
           const selectedDetails = preserveDetails.map((item) => detailLabels[item]).filter(Boolean);
           const detailPrompt = selectedDetails.length
-            ? ` Preserve these details exactly: ${selectedDetails.join(", ")}.`
+            ? `请完整保留以下细节：${selectedDetails.join("、")}。`
             : "";
           form.append("prompt", `请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。${detailPrompt}`);
           form.append("imageSize", nanoImageSize);

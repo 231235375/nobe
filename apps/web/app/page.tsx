@@ -51,7 +51,7 @@ export default function Landing() {
                     variant="default"
                     size="default"
                     className="px-4 rounded-full cursor-pointer"
-                    render={<Link href="/app" />}
+                    render={<Link href="/workspace" />}
                     nativeButton={false}
                   >
                     {t("goToApp")}
@@ -99,7 +99,7 @@ export default function Landing() {
               {t("heroDesc")}
             </p>
             <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:justify-start">
-              <Link href={session ? "/app" : "/signup"}>
+              <Link href={session ? "/workspace" : "/signup"}>
                 <InteractiveHoverButton className="min-w-48">
                   {session ? t("goToApp") : t("getStarted")}
                 </InteractiveHoverButton>
@@ -232,7 +232,7 @@ export default function Landing() {
             <p className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-white/70">Make every image ready to use</p>
             <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-5xl">{t("ready")}</h2>
             <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75 sm:text-lg">{t("readyDesc")}</p>
-            <Link href={session ? "/app" : "/signup"} className="mt-8 inline-flex">
+            <Link href={session ? "/workspace" : "/signup"} className="mt-8 inline-flex">
               <span className="rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-zinc-900 transition-transform hover:scale-[1.03]">{session ? t("goToApp") : t("getStartedFree")}</span>
             </Link>
           </div>

@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { getImageExpiresAt } from "@/lib/image-retention";
 import type { Prisma } from "@/generated/prisma/client";
+import { getOssConfig, uploadOssObject, buildOssImageKey } from "@/lib/oss";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -272,6 +273,16 @@ export async function POST(request: NextRequest) {
     await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
     await writeFile(resultPath, result, { flag: "wx" });
 
+    let sourceStorageKey: string | null = null;
+    let resultStorageKey: string | null = null;
+    const ossConfig = await getOssConfig();
+    if (ossConfig) {
+      sourceStorageKey = buildOssImageKey(session.user.id, imageId, "source" + extensionFor(file), ossConfig.pathPrefix);
+      resultStorageKey = buildOssImageKey(session.user.id, imageId, "result.png", ossConfig.pathPrefix);
+      await uploadOssObject(sourceStorageKey, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
+      await uploadOssObject(resultStorageKey, result, "image/png");
+    }
+
     const image = await prisma.$transaction(async (tx) => {
       const savedImage = await tx.processedImage.create({
         data: {
@@ -282,11 +293,18 @@ export async function POST(request: NextRequest) {
           originalName: file.name.slice(0, 255),
           sourceUrl: `/api/images/${imageId}?variant=source`,
           resultUrl: `/api/images/${imageId}?variant=result`,
+          sourceStorageKey,
+          resultStorageKey,
         },
       });
       await rewardReferralAfterFirstSuccessfulProcess(tx, session.user.id);
       return savedImage;
     });
+
+    if (sourceStorageKey && resultStorageKey) {
+      await Promise.all([unlink(sourcePath).catch(() => undefined), unlink(resultPath).catch(() => undefined)]);
+      sourcePath = undefined; resultPath = undefined;
+    }
 
     return NextResponse.json({
       image: {

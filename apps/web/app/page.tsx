@@ -164,15 +164,6 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="border-y border-border/60 bg-muted/30 px-5 py-7 sm:px-8">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-12 gap-y-4 text-center text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground sm:justify-between">
-            <span>Precision-first AI</span>
-            <span>Fine hair & edges</span>
-            <span>Transparent PNG</span>
-            <span>Fast cloud workflow</span>
-          </div>
-        </section>
-
         <section id="features" className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 md:px-10 md:py-32">
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Designed for better images</p>

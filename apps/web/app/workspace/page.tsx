@@ -504,7 +504,7 @@ export default function App() {
                     </Button>
                   </div>
                 </div>
-              )}
+              ) : null}
             </div>
           )}
 

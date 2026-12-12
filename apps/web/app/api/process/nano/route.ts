@@ -176,6 +176,8 @@ export async function POST(request: NextRequest) {
     const customPrompt = typeof submittedPrompt === "string" ? submittedPrompt.trim() : "";
     if (customPrompt.length > 4000) throw new ProcessError("描述词不能超过 4000 个字符。", 400);
     const prompt = customPrompt || "Precisely remove the background only. Keep the foreground subject unchanged. Preserve the exact subject shape, identity, colors, fine hair strands, transparent and translucent materials, original textures, text, logos, holes and all intricate edges. Do not crop, redraw, retouch, add, remove, or alter any part of the subject. Return the subject on a transparent background with clean natural alpha edges.";
+    const submittedImageSize = form.get("imageSize");
+    const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" ? submittedImageSize : "2K";
     await chargePoints(session.user.id, taskId, pointsCost, apiModel);
     chargedPoints = pointsCost;
 
@@ -190,7 +192,7 @@ export async function POST(request: NextRequest) {
         prompt,
         images: [`data:${mimeType};base64,${imageBase64}`],
         aspectRatio: "auto",
-        imageSize: "2K",
+        imageSize,
         replyType: "json",
       }),
       signal: AbortSignal.timeout(30000),

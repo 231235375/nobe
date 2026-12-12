@@ -412,7 +412,7 @@ export default function App() {
                   </div>
                   <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
                     <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">可用</span>
-                    <span>自定义提示词 · 细节保留</span>
+                    <span>智能抠图 · 图层拆分</span>
                   </div>
                 </button>}
               </div>
@@ -436,7 +436,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">自定义抠图指令，控制主体保留、边缘细节与透明背景。</p>
+                      <p className="mt-1 text-sm text-muted-foreground">支持智能抠图与图层拆分，保留主体细节并输出透明背景。</p>
                     </div>
                   </div>
 

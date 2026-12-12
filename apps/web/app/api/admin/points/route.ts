@@ -25,15 +25,17 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const userId = typeof body.userId === "string" ? body.userId.trim() : "";
+    const uid = Number(body.uid);
     const amount = Number(body.amount);
     const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 200) : "";
-    if (!userId || !Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 10000 || !reason) {
-      return NextResponse.json({ error: "Provide a user ID, a non-zero whole-number adjustment (up to 10,000), and a reason." }, { status: 400 });
+    if (!Number.isSafeInteger(uid) || uid <= 0 || !Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 10000) {
+      return NextResponse.json({ error: "请输入有效的用户 UID，并填写非零整数积分变动（最多 10,000）。" }, { status: 400 });
     }
 
-    const targetUser = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
-    if (!targetUser) return NextResponse.json({ error: "User not found." }, { status: 404 });
+    const targetUser = await prisma.user.findUnique({ where: { uid }, select: { id: true } });
+    if (!targetUser) return NextResponse.json({ error: "未找到该 UID 对应的用户。" }, { status: 404 });
+    const userId = targetUser.id;
+    const adjustmentReason = reason || "管理员手动调整积分";
 
     await prisma.$transaction(async (tx) => {
       if (amount > 0) {
@@ -55,7 +57,7 @@ export async function POST(request: NextRequest) {
           userId,
           amount,
           type: "admin_adjustment",
-          description: reason,
+          description: adjustmentReason,
           createdById: access.adminId,
           transactionKey: `admin:${access.adminId}:${randomUUID()}`,
         },

@@ -108,6 +108,18 @@ export default function HistoryCard({
               })}
             </p>
             <RetentionNotice expiresAt={item.expiresAt} language={language} />
+            {item.layers && item.layers.length > 1 && (
+              <div className="mt-2 rounded-lg border bg-muted/20 p-2">
+                <p className="mb-1 text-xs font-medium text-muted-foreground">已拆分图层（{item.layers.length}）</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {item.layers.map((layer) => (
+                    <a key={layer.url} href={layer.url} download className="rounded-md border bg-background px-2 py-1 text-xs text-primary hover:bg-muted">
+                      {layer.label} · 下载
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 mt-2">

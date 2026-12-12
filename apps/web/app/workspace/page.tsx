@@ -349,7 +349,7 @@ export default function App() {
 
       <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-8 py-5 md:py-7">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
-          {state === "idle" && (
+          {(state === "idle" || (state === "processing" && selectedEngine === "nano")) && (
             <div className="flex flex-col items-stretch gap-5 w-full max-w-4xl md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
@@ -534,11 +534,20 @@ export default function App() {
                     <Button
                       type="button"
                       className="w-full sm:w-auto sm:min-w-40 sm:self-end"
-                      disabled={nanoFileCount === 0}
+                      disabled={nanoFileCount === 0 || state === "processing" || isUploading}
                       onClick={() => setState("processing")}
                     >
-                      <IconSparkles size={17} />
-                      确认并开始处理
+                      {state === "processing" || isUploading ? (
+                        <>
+                          <IconLoader size={17} className="animate-spin" />
+                          正在处理...
+                        </>
+                      ) : (
+                        <>
+                          <IconSparkles size={17} />
+                          确认并开始处理
+                        </>
+                      )}
                     </Button>
                   </div>
                 </div>
@@ -546,7 +555,7 @@ export default function App() {
             </div>
           )}
 
-          {state === "processing" && (
+          {state === "processing" && selectedEngine !== "nano" && (
             <div className="flex w-full max-w-xl flex-col items-center gap-5 rounded-3xl border bg-card/80 px-6 py-12 text-center shadow-xl shadow-primary/5 backdrop-blur">
               {processingState === "uploading" && (
                 <IconCloudUpload className="size-10 animate-bounce text-gray-800 dark:text-gray-200" />
@@ -698,10 +707,10 @@ export default function App() {
               <IconAlertOctagon size={26} />
             </div>
             <h2 id="insufficient-points-title" className="text-lg font-semibold">积分不足</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">当前积分不足以完成本次图片处理，请邀请好友获取积分奖励。</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">当前积分不足以完成本次图片处理，请充值积分后再试。</p>
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-              <Button variant="outline" className="flex-1" onClick={() => setShowInsufficientPoints(false)}>知道了</Button>
-              <Button className="flex-1" onClick={() => router.push("/referrals")}>邀请好友赚积分</Button>
+              <Button variant="outline" className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => setShowInsufficientPoints(false)}>知道了</Button>
+              <Button className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => router.push("/referrals")}>去邀请好友</Button>
             </div>
           </div>
         </div>

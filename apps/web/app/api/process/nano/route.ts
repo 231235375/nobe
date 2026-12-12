@@ -176,11 +176,11 @@ export async function POST(request: NextRequest) {
         const directory = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
         const files = await readdir(directory);
         const layerFiles = files.filter((name) => new RegExp(`^${previousImage.id}-layer-\\d+\\.`).test(name));
-        layerFiles.sort((a, b) => Number(a.match(/-layer-(\\d+)\\./)?.[1] || 0) - Number(b.match(/-layer-(\\d+)\\./)?.[1] || 0));
+        layerFiles.sort((a, b) => Number(a.match(/-layer-(\d+)\./)?.[1] || 0) - Number(b.match(/-layer-(\d+)\./)?.[1] || 0));
         if (layerFiles.length > 0) existingLayers = [
           { url: previousImage.resultUrl, label: "图层 1" },
           ...layerFiles.map((name) => {
-            const index = Number(name.match(/-layer-(\\d+)\\./)?.[1]);
+            const index = Number(name.match(/-layer-(\d+)\./)?.[1]);
             return { url: `/api/images/${previousImage.id}?variant=layer&index=${index}`, label: `图层 ${index + 1}` };
           }),
         ];

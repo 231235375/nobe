@@ -45,6 +45,7 @@ export type HistoryItem = {
   resultUrl: string;
   createdAt: string;
   expiresAt: string;
+  layers?: { url: string; label: string }[];
 };
 
 export default function App() {

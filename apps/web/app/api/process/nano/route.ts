@@ -294,7 +294,9 @@ export async function POST(request: NextRequest) {
     await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
 
     for (let index = 0; index < resultUrls.length; index++) {
-      const resultResponse = await fetch(resultUrls[index], { signal: AbortSignal.timeout(30000), cache: "no-store" });
+      const resultUrl = resultUrls[index];
+      if (!resultUrl) throw new ProcessError("GrsAI returned an invalid image URL.", 502);
+      const resultResponse = await fetch(resultUrl, { signal: AbortSignal.timeout(30000), cache: "no-store" });
       if (!resultResponse.ok) throw new ProcessError("Unable to download a processed image layer from GrsAI.", 502);
       const result = Buffer.from(await resultResponse.arrayBuffer());
       const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);

@@ -75,6 +75,8 @@ export default function AdminPage() {
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
   const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与透明背景。");
+  const [briaApiEnabled, setBriaApiEnabled] = useState(true);
+  const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
   const [workspaceUploadHint, setWorkspaceUploadHint] = useState("点击下方区域或拖放图片，开始处理。");
   const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、保留细节与高品质图像处理的创作空间。");
   const [apiDisplayBusy, setApiDisplayBusy] = useState(false);
@@ -272,6 +274,8 @@ export default function AdminPage() {
       setBriaDescription(points.briaDescription || "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(points.nanoDisplayName || "Nano Banana 3");
       setNanoDescription(points.nanoDescription || "AI 精细抠图，支持自定义描述词与透明背景。");
+      setBriaApiEnabled(points.briaApiEnabled !== false);
+      setNanoApiEnabled(points.nanoApiEnabled !== false);
       setWorkspaceUploadHint(points.workspaceUploadHint || "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(points.workspaceIntroText || "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
       setBriaPointsCost(String(points.briaPointsCost ?? points.pointsPerImage ?? 1));
@@ -285,10 +289,10 @@ export default function AdminPage() {
   async function saveApiDisplaySettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setApiDisplayBusy(true); setApiDisplayMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
-      setApiDisplayMessage("API 名称和描述已保存，工作台卡片将显示最新内容。");
+      setApiDisplayMessage("API 显示及启用状态已保存，工作台将立即更新。");
     } catch (error) { setApiDisplayMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setApiDisplayBusy(false); }
   }
@@ -621,12 +625,18 @@ export default function AdminPage() {
             <p className="mt-1 text-sm text-muted-foreground">分别设置每个 API 在工作台卡片中展示的名称和功能描述。保存后对工作台用户生效，无需重新部署。</p>
             <form onSubmit={saveApiDisplaySettings} className="mt-5 grid gap-4 md:grid-cols-2">
               <div className="space-y-3 rounded-xl border p-4">
-                <h3 className="font-medium">Bria RMBG 3.0</h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-medium">Bria RMBG 3.0</h3>
+                  <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={briaApiEnabled} onChange={e=>setBriaApiEnabled(e.target.checked)} className="size-4"/>前台启用</label>
+                </div>
                 <label className="block text-sm">显示名称<input required maxLength={80} value={briaDisplayName} onChange={e=>setBriaDisplayName(e.target.value)} className={field}/></label>
                 <label className="block text-sm">功能描述<textarea required maxLength={240} rows={3} value={briaDescription} onChange={e=>setBriaDescription(e.target.value)} className={field}/></label>
               </div>
               <div className="space-y-3 rounded-xl border p-4">
-                <h3 className="font-medium">Nano Banana 3</h3>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-medium">Nano Banana 3</h3>
+                  <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" checked={nanoApiEnabled} onChange={e=>setNanoApiEnabled(e.target.checked)} className="size-4"/>前台启用</label>
+                </div>
                 <label className="block text-sm">显示名称<input required maxLength={80} value={nanoDisplayName} onChange={e=>setNanoDisplayName(e.target.value)} className={field}/></label>
                 <label className="block text-sm">功能描述<textarea required maxLength={240} rows={3} value={nanoDescription} onChange={e=>setNanoDescription(e.target.value)} className={field}/></label>
               </div>

@@ -37,7 +37,7 @@ async function chargePoints(userId: string, taskId: string, amount: number, apiM
       data: { balance: { decrement: amount } },
     });
     if (account.count !== 1) {
-      throw new ProcessError("Insufficient points. Please invite friends or wait for a bonus.", 402);
+      throw new ProcessError("积分不足，请邀请好友获取积分奖励后再试。", 402);
     }
     await tx.pointsTransaction.create({
       data: {

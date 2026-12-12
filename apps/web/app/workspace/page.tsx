@@ -589,8 +589,9 @@ export default function App() {
                     key={src}
                     src={src}
                     originalSrc={originalSrc}
-                    originalName={label ? `${originalName} · ${label}` : originalName}
+                    originalName={originalName}
                     expiresAt={expiresAt}
+                    label={label}
                   />
                 ))}
               </div>

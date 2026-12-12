@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getGrsAIApiKey } from "@/lib/grsai";
-import { mkdir, writeFile, unlink, readdir } from "node:fs/promises";
+import { mkdir, writeFile, unlink, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";

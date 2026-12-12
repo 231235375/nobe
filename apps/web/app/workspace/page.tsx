@@ -257,7 +257,7 @@ export default function App() {
         setState("idle");
       } else {
         const timeoutMessage = error instanceof Error ? error.message : "";
-        const isNanoTimeout = selectedEngine === "nano" && (
+        const isProcessingTimeout = (
           (axios.isAxiosError(error) && (
             error.code === "ECONNABORTED" ||
             error.code === "ETIMEDOUT" ||
@@ -265,10 +265,9 @@ export default function App() {
           )) ||
           /timeout|timed out|超时/i.test(timeoutMessage)
         );
-        if (isNanoTimeout) {
-          // The browser request may time out while GrsAI is still processing.
-          // Recover the original provider task instead of submitting it again.
-          if (pendingNanoTaskId) {
+        if (isProcessingTimeout) {
+          // Nano requests may still be running at the provider; recover the original task.
+          if (selectedEngine === "nano" && pendingNanoTaskId) {
             for (let attempt = 0; attempt < 90; attempt++) {
               try {
                 const statusResponse = await axios.get("/api/process/nano/status", {
@@ -809,7 +808,8 @@ export default function App() {
               <IconAlertOctagon size={26} />
             </div>
             <h2 id="nano-timeout-title" className="text-lg font-semibold">图片处理超时</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">Nano Banana 3 处理时间较长，本次请求暂未完成。请稍后重试；如果问题持续出现，可以尝试降低输出尺寸。</p>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">本次处理等待时间较长，暂时没有收到处理结果。任务可能仍在后台处理中，请先到处理历史中查看结果，不要立即重复提交，以免产生重复扣费。</p>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">如果历史记录中没有结果，但积分已扣除，请联系管理员核查。</p>
             <div className="mt-5">
               <Button className="h-10 min-h-10 w-full px-4 py-2" onClick={() => setShowNanoTimeout(false)}>知道了</Button>
             </div>

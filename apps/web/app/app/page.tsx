@@ -81,6 +81,7 @@ export default function App() {
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
   const [selectedEngine, setSelectedEngine] = useState<"bria" | "nano">("bria");
   const [nanoPrompt, setNanoPrompt] = useState("Precisely remove the background. Preserve the subject, fine edges, and all original details.");
+  const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
 
   const { data: session, isPending } = authClient.useSession();
@@ -185,6 +186,7 @@ export default function App() {
             ? ` Preserve these details exactly: ${selectedDetails.join(", ")}.`
             : "";
           form.append("prompt", `${nanoPrompt.trim()}${detailPrompt}`.trim());
+          form.append("imageSize", nanoImageSize);
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
         const response = await axios.post(endpoint, form, {
@@ -405,6 +407,21 @@ export default function App() {
                       className="w-full resize-y rounded-xl border bg-background px-3 py-3 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
                     />
                     <p className="text-right text-xs text-muted-foreground">{nanoPrompt.length}/1200</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="nano-image-size" className="text-sm font-medium">输出尺寸</label>
+                    <select
+                      id="nano-image-size"
+                      value={nanoImageSize}
+                      onChange={(event) => setNanoImageSize(event.target.value as "1K" | "2K" | "4K")}
+                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
+                    >
+                      <option value="1K">1K · 标准</option>
+                      <option value="2K">2K · 高清</option>
+                      <option value="4K">4K · 超高清</option>
+                    </select>
+                    <p className="text-xs text-muted-foreground">可根据图片用途选择输出尺寸，尺寸越高通常处理成本和耗时也越高。</p>
                   </div>
 
                   <div className="space-y-3">

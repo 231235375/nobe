@@ -307,26 +307,26 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-10 py-8 md:py-12">
-        <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-6xl min-h-100">
+      <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-8 py-5 md:py-7">
+        <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
           {state === "idle" && (
-            <div className="flex flex-col items-stretch gap-7 w-full max-w-5xl md:[&_*]:font-sans">
+            <div className="flex flex-col items-stretch gap-5 w-full max-w-4xl md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
-                  <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{workspaceUploadHint}</h1>
-                  <p className="max-w-xl text-sm leading-6 text-muted-foreground">{workspaceIntroText}</p>
+                  <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{workspaceUploadHint}</h1>
+                  <p className="max-w-xl text-sm leading-5 text-muted-foreground">{workspaceIntroText}</p>
                 </div>
                 
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 w-full">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 w-full">
                 <button
                   type="button"
                   onClick={() => setSelectedEngine("bria")}
                   aria-pressed={selectedEngine === "bria"}
                   className={cn(
-                    "group relative overflow-hidden rounded-2xl border p-5 sm:p-6 text-left transition-all duration-300",
+                    "group relative overflow-hidden rounded-xl border p-4 text-left transition-all duration-300",
                     selectedEngine === "bria"
                       ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
                       : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
@@ -334,7 +334,7 @@ export default function App() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary"><IconCpu size={19} /></span>{briaDisplayName}</div>
+                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><IconCpu size={19} /></span>{briaDisplayName}</div>
                       <p className="mt-1 text-sm text-muted-foreground">{briaDescription}</p>
                       <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {briaPointsCost} 积分</p>
                     </div>
@@ -342,7 +342,7 @@ export default function App() {
                       {selectedEngine === "bria" && <span className="size-2 rounded-full bg-foreground" />}
                     </span>
                   </div>
-                  <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <div className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
                     <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-400">可用</span>
                     <span>自动处理</span>
                   </div>
@@ -353,7 +353,7 @@ export default function App() {
                   onClick={() => setSelectedEngine("nano")}
                   aria-pressed={selectedEngine === "nano"}
                   className={cn(
-                    "group relative rounded-2xl border p-5 text-left transition-all duration-200",
+                    "group relative rounded-xl border p-4 text-left transition-all duration-200",
                     selectedEngine === "nano"
                       ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
                       : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
@@ -377,7 +377,7 @@ export default function App() {
               </div>
 
               {selectedEngine === "bria" ? (
-                <div className="flex flex-col items-center gap-4 w-full rounded-2xl border border-dashed border-primary/25 bg-card/55 p-4 sm:p-6">
+                <div className="flex flex-col items-center gap-3 w-full rounded-xl border border-dashed border-primary/25 bg-card/55 p-3 sm:p-4">
                   <FileSelector
                     filesListRef={filesListRef}
                     setState={setState}
@@ -386,7 +386,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
               ) : (
-                <div className="w-full rounded-2xl border border-primary/15 bg-card/80 p-5 shadow-xl shadow-primary/[0.03] backdrop-blur sm:p-7 space-y-6">
+                <div className="w-full rounded-xl border border-primary/15 bg-card/80 p-4 shadow-lg shadow-primary/[0.03] backdrop-blur sm:p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
@@ -401,7 +401,7 @@ export default function App() {
                       id="nano-prompt"
                       value={nanoPrompt}
                       onChange={(event) => setNanoPrompt(event.target.value)}
-                      rows={3}
+                      rows={2}
                       maxLength={1200}
                       placeholder="描述需要移除的内容，以及必须保留的部分……"
                       className="w-full resize-y rounded-xl border bg-background px-3 py-3 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
@@ -429,7 +429,7 @@ export default function App() {
                       <h4 className="text-sm font-medium">精细细节保留</h4>
                       <p className="mt-1 text-xs text-muted-foreground">选择需要完整保留的细节。</p>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {([
                         ["hair", "头发与细微发丝"],
                         ["transparent", "透明材质"],
@@ -437,7 +437,7 @@ export default function App() {
                         ["text", "文字与标志"],
                         ["holes", "镂空与孔洞区域"],
                       ] as const).map(([value, label]) => (
-                        <label key={value} className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm cursor-pointer hover:bg-muted/40">
+                        <label key={value} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm cursor-pointer hover:bg-muted/40">
                           <input
                             type="checkbox"
                             checked={preserveDetails.includes(value)}
@@ -559,8 +559,8 @@ export default function App() {
           )}
         </section>
 
-        <section className="mt-16 flex w-full max-w-6xl flex-col items-center border-t border-border/70 py-10 sm:mt-20 sm:py-14">
-          <div className="mb-7 flex w-full items-center justify-between gap-4">
+        <section className="mt-10 flex w-full max-w-5xl flex-col items-center border-t border-border/70 py-6 sm:mt-12 sm:py-8">
+          <div className="mb-4 flex w-full items-center justify-between gap-4">
             <div className="flex items-center gap-1.5">
               <IconHistory className="size-5 text-primary" />
               <h2 className="text-xl">{t("processedImages")} ({history.length})</h2>
@@ -588,7 +588,7 @@ export default function App() {
               <IconLoader className="size-8 animate-spin text-muted-foreground" />
             </div>
           ) : history.length === 0 ? (
-            <div className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-card/40 p-12 text-center text-muted-foreground">
+            <div className="flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/40 p-8 text-center text-muted-foreground">
               <IconHistory className="size-10 mb-2 opacity-50" />
               <p className="font-medium">{t("noHistory")}</p>
               <p className="text-sm mt-1">

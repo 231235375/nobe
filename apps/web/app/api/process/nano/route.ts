@@ -218,7 +218,7 @@ export async function POST(request: NextRequest) {
     const submission = await submitResponse.json().catch(() => null) as {
       id?: string;
       status?: string;
-      results?: { url?: string }[];
+      results?: ({ url?: string } | string)[];
       error?: string | { message?: string };
     } | null;
     let resultUrls = (submission?.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");

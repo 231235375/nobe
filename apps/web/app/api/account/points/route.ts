@@ -18,7 +18,7 @@ export async function GET() {
       take: 20,
       select: { id: true, amount: true, type: true, description: true, createdAt: true },
     }),
-    prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, pointsPerImage: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true } }),
+    prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, pointsPerImage: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true } }),
   ]);
 
   return NextResponse.json({ balance: account?.balance ?? 0, transactions, briaPointsCost: settings?.briaPointsCost ?? settings?.pointsPerImage ?? 1, nanoPointsCost: settings?.nanoPointsCost ?? 1,
@@ -27,5 +27,5 @@ export async function GET() {
     nanoDisplayName: settings?.nanoDisplayName ?? "Nano Banana 3",
     nanoDescription: settings?.nanoDescription ?? "AI 精细抠图，支持自定义描述词与透明背景。",
     workspaceUploadHint: settings?.workspaceUploadHint ?? "点击下方区域或拖放图片，开始处理。",
-    workspaceIntroText: settings?.workspaceIntroText ?? "专注于精准抠图、保留细节与高品质图像处理的创作空间。" });
+    workspaceIntroText: settings?.workspaceIntroText ?? "专注于精准抠图、保留细节与高品质图像处理的创作空间。", briaApiEnabled: settings?.briaApiEnabled ?? true, nanoApiEnabled: settings?.nanoApiEnabled ?? true });
 }

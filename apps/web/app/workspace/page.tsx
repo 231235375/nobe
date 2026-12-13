@@ -72,6 +72,7 @@ export default function App() {
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [processingError, setProcessingError] = useState("");
   const errorScrollPositionRef = useRef<number | null>(null);
+  const processingScrollPositionRef = useRef<number | null>(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isDeletingAll, setIsDeletingAll] = useState(false);
   const [pointsBalance, setPointsBalance] = useState(0);
@@ -197,10 +198,15 @@ export default function App() {
   };
 
   useLayoutEffect(() => {
-    if (state !== "error" || errorScrollPositionRef.current === null) return;
-    const scrollY = errorScrollPositionRef.current;
+    const scrollPosition = state === "error"
+      ? errorScrollPositionRef
+      : state === "processing"
+        ? processingScrollPositionRef
+        : null;
+    if (!scrollPosition || scrollPosition.current === null) return;
+    const scrollY = scrollPosition.current;
     window.scrollTo({ top: scrollY, left: 0, behavior: "instant" });
-    errorScrollPositionRef.current = null;
+    scrollPosition.current = null;
   }, [state]);
 
   const uploadFiles = async (files: File[]) => {
@@ -689,7 +695,7 @@ export default function App() {
                       type="button"
                       className="w-full sm:w-auto sm:min-w-40 sm:self-end"
                       disabled={nanoFileCount === 0 || isProcessing || isUploading}
-                      onClick={() => { if (nanoMaskFile && nanoFileCount !== 1) { setProcessingError("使用蒙版编辑时，请一次只上传一张图片。"); setState("error"); return; } setState("processing"); }}
+                      onClick={(event) => { if (nanoMaskFile && nanoFileCount !== 1) { setProcessingError("使用蒙版编辑时，请一次只上传一张图片。"); setState("error"); return; } processingScrollPositionRef.current = window.scrollY; event.currentTarget.blur(); setState("processing"); }}
                     >
                       {isProcessing || isUploading ? (
                         <>

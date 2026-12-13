@@ -237,7 +237,7 @@ export async function POST(request: NextRequest) {
       const sourcePublicUrl = await saveTemporaryProviderAsset(
         Buffer.from(await file.arrayBuffer()),
         extensionFor(file),
-        request.nextUrl.origin,
+        (process.env.NOBE_PUBLIC_URL || "https://www.nobe.cc"),
         bananaTempLocalPaths,
       );
       const isLayerMode = mode === "layers";

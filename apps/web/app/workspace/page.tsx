@@ -55,6 +55,7 @@ export default function App() {
   const router = useRouter();
   const { t } = useLanguage();
   const [state, setState] = useState<State>("idle");
+  const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
   const isProcessing = state === "processing";
   const [processingState, setProcessingState] = useState<
@@ -108,6 +109,10 @@ export default function App() {
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
 
   const { data: session, isPending } = authClient.useSession();
+
+  useEffect(() => {
+    setActiveWorkspaceView(new URLSearchParams(window.location.search).get("view") === "cutout");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -481,7 +486,25 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.10),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
+      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-background">
+        <aside className="flex w-16 shrink-0 flex-col items-center gap-3 border-r border-border/70 bg-card/50 px-2 py-5 sm:w-56 sm:items-stretch sm:px-3">
+          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} aria-current={!activeWorkspaceView ? "page" : undefined}>
+            <IconSparkles size={20} /><span className="hidden sm:inline">工作台首页</span>
+          </button>
+          <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", activeWorkspaceView ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} aria-current={activeWorkspaceView ? "page" : undefined}>
+            <IconPhoto size={20} /><span className="hidden sm:inline">图片抠图</span>
+          </button>
+        </aside>
+        <div className="min-w-0 flex-1 overflow-x-hidden">
+        {!activeWorkspaceView ? (
+          <div className="min-h-[calc(100vh-70px)] w-full px-5 py-10 sm:px-10">
+            <div className="mx-auto max-w-5xl">
+              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{workspaceUploadHint}</h1>
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{workspaceIntroText}</p>
+            </div>
+          </div>
+        ) : (
+        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.10),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
           {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
             <div className="flex w-full max-w-5xl flex-col items-stretch gap-6 rounded-[28px] border border-border/70 bg-card/70 p-4 shadow-sm shadow-black/[0.025] backdrop-blur-sm sm:p-6 md:gap-7 md:p-7 md:[&_*]:font-sans">
@@ -889,6 +912,9 @@ export default function App() {
             </div>
           )}
         </section>
+        </div>
+        )}
+        </div>
       </main>
       {showNanoTimeout && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="nano-timeout-title">

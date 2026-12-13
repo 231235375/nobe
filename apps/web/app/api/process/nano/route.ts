@@ -197,8 +197,13 @@ export async function POST(request: NextRequest) {
       }
       return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt, expiresAt: getImageExpiresAt(previousImage.createdAt).toISOString(), layers: existingLayers } });
     }
-    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoPointsCost: true } });
-    const pointsCost = pointSettings?.nanoPointsCost ?? 1;
+    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoPointsCost: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true } });
+    const submittedImageSize = form.get("imageSize");
+    const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" || (provider === "bananaapi" && submittedImageSize === "8K") ? submittedImageSize : "2K";
+    const pointsCost = imageSize === "1K" ? (pointSettings?.nano1KPointsCost ?? pointSettings?.nanoPointsCost ?? 1)
+      : imageSize === "2K" ? (pointSettings?.nano2KPointsCost ?? pointSettings?.nanoPointsCost ?? 1)
+      : imageSize === "4K" ? (pointSettings?.nano4KPointsCost ?? pointSettings?.nanoPointsCost ?? 1)
+      : (pointSettings?.nano8KPointsCost ?? pointSettings?.nanoPointsCost ?? 1);
     const submittedPrompt = form.get("prompt");
     const customPrompt = typeof submittedPrompt === "string" ? submittedPrompt.trim() : "";
     if (customPrompt.length > 4000) throw new ProcessError("描述词不能超过 4000 个字符。", 400);
@@ -207,8 +212,6 @@ export async function POST(request: NextRequest) {
       ? "请将图片中的主要视觉元素进行专业图层拆分。识别并分离每一个独立的前景对象、人物、物品、文字、装饰元素及可独立编辑的部分，每个元素分别输出为一张独立的 PNG 透明背景图层。保持每个图层在原图中的位置、尺寸、比例、颜色、纹理和细节，不要重新设计、裁剪或改变元素。不同元素不要合并到同一图层，背景不需要单独输出，图层之间应便于在图像编辑软件中按原位置叠加还原原图。"
       : "请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。";
     const prompt = customPrompt ? `${systemPrompt} 用户补充要求：${customPrompt}` : systemPrompt;
-    const submittedImageSize = form.get("imageSize");
-    const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" || (provider === "bananaapi" && submittedImageSize === "8K") ? submittedImageSize : "2K";
     await chargePoints(session.user.id, taskId, pointsCost, apiModel);
     chargedPoints = pointsCost;
 

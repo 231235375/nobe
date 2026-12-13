@@ -85,16 +85,16 @@ export default function Landing() {
         </div>
       </header>
 
-      <main className="w-full overflow-hidden">
-        <section className="relative mx-auto grid min-h-[680px] w-full max-w-7xl items-center gap-12 px-5 pb-20 pt-20 sm:px-8 md:min-h-[720px] md:grid-cols-[1.02fr_0.98fr] md:gap-8 md:px-10 md:pb-28 md:pt-24">
+      <main className="w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.08),transparent_42%)]">
+        <section className="relative mx-auto grid min-h-[640px] w-full max-w-7xl items-center gap-10 px-5 pb-16 pt-14 sm:px-8 md:min-h-[700px] md:grid-cols-[1.02fr_0.98fr] md:gap-8 md:px-10 md:pb-24 md:pt-20">
           <div className="relative z-10 mx-auto w-full max-w-2xl -translate-y-8 text-center md:mx-0 md:text-left">
-            <h1 className="text-balance text-5xl font-semibold leading-[1.08] tracking-[-0.055em] text-foreground sm:text-6xl md:text-7xl lg:text-[76px]">
+            <h1 className="text-balance text-5xl font-bold leading-[1.06] tracking-[-0.06em] text-foreground sm:text-6xl md:text-7xl lg:text-[78px]">
               {t("heroTitle")}
             </h1>
             <p className="mx-auto mt-7 max-w-xl text-pretty text-base leading-8 text-muted-foreground sm:text-lg md:mx-0 md:text-xl">
               {t("heroDesc")}
             </p>
-            <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:justify-start">
+            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
               <Link href={session ? "/workspace" : "/signup"}>
                 <InteractiveHoverButton className="min-w-48">
                   {session ? t("goToApp") : t("getStarted")}
@@ -160,7 +160,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="features" className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-24 sm:px-8 md:px-10 md:py-32">
+        <section id="features" className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 md:px-10 md:py-28">
           <div className="mx-auto mb-14 max-w-2xl text-center">
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Designed for better images</p>
             <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("features")}</h2>

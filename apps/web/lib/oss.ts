@@ -130,7 +130,7 @@ export async function getPublicOssObjectUrl(key: string) {
   if (!config) throw new Error("BananaAPI 需要可公开访问的 OSS 图片地址，请先启用并配置阿里云 OSS。");
   const encodedKey = key.split("/").map(encodeURIComponent).join("/");
   if (config.customDomain?.trim()) {
-    const domain = config.customDomain.trim().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+    const domain = config.customDomain.trim().replace("https://", "").replace("http://", "").replace(/\/+$/, "");
     return "https://" + domain + "/" + encodedKey;
   }
   const signed = objectUrl(config, key);

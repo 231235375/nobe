@@ -40,7 +40,13 @@ async function getRules() {
       checkin30DayBonusPoints: true,
     },
   });
-  return { ...DEFAULT_RULES, ...settings };
+  return {
+    dailyCheckinPoints: settings?.dailyCheckinPoints ?? DEFAULT_RULES.dailyCheckinPoints,
+    checkin7DayThreshold: settings?.checkin7DayThreshold ?? DEFAULT_RULES.checkin7DayThreshold,
+    checkin7DayBonusPoints: settings?.checkin7DayBonusPoints ?? DEFAULT_RULES.checkin7DayBonusPoints,
+    checkin30DayThreshold: settings?.checkin30DayThreshold ?? DEFAULT_RULES.checkin30DayThreshold,
+    checkin30DayBonusPoints: settings?.checkin30DayBonusPoints ?? DEFAULT_RULES.checkin30DayBonusPoints,
+  };
 }
 
 async function getCheckinStatus(userId: string, rules: typeof DEFAULT_RULES) {

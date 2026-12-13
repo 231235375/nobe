@@ -32,6 +32,8 @@ import {
   IconPhoto,
   IconCpu,
   IconShieldCheck,
+  IconChevronLeft,
+  IconChevronRight,
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -57,6 +59,7 @@ export default function App() {
   const { t } = useLanguage();
   const [state, setState] = useState<State>("idle");
   const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
+  const [isMobileToolbarExpanded, setIsMobileToolbarExpanded] = useState(false);
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
   const isProcessing = state === "processing";
   const [processingState, setProcessingState] = useState<
@@ -488,12 +491,15 @@ export default function App() {
       </header>
 
       <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f3f8fe] dark:bg-[#071321]">
-        <aside className="sticky top-[68px] flex h-[calc(100vh-68px)] w-[68px] shrink-0 flex-col items-center gap-3 border-r border-sky-100/80 bg-white px-2 py-6 shadow-[10px_0_35px_-32px_rgba(25,118,210,.45)] dark:border-white/10 dark:bg-[#0b1b2b] sm:w-60 sm:items-stretch sm:px-4">
+        <aside className={cn("sticky top-[68px] relative flex h-[calc(100vh-68px)] shrink-0 flex-col items-center gap-3 border-r border-sky-100/80 bg-white py-6 shadow-[10px_0_35px_-32px_rgba(25,118,210,.45)] transition-[width,padding] duration-200 dark:border-white/10 dark:bg-[#0b1b2b] sm:w-60 sm:items-stretch sm:px-4", isMobileToolbarExpanded ? "w-36 px-2" : "w-14 px-1") }>
+          <button type="button" onClick={() => setIsMobileToolbarExpanded((expanded) => !expanded)} className="absolute -right-3 top-4 z-30 flex size-6 items-center justify-center rounded-full border border-sky-200 bg-white text-sky-700 shadow-md transition hover:bg-sky-50 dark:border-white/15 dark:bg-[#13283b] dark:text-sky-200 dark:hover:bg-white/10 sm:hidden" aria-label={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"} title={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"}>
+            {isMobileToolbarExpanded ? <IconChevronLeft size={15} /> : <IconChevronRight size={15} />}
+          </button>
           <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-gradient-to-r from-[#e8f4ff] to-[#f0edff] text-[#176db9] shadow-sm dark:from-sky-400/15 dark:to-violet-400/10 dark:text-sky-300" : "text-muted-foreground hover:bg-sky-50 hover:text-[#176db9] dark:hover:bg-white/5")} aria-current={!activeWorkspaceView ? "page" : undefined}>
-            <IconSparkles size={20} /><span className="hidden sm:inline">工作台首页</span>
+            <IconSparkles size={20} /><span className={cn("sm:inline", isMobileToolbarExpanded ? "inline" : "hidden")}>工作台首页</span>
           </button>
           <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", activeWorkspaceView ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} aria-current={activeWorkspaceView ? "page" : undefined}>
-            <IconPhoto size={20} /><span className="hidden sm:inline">图片抠图</span>
+            <IconPhoto size={20} /><span className={cn("sm:inline", isMobileToolbarExpanded ? "inline" : "hidden")}>图片抠图</span>
           </button>
         </aside>
         <div className="min-w-0 flex-1 overflow-x-hidden">

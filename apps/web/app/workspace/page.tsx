@@ -490,478 +490,139 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f3f8fe] dark:bg-[#071321]">
-        <aside className={cn("sticky top-[68px] relative flex h-[calc(100vh-68px)] shrink-0 flex-col items-center gap-3 border-r border-sky-100/80 bg-white py-6 shadow-[10px_0_35px_-32px_rgba(25,118,210,.45)] transition-[width,padding] duration-200 dark:border-white/10 dark:bg-[#0b1b2b] sm:w-60 sm:items-stretch sm:px-4", isMobileToolbarExpanded ? "w-36 px-2" : "w-14 px-1") }>
-          <button type="button" onClick={() => setIsMobileToolbarExpanded((expanded) => !expanded)} className="absolute -right-3 top-4 z-30 flex size-6 items-center justify-center rounded-full border border-sky-200 bg-white text-sky-700 shadow-md transition hover:bg-sky-50 dark:border-white/15 dark:bg-[#13283b] dark:text-sky-200 dark:hover:bg-white/10 sm:hidden" aria-label={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"} title={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"}>
-            {isMobileToolbarExpanded ? <IconChevronLeft size={15} /> : <IconChevronRight size={15} />}
+      <main className="flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
+        <aside className={cn(
+          "sticky top-[68px] z-40 flex h-[calc(100vh-68px)] shrink-0 flex-col border-r border-slate-200/80 bg-white/95 py-5 shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl transition-[width,padding] duration-200 dark:border-white/10 dark:bg-[#0b1b2b]/95",
+          isMobileToolbarExpanded ? "w-36 px-2" : "w-[60px] px-1.5",
+          "sm:w-[76px] sm:px-2.5 xl:w-[224px] xl:items-stretch xl:px-3"
+        )}>
+          <div className="mb-6 flex items-center justify-center gap-2 px-1 xl:justify-start">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg shadow-sky-500/20"><IconSparkles size={19}/></span>
+            <span className={cn("hidden min-w-0 xl:block", isMobileToolbarExpanded && "block")}><span className="block text-xs font-bold tracking-[.16em] text-slate-900 dark:text-white">NOBE STUDIO</span><span className="block text-[10px] text-slate-400">AI IMAGE WORKSPACE</span></span>
+          </div>
+          <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">工作空间</p>
+          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("mb-1 flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold transition xl:justify-start", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white", isMobileToolbarExpanded && "justify-start")}>
+            <IconSparkles size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>工作台首页</span>
           </button>
-          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-gradient-to-r from-[#e8f4ff] to-[#f0edff] text-[#176db9] shadow-sm dark:from-sky-400/15 dark:to-violet-400/10 dark:text-sky-300" : "text-muted-foreground hover:bg-sky-50 hover:text-[#176db9] dark:hover:bg-white/5")} aria-current={!activeWorkspaceView ? "page" : undefined}>
-            <IconSparkles size={20} /><span className={cn("sm:inline", isMobileToolbarExpanded ? "inline" : "hidden")}>工作台首页</span>
-          </button>
-          <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", activeWorkspaceView ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} aria-current={activeWorkspaceView ? "page" : undefined}>
-            <IconPhoto size={20} /><span className={cn("sm:inline", isMobileToolbarExpanded ? "inline" : "hidden")}>图片抠图</span>
+          <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">AI 工具</p>
+          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("mb-1 flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-medium transition xl:justify-start", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white", isMobileToolbarExpanded && "justify-start")}>
+            <IconCpu size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>智能抠图</span>
+          </button>}
+          {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "nano" ? "page" : undefined} className={cn("mb-1 flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-medium transition xl:justify-start", activeWorkspaceView && selectedEngine === "nano" ? "bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white", isMobileToolbarExpanded && "justify-start")}>
+            <IconPhoto size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>Nano Banana</span>
+          </button>}
+          <div className="mt-auto border-t border-slate-100 pt-4 dark:border-white/10">
+            <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className={cn("flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:justify-start", isMobileToolbarExpanded && "justify-start")}>
+              <IconHistory size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>处理历史</span>
+            </button>
+          </div>
+          <button type="button" onClick={() => setIsMobileToolbarExpanded((expanded) => !expanded)} className="absolute -right-3 top-5 z-50 flex size-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:bg-sky-50 hover:text-sky-700 dark:border-white/15 dark:bg-[#13283b] dark:text-slate-200 sm:hidden" aria-label={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"} title={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"}>
+            {isMobileToolbarExpanded ? <IconChevronLeft size={15}/> : <IconChevronRight size={15}/>}
           </button>
         </aside>
+
         <div className="min-w-0 flex-1 overflow-x-hidden">
-        {!activeWorkspaceView ? (
-          <div className="min-h-[calc(100vh-70px)] w-full bg-[radial-gradient(ellipse_at_75%_0%,rgba(56,166,245,.16),transparent_42%)] px-4 py-7 sm:px-8 sm:py-10">
-            <div className="mx-auto max-w-6xl space-y-8">
-              <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-[#0e5ea8] via-[#1976d2] to-[#6b78dc] px-6 py-8 text-white shadow-[0_28px_80px_-36px_rgba(25,118,210,.55)] sm:px-9 sm:py-10">
-                <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border-[36px] border-white/10" />
-                <div className="pointer-events-none absolute -bottom-28 right-1/4 size-64 rounded-full bg-violet-300/20 blur-3xl" />
-                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          {!activeWorkspaceView ? (
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+              <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">
+                <div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full border-[42px] border-sky-300/10"/>
+                <div className="pointer-events-none absolute -bottom-28 right-1/3 size-64 rounded-full bg-blue-500/20 blur-3xl"/>
+                <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                   <div className="max-w-2xl">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.18em]"><IconSparkles size={14}/> NOBE CREATIVE STUDIO</span>
-                    <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{workspaceUploadHint}</h1>
-                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">{workspaceIntroText}</p>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1.5 text-[10px] font-bold tracking-[.2em] text-sky-100"><IconSparkles size={13}/> NOBE CREATIVE STUDIO</span>
+                    <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">让每一张图片，<span className="text-sky-300">都更出色。</span></h1>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">{workspaceIntroText}</p>
+                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> 开始创作 <IconChevronRight size={16}/></button>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur">
-                    <span className="grid size-10 place-items-center rounded-xl bg-white/15"><IconSparkles size={20}/></span>
-                    <div><p className="text-xs text-white/70">当前可用积分</p><p className="text-2xl font-bold tabular-nums">{pointsBalance.toLocaleString()}</p></div>
-                    <Link href="/recharge" className="ml-2 rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#176db9] transition hover:bg-sky-50">充值</Link>
+                  <div className="grid grid-cols-2 gap-3 lg:min-w-[310px]">
+                    <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">可用积分</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pointsBalance.toLocaleString()}</p><Link href="/recharge" className="mt-3 inline-flex rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-400/25">充值积分</Link></div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">历史作品</p><p className="mt-2 text-3xl font-semibold tabular-nums">{history.length}</p><p className="mt-3 text-xs text-slate-400">已保存的处理记录</p></div>
                   </div>
                 </div>
               </div>
-
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-600">START CREATING</p><h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">选择你的创作工具</h2><p className="mt-1 text-sm text-muted-foreground">选择 AI 引擎，进入专属图像处理工作区。</p></div>
-                <div className="rounded-xl border border-sky-100 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm dark:border-white/10 dark:bg-[#102235] dark:text-slate-300"><span className="font-semibold text-slate-900 dark:text-white">{history.length}</span> 张历史处理图片</div>
-              </div>
-
-              <div className="grid gap-4 lg:grid-cols-2">
-                {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group relative overflow-hidden rounded-[26px] border border-sky-100 bg-white p-6 text-left shadow-[0_18px_55px_-38px_rgba(25,118,210,.3)] transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-[0_28px_65px_-38px_rgba(25,118,210,.42)] dark:border-white/10 dark:bg-[#102235] sm:p-8">
-                  <div className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-sky-100/80 blur-2xl transition group-hover:bg-sky-200/80 dark:bg-sky-400/10"/>
-                  <div className="relative flex items-start justify-between gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"><IconCpu size={27}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">已启用</span></div>
-                  <div className="relative mt-6"><h3 className="text-xl font-bold text-slate-900 dark:text-white">{briaDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{briaDescription}</p></div>
-                  <div className="relative mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-sky-700 dark:text-sky-300">每次处理 {briaPointsCost} 积分</span><span className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-sky-500/20">开始抠图 <IconPhoto size={17}/></span></div>
+              <div className="mt-9 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold tracking-[.2em] text-sky-600 dark:text-sky-300">CHOOSE YOUR WORKFLOW</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">选择创作工具</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">根据图片需求选择合适的 AI 引擎。</p></div><span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">安全 · 高效 · 高清输出</span></div>
+              <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
+                  <div className="flex items-center justify-between"><span className="grid size-12 place-items-center rounded-2xl bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><IconCpu size={24}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">已启用</span></div>
+                  <h3 className="mt-6 text-xl font-semibold">{briaDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{briaDescription}</p>
+                  <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-sky-700 dark:text-sky-300">{briaPointsCost} 积分 / 次</span><span className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">进入工作区 <IconChevronRight size={16}/></span></div>
                 </button>}
-                {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group relative overflow-hidden rounded-[26px] border border-violet-100 bg-white p-6 text-left shadow-[0_18px_55px_-38px_rgba(115,91,190,.25)] transition duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_28px_65px_-38px_rgba(115,91,190,.38)] dark:border-white/10 dark:bg-[#102235] sm:p-8">
-                  <div className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-violet-100/80 blur-2xl transition group-hover:bg-violet-200/80 dark:bg-violet-400/10"/>
-                  <div className="relative flex items-start justify-between gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300"><IconSparkles size={27}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">已启用</span></div>
-                  <div className="relative mt-6"><h3 className="text-xl font-bold text-slate-900 dark:text-white">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{nanoDescription}</p></div>
-                  <div className="relative mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-violet-700 dark:text-violet-300">支持智能抠图 · 图层拆分</span><span className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-500/20">开始创作 <IconSparkles size={17}/></span></div>
+                {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
+                  <div className="flex items-center justify-between"><span className="grid size-12 place-items-center rounded-2xl bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={24}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">已启用</span></div>
+                  <h3 className="mt-6 text-xl font-semibold">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{nanoDescription}</p>
+                  <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-violet-700 dark:text-violet-300">智能抠图 · 图层拆分</span><span className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white">进入工作区 <IconChevronRight size={16}/></span></div>
                 </button>}
-                {!briaApiEnabled && !nanoApiEnabled && <div className="col-span-full rounded-2xl border border-dashed border-sky-200 bg-white/70 p-10 text-center text-sm text-muted-foreground dark:border-white/10 dark:bg-white/[0.03]">当前暂无开放的图像处理 API，请稍后再来。</div>}
+                {!briaApiEnabled && !nanoApiEnabled && <div className="col-span-full rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-white/10">当前暂无开放的图像处理工具。</div>}
               </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="rounded-2xl border border-sky-100 bg-white/80 p-5 dark:border-white/10 dark:bg-[#102235]"><p className="text-xs font-semibold text-slate-500">工作流程</p><p className="mt-2 font-semibold text-slate-900 dark:text-white">上传图片</p><p className="mt-1 text-sm text-muted-foreground">支持常见图片格式，快速添加创作素材。</p></div>
-                <div className="rounded-2xl border border-sky-100 bg-white/80 p-5 dark:border-white/10 dark:bg-[#102235]"><p className="text-xs font-semibold text-slate-500">AI 智能处理</p><p className="mt-2 font-semibold text-slate-900 dark:text-white">精细识别主体</p><p className="mt-1 text-sm text-muted-foreground">按所选引擎完成抠图、细节优化或图层拆分。</p></div>
-                <div className="rounded-2xl border border-sky-100 bg-white/80 p-5 dark:border-white/10 dark:bg-[#102235]"><p className="text-xs font-semibold text-slate-500">结果管理</p><p className="mt-2 font-semibold text-slate-900 dark:text-white">保存与下载</p><p className="mt-1 text-sm text-muted-foreground">处理完成后可下载结果，也可在历史记录中管理。</p></div>
+              <div className="mt-6 grid gap-3 md:grid-cols-3">
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#102235]"><span className="text-xs font-bold text-sky-600">01 / UPLOAD</span><h3 className="mt-2 font-semibold">添加图片</h3><p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">上传 JPG、PNG 或 WebP 图片，快速开始处理。</p></div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#102235]"><span className="text-xs font-bold text-sky-600">02 / CREATE</span><h3 className="mt-2 font-semibold">AI 精细处理</h3><p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">按需选择智能抠图、蒙版编辑或图层拆分。</p></div>
+                <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#102235]"><span className="text-xs font-bold text-sky-600">03 / EXPORT</span><h3 className="mt-2 font-semibold">下载与管理</h3><p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">下载高清结果，或在历史记录中继续管理。</p></div>
               </div>
-            </div>
-          </div>
-        ) : (
-        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,166,245,.16),transparent_48%)] px-3 py-5 sm:px-6 md:px-8 md:py-9">
-        <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
-          {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
-            <div className="flex w-full max-w-6xl flex-col items-stretch gap-7 rounded-[28px] border border-white/90 bg-white p-4 shadow-[0_28px_90px_-48px_rgba(25,118,210,.38)] ring-1 ring-sky-100/70 sm:p-6 md:gap-8 md:p-8 dark:border-white/10 dark:bg-[#102235] dark:ring-white/10 md:[&_*]:font-sans">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div className="space-y-2">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
-                  <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{workspaceUploadHint}</h1>
-                  <p className="max-w-xl text-sm leading-5 text-muted-foreground">{workspaceIntroText}</p>
-                </div>
-                
-              </div>
-
-              {(briaApiEnabled || nanoApiEnabled) ? (
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 w-full">
-                {briaApiEnabled && <button
-                  type="button"
-                  onClick={() => setSelectedEngine("bria")}
-                  aria-pressed={selectedEngine === "bria"}
-                  className={cn(
-                    "group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 sm:p-6",
-                    selectedEngine === "bria"
-                      ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
-                      : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary"><IconCpu size={19} /></span>{briaDisplayName}</div>
-                      <p className="mt-1 text-sm text-muted-foreground">{briaDescription}</p>
-                      <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {briaPointsCost} 积分</p>
-                    </div>
-                    <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "bria" ? "border-foreground" : "border-muted-foreground/50")}>
-                      {selectedEngine === "bria" && <span className="size-2 rounded-full bg-foreground" />}
-                    </span>
-                  </div>
-                  <div className="mt-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-600 dark:text-emerald-400">可用</span>
-                    <span>自动处理</span>
-                  </div>
-                </button>}
-
-                {nanoApiEnabled && <button
-                  type="button"
-                  onClick={() => setSelectedEngine("nano")}
-                  aria-pressed={selectedEngine === "nano"}
-                  className={cn(
-                    "group relative rounded-xl border p-4 text-left transition-all duration-200",
-                    selectedEngine === "nano"
-                      ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
-                      : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>{nanoDisplayName}</div>
-                      <p className="mt-1 text-sm text-muted-foreground">{nanoDescription}</p>
-                      <p className="mt-2 text-xs font-medium text-primary">当前尺寸 {nanoImageSize} · 消耗 {nanoSizePointsCosts[nanoImageSize]} 积分</p>
-                    </div>
-                    <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>
-                      {selectedEngine === "nano" && <span className="size-2 rounded-full bg-foreground" />}
-                    </span>
-                  </div>
-                  <div className="mt-4 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-400">可用</span>
-                    <span>智能抠图 · 图层拆分</span>
-                  </div>
-                </button>}
-              </div>
-              ) : (
-                <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
-                  当前暂无开放的图像处理 API，请稍后再来。
-                </div>
-              )}
-
-              {(selectedEngine === "bria" && briaApiEnabled) || (!nanoApiEnabled && briaApiEnabled) ? (
-                <div className="flex flex-col items-center gap-3 w-full rounded-xl border border-dashed border-primary/25 bg-card/55 p-3 sm:p-4">
-                  <FileSelector
-                    filesListRef={filesListRef}
-                    setState={setState}
-                    className="w-full max-w-lg"
-                  />
-                  <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
-                </div>
-              ) : nanoApiEnabled && !isProcessing ? (
-                <div className="w-full rounded-[24px] border border-sky-100 bg-white p-5 shadow-[0_18px_55px_-38px_rgba(25,118,210,.28)] sm:p-7 space-y-5 dark:border-white/10 dark:bg-[#102235]">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">支持智能抠图与图层拆分，保留主体细节并输出透明背景。</p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <FileSelector
-                      filesListRef={filesListRef}
-                      setState={setState}
-                      showContinue={false}
-                      onFilesChange={setNanoFileCount}
-                      singleImageMode
-                      className="w-full"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">处理模式</label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button type="button" onClick={() => setNanoMode("background")} aria-pressed={nanoMode === "background"} className={cn("rounded-xl border px-3 py-3 text-left transition", nanoMode === "background" ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background hover:bg-muted/40")}>
-                        <span className="block text-sm font-semibold">智能抠图</span>
-                        <span className="mt-1 block text-xs text-muted-foreground">移除背景，保留完整主体</span>
-                      </button>
-                      <button type="button" onClick={() => setNanoMode("layers")} aria-pressed={nanoMode === "layers"} className={cn("rounded-xl border px-3 py-3 text-left transition", nanoMode === "layers" ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background hover:bg-muted/40")}>
-                        <span className="block text-sm font-semibold">图层拆分</span>
-                        <span className="mt-1 block text-xs text-muted-foreground">将独立元素拆成透明图层</span>
-                      </button>
-                    </div>
-                    {nanoMode === "layers" && <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
-                    <p className="text-xs leading-relaxed text-muted-foreground">{nanoLayerSelection === "auto" ? "一键智能拆分图层，某些图片可能拆分得不够精细。" : "手动描述需要拆分的图层，最高支持一张图片拆分 6 层，适合对图片要求精细度高的用户。"}</p>
-                    {nanoProvider === "bananaapi" ? <>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button type="button" onClick={() => setNanoLayerSelection("auto")} className={cn("rounded-lg border px-3 py-2 text-sm", nanoLayerSelection === "auto" ? "border-primary bg-primary/5" : "bg-background")}>智能模式</button>
-                        <button type="button" onClick={() => setNanoLayerSelection("manual")} className={cn("rounded-lg border px-3 py-2 text-sm", nanoLayerSelection === "manual" ? "border-primary bg-primary/5" : "bg-background")}>手动指定图层</button>
-                      </div>
-                      {nanoLayerSelection === "manual" && <>
-                        <label className="block text-sm font-medium">返回图层数量
-                          <select value={nanoNumLayers} onChange={e=>setNanoNumLayers(e.target.value as "3"|"4"|"5"|"6")} className="mt-1 w-full rounded-lg border bg-background px-3 py-2"><option value="3">3 层</option><option value="4">4 层</option><option value="5">5 层</option><option value="6">6 层</option></select>
-                        </label>
-                        <div className="space-y-2">{nanoLayerPrompts.slice(0,Number(nanoNumLayers)).map((prompt,index)=><label key={index} className="block text-xs font-medium">第 {index+1} 层描述
-                          <input value={prompt} maxLength={500} onChange={e=>setNanoLayerPrompts(current=>current.map((item,i)=>i===index?e.target.value:item))} placeholder={index===0?"背景层":`描述第 ${index+1} 层需要保留的内容`} className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm"/>
-                        </label>)}</div>
-                      </>}
-                    </> : <p className="text-xs text-amber-600">当前使用 GrsAI。智能拆分可用；手动图层数量与逐层描述需要切换到 BananaAPI。</p>}
-                  </div>}
-                  {nanoProvider === "bananaapi" && nanoMode === "background" && <NanoMaskEditor sourceFile={nanoFileCount > 0 ? filesListRef.current[0] || null : null} onMaskChange={setNanoMaskFile} />}
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="nano-custom-prompt" className="text-sm font-medium">{nanoMaskFile ? "局部修改描述词（选填）" : "描述词（选填）"}</label>
-                    <textarea
-                      id="nano-custom-prompt"
-                      value={nanoCustomPrompt}
-                      onChange={(event) => setNanoCustomPrompt(event.target.value)}
-                      onFocus={() => setIsNanoPromptFocused(true)}
-                      onBlur={() => setIsNanoPromptFocused(false)}
-                      placeholder={isNanoPromptFocused ? "" : nanoMode === "layers"
-                        ? "例如：请将人物、汽车、文字和装饰元素分别拆分为独立图层，每个图层输出透明 PNG，并保持原图中的位置和比例。"
-                        : nanoMaskFile ? "例如：将蒙版标记区域替换为纯白背景，蒙版以外的内容保持不变。" : "例如：请保留人物的发丝、衣物边缘和透明饰品，移除背景，不要改变主体的任何细节。"}
-                      rows={3}
-                      maxLength={4000}
-                      className="w-full resize-y rounded-xl border bg-background px-3 py-2.5 text-sm leading-6 outline-none transition placeholder:text-muted-foreground/70 focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
-                    />
-                    <p className="text-xs text-muted-foreground">可填写希望 AI 特别处理的内容；留空时将使用系统默认指令。</p>
-                  </div>
-
-
-                  <div className="space-y-2">
-                    <label htmlFor="nano-image-size" className="text-sm font-medium">输出尺寸</label>
-                    <div className="relative w-full">
-                      <button
-                        id="nano-image-size"
-                        type="button"
-                        aria-haspopup="listbox"
-                        aria-expanded={isNanoSizeMenuOpen}
-                        onClick={() => setIsNanoSizeMenuOpen((open) => !open)}
-                        className="flex w-full items-center justify-between rounded-xl border bg-background px-3 py-2.5 text-left text-sm outline-none transition hover:bg-muted/40 focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
-                      >
-                        <span>{nanoImageSize} · {nanoImageSize === "1K" ? "标准" : nanoImageSize === "2K" ? "高清" : nanoImageSize === "4K" ? "超高清" : "极致超高清"}（{nanoSizePointsCosts[nanoImageSize]} 积分）</span>
-                        <svg className={cn("ml-3 size-4 shrink-0 transition-transform", isNanoSizeMenuOpen && "rotate-180")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                      </button>
-                      {isNanoSizeMenuOpen && (
-                        <>
-                          <button type="button" aria-label="关闭尺寸选项" className="fixed inset-0 z-30 cursor-default" onClick={() => setIsNanoSizeMenuOpen(false)} />
-                          <div role="listbox" aria-labelledby="nano-image-size" className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border bg-popover p-1.5 text-popover-foreground shadow-xl shadow-black/10">
-                            {([
-                              ["1K", "标准"],
-                              ["2K", "高清"],
-                              ["4K", "超高清"],
-                              ...(nanoProvider === "bananaapi" ? [["8K", "极致超高清"]] : []),
-                            ] as ["1K" | "2K" | "4K" | "8K", string][]).map(([size, label]) => (
-                              <button
-                                key={size}
-                                type="button"
-                                role="option"
-                                aria-selected={nanoImageSize === size}
-                                onClick={() => { setNanoImageSize(size); setIsNanoSizeMenuOpen(false); }}
-                                className={cn("flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition hover:bg-muted/70", nanoImageSize === size && "bg-primary/10 font-semibold text-primary")}
-                              >
-                                <span>{size} · {label}</span>
-                                <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold tabular-nums text-primary">{nanoSizePointsCosts[size]} 积分</span>
-                              </button>
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </div>
-                    <p className="text-xs text-muted-foreground">下拉选项已显示对应积分，提交时按所选尺寸扣除。</p>
-                  </div>
-
-                  {nanoMode === "background" && <div className="space-y-3">
-                    <div>
-                      <h4 className="text-sm font-medium">精细细节保留</h4>
-                      <p className="mt-1 text-xs text-muted-foreground">选择需要完整保留的细节。</p>
-                    </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                      {([
-                        ["hair", "头发与细微发丝"],
-                        ["transparent", "透明材质"],
-                        ["texture", "原始颜色与纹理"],
-                        ["text", "文字与标志"],
-                        ["holes", "镂空与孔洞区域"],
-                      ] as const).map(([value, label]) => (
-                        <label key={value} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm cursor-pointer hover:bg-muted/40">
-                          <input
-                            type="checkbox"
-                            checked={preserveDetails.includes(value)}
-                            onChange={(event) => setPreserveDetails((current) =>
-                              event.target.checked
-                                ? [...current, value]
-                                : current.filter((item) => item !== value)
-                            )}
-                            className="size-4 accent-foreground"
-                          />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-                  </div>}
-
-                  <div className="flex flex-col gap-3 border-t pt-4">
-                    <p className="text-xs leading-relaxed text-muted-foreground">确认图片、处理模式及输出参数后开始处理；费用按上方显示的积分扣除。</p>
-                    <Button
-                      type="button"
-                      className="w-full sm:w-auto sm:min-w-40 sm:self-end"
-                      disabled={nanoFileCount === 0 || isProcessing || isUploading}
-                      onClick={(event) => { if (nanoMaskFile && nanoFileCount !== 1) { setProcessingError("使用蒙版编辑时，请一次只上传一张图片。"); setState("error"); return; } processingScrollPositionRef.current = window.scrollY; event.currentTarget.blur(); setState("processing"); }}
-                    >
-                      {isProcessing || isUploading ? (
-                        <>
-                          <IconLoader size={17} className="animate-spin" />
-                          正在处理...
-                        </>
-                      ) : (
-                        <>
-                          <IconSparkles size={17} />
-                          确认并开始处理
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              ) : null}
-            </div>
-          )}
-
-          {state === "processing" && selectedEngine === "nano" && (
-            <div className="relative mx-auto mt-5 flex w-full max-w-xl flex-col items-center overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-b from-card via-card to-primary/[0.04] px-6 py-9 text-center shadow-2xl shadow-primary/10 sm:px-10 sm:py-11">
-              <div className="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primary/10 blur-3xl" />
-              <div className="relative mb-5 flex size-20 items-center justify-center rounded-[1.75rem] border border-primary/15 bg-background shadow-lg shadow-primary/10">
-                <div className="absolute inset-0 rounded-[1.75rem] bg-primary/5 animate-pulse" />
-                <IconSparkles className="relative size-9 text-primary" />
-                <span className="absolute -right-1 -top-1 size-4 rounded-full border-[3px] border-background bg-emerald-500" />
-              </div>
-              <p className="relative text-xl font-semibold tracking-tight">AI 正在精细处理图片</p>
-              <p className="relative mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                {nanoElapsedSeconds < 60 ? "正在分析画面并识别主体，请稍候片刻。" : nanoElapsedSeconds < 180 ? "正在进行细节处理，发丝、边缘与纹理都在精细优化中。" : nanoElapsedSeconds < 300 ? "本次处理可能需要更长时间，AI 仍在努力生成，请耐心等待。" : "处理时间较长，我们正在持续确认任务状态，完成后会自动保存结果。"}
-              </p>
-              <div className="relative mt-7 w-full max-w-sm">
-                <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <div className="h-full w-1/3 rounded-full bg-primary animate-[nano-progress_1.8s_ease-in-out_infinite]" />
-                </div>
-                <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>{processingState === "uploading" ? "正在上传图片…" : "正在连接并等待 AI 返回结果…"}</span>
-                  <span className="tabular-nums">{Math.floor(nanoElapsedSeconds / 60).toString().padStart(2, "0")}:{(nanoElapsedSeconds % 60).toString().padStart(2, "0")}</span>
-                </div>
-              </div>
-              <div className="relative mt-7 flex w-full max-w-sm items-start gap-3 rounded-2xl border border-emerald-500/15 bg-emerald-500/[0.06] px-4 py-3 text-left">
-                <IconShieldCheck className="mt-0.5 size-5 shrink-0 text-emerald-600" />
-                <p className="text-xs leading-5 text-muted-foreground">请保持页面开启，无需重复提交。若处理时间较长，系统会继续查询原任务，完成后自动保存到历史记录。</p>
-              </div>
-            </div>
-          )}
-          {state === "processing" && selectedEngine !== "nano" && (
-            <div className="flex w-full max-w-xl flex-col items-center gap-5 rounded-3xl border bg-card/80 px-6 py-12 text-center shadow-xl shadow-primary/5 backdrop-blur">
-              {processingState === "uploading" && (
-                <IconCloudUpload className="size-10 animate-bounce text-gray-800 dark:text-gray-200" />
-              )}
-              {processingState === "queued" && (
-                <IconDots className="size-10 animate-pulse text-gray-800 dark:text-gray-200" />
-              )}
-              {processingState === "removing-bg" && (
-                <IconLoader className="size-10 animate-spin text-gray-800 dark:text-gray-200" />
-              )}
-              <p className="text-lg font-medium">
-                {processingState === "uploading" &&
-                  (totalUploadCount > 1
-                    ? `${t("uploading")} (${currentUploadIndex} / ${totalUploadCount})... ${uploadProgress}%`
-                    : `${t("uploading")}... ${uploadProgress}%`)}
-                {processingState === "queued" && t("queued")}
-                {processingState === "removing-bg" && t("removing")}
-              </p>
-            </div>
-          )}
-
-          {state === "done" && (
-            <div className="flex w-full flex-col items-center gap-6 rounded-3xl border border-emerald-500/20 bg-card/75 p-5 shadow-xl shadow-emerald-500/5 sm:p-8">
-              <p className="text-lg font-medium">{t("done")}</p>
-              <Button
-                variant="secondary"
-                className="hover:cursor-pointer"
-                onClick={() => {
-                  setProcessedImages([]);
-                  setProcessingError("");
-                  setProcessingState(null);
-                  setState("idle");
-                }}
-              >
-                <IconPlus size={18} />
-                {t("newImages")}
-              </Button>
-              <div
-                className={cn(
-                  "grid gap-6 mt-4 w-full justify-center justify-items-center mx-auto",
-                  processedImages.length === 1
-                    ? "grid-cols-1"
-                    : processedImages.length === 2
-                      ? "grid-cols-1 sm:grid-cols-2"
-                      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                )}
-                style={{
-                  maxWidth:
-                    processedImages.length === 1
-                      ? "320px"
-                      : processedImages.length === 2
-                        ? "664px"
-                        : "896px",
-                }}
-              >
-                {processedImages.map(({ src, originalSrc, originalName, expiresAt, label }) => (
-                  <ProcessedImageCard
-                    key={src}
-                    src={src}
-                    originalSrc={originalSrc}
-                    originalName={originalName}
-                    expiresAt={expiresAt}
-                    label={label}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {state === "error" && null}
-        </section>
-
-        <section className="mt-12 flex w-full max-w-6xl flex-col items-center border-t border-sky-100/80 py-7 sm:mt-14 sm:py-9 dark:border-white/10">
-          <div className="mb-4 flex w-full items-center justify-between gap-4">
-            <div className="flex items-center gap-1.5">
-              <IconHistory className="size-5 text-primary" />
-              <h2 className="text-xl">{t("processedImages")} ({history.length})</h2>
-            </div>
-            {history.length > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={isDeletingAll}
-                onClick={handleDeleteAllHistory}
-                className="text-red-500 hover:text-red-600 hover:bg-red-500/10 cursor-pointer"
-              >
-                {isDeletingAll ? (
-                  <IconLoader className="size-4 animate-spin" />
-                ) : (
-                  <IconTrash className="size-4" />
-                )}
-                <span>{t("deleteAll")}</span>
-              </Button>
-            )}
-          </div>
-
-          {isLoadingHistory && history.length === 0 ? (
-            <div className="flex justify-center items-center py-10">
-              <IconLoader className="size-8 animate-spin text-muted-foreground" />
-            </div>
-          ) : history.length === 0 ? (
-            <div className="flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/40 p-8 text-center text-muted-foreground">
-              <IconHistory className="size-10 mb-2 opacity-50" />
-              <p className="font-medium">{t("noHistory")}</p>
-              <p className="text-sm mt-1">
-                {t("historyHint")}
-              </p>
             </div>
           ) : (
-            <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {history.map((item) => (
-                <HistoryCard
-                  key={item.id}
-                  item={item}
-                  isShowingOriginal={showOriginalMap[item.id] ?? false}
-                  onToggleOriginal={() =>
-                    setShowOriginalMap((prev) => ({
-                      ...prev,
-                      [item.id]: !prev[item.id],
-                    }))
-                  }
-                  onDeleteHistory={handleDeleteHistory}
-                />
-              ))}
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 xl:px-8">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-white/10">
+                <div><div className="flex items-center gap-2 text-xs font-semibold text-slate-400"><span>工作台</span><IconChevronRight size={13}/><span className={selectedEngine === "bria" ? "text-sky-600 dark:text-sky-300" : "text-violet-600 dark:text-violet-300"}>{selectedEngine === "bria" ? briaDisplayName : nanoDisplayName}</span></div><h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{selectedEngine === "bria" ? "智能抠图工作区" : "Nano Banana 创作工作区"}</h1><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">上传图片，在画布中预览，并在设置面板中调整处理参数。</p></div>
+                <div className="flex items-center gap-2"><div className="rounded-xl border border-slate-200 bg-white px-3 py-2 dark:border-white/10 dark:bg-white/5"><span className="text-[10px] text-slate-400">可用积分</span><span className="ml-2 text-sm font-bold tabular-nums">{pointsBalance}</span></div><Link href="/recharge" className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-700 dark:bg-sky-600 dark:hover:bg-sky-500">充值</Link></div>
+              </div>
+
+              <div className="mb-4 flex gap-2 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1.5 dark:border-white/10 dark:bg-[#0d2032]">
+                {briaApiEnabled && <button type="button" onClick={() => setSelectedEngine("bria")} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition", selectedEngine === "bria" ? "bg-sky-600 text-white shadow-md shadow-sky-600/15" : "text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-white/5")}><IconCpu size={17}/> {briaDisplayName}</button>}
+                {nanoApiEnabled && <button type="button" onClick={() => setSelectedEngine("nano")} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition", selectedEngine === "nano" ? "bg-violet-600 text-white shadow-md shadow-violet-600/15" : "text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-white/5")}><IconSparkles size={17}/> {nanoDisplayName}</button>}
+              </div>
+
+              <div className="grid min-w-0 items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_390px]">
+                <section className="min-w-0 space-y-4">
+                  <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
+                    <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10 sm:px-5"><div><h2 className="text-sm font-semibold">画布 / 图片预览</h2><p className="mt-0.5 text-[11px] text-slate-400">在这里添加图片并查看处理素材</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500 dark:bg-white/5 dark:text-slate-400">CANVAS</span></div>
+                    <div className="min-h-[300px] bg-[radial-gradient(circle_at_1px_1px,rgba(148,163,184,.18)_1px,transparent_0)] [background-size:18px_18px] p-3 sm:min-h-[430px] sm:p-5">
+                      {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
+                        selectedEngine === "bria" ? (
+                          <FileSelector filesListRef={filesListRef} setState={setState} className="mx-auto w-full max-w-3xl rounded-2xl border border-dashed border-sky-300/70 bg-white/90 p-3 dark:border-sky-400/20 dark:bg-[#102235]/90 sm:p-5"/>
+                        ) : (
+                          <FileSelector filesListRef={filesListRef} setState={setState} showContinue={false} onFilesChange={setNanoFileCount} singleImageMode className="mx-auto w-full max-w-4xl rounded-2xl border border-dashed border-violet-300/70 bg-white/90 p-3 dark:border-violet-400/20 dark:bg-[#102235]/90 sm:p-5"/>
+                        )
+                      )}
+                      {state === "processing" && selectedEngine === "nano" && <div className="mx-auto flex min-h-[280px] max-w-xl flex-col items-center justify-center rounded-2xl border border-violet-200 bg-white/90 p-7 text-center dark:border-violet-400/20 dark:bg-[#102235]/90"><div className="mb-5 grid size-16 place-items-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={30}/></div><h3 className="text-lg font-semibold">AI 正在精细处理图片</h3><p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">{nanoElapsedSeconds < 60 ? "正在分析画面并识别主体，请稍候。" : nanoElapsedSeconds < 180 ? "正在进行细节处理，发丝、边缘与纹理都在精细优化中。" : "任务仍在处理中，完成后会自动保存结果。"}</p><div className="mt-6 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"><div className="h-full w-1/3 animate-[nano-progress_1.8s_ease-in-out_infinite] rounded-full bg-violet-500"/></div><p className="mt-3 text-xs tabular-nums text-slate-400">{Math.floor(nanoElapsedSeconds/60).toString().padStart(2,"0")}:{(nanoElapsedSeconds%60).toString().padStart(2,"0")}</p><p className="mt-5 max-w-sm text-xs leading-5 text-slate-400">请勿重复提交。系统会继续查询当前任务，完成后自动保存。</p></div>}
+                      {state === "processing" && selectedEngine !== "nano" && <div className="mx-auto flex min-h-[280px] max-w-xl flex-col items-center justify-center rounded-2xl border border-sky-200 bg-white/90 p-7 text-center dark:border-sky-400/20 dark:bg-[#102235]/90">{processingState === "uploading" ? <IconCloudUpload className="size-10 animate-bounce text-sky-600"/> : <IconLoader className="size-10 animate-spin text-sky-600"/>}<p className="mt-4 text-lg font-semibold">{processingState === "uploading" ? (totalUploadCount > 1 ? `${t("uploading")} (${currentUploadIndex} / ${totalUploadCount})... ${uploadProgress}%` : `${t("uploading")}... ${uploadProgress}%`) : processingState === "queued" ? t("queued") : t("removing")}</p><p className="mt-2 text-xs text-slate-400">正在处理，请稍候…</p></div>}
+                      {state === "done" && <div className="space-y-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">{t("done")}</p><p className="mt-1 text-xs text-slate-400">处理结果已保存，可下载或继续编辑。</p></div><Button variant="secondary" onClick={() => { setProcessedImages([]); setProcessingError(""); setProcessingState(null); setState("idle"); }}><IconPlus size={16}/>{t("newImages")}</Button></div><div className={cn("grid w-full justify-center justify-items-center gap-4",processedImages.length===1?"grid-cols-1":processedImages.length===2?"grid-cols-1 sm:grid-cols-2":"grid-cols-1 sm:grid-cols-2 xl:grid-cols-3")}>{processedImages.map(({src,originalSrc,originalName,expiresAt,label})=><ProcessedImageCard key={src} src={src} originalSrc={originalSrc} originalName={originalName} expiresAt={expiresAt} label={label}/>)}</div></div>}
+                    </div>
+                  </div>
+                  {state === "error" && <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/5 dark:text-rose-300">处理未完成，请根据弹窗提示检查后重试。</div>}
+                </section>
+
+                <aside className="min-w-0 space-y-4 2xl:sticky 2xl:top-24">
+                  {selectedEngine === "bria" ? (
+                    <div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
+                      <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><IconCpu size={20}/></span><div><h2 className="text-sm font-semibold">{briaDisplayName}</h2><p className="text-xs text-slate-400">智能背景移除</p></div></div>
+                      <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">{briaDescription}</p>
+                      <div className="mt-5 rounded-xl bg-sky-50 p-4 dark:bg-sky-400/5"><p className="text-xs text-sky-700 dark:text-sky-300">本次处理费用</p><p className="mt-1 text-2xl font-bold text-sky-800 dark:text-sky-200">{briaPointsCost}<span className="ml-1 text-xs font-medium">积分 / 张</span></p></div>
+                      <div className="mt-4 space-y-2 text-xs text-slate-500 dark:text-slate-400"><p className="flex items-center gap-2"><IconShieldCheck size={15} className="text-emerald-500"/>自动识别主体与复杂边缘</p><p className="flex items-center gap-2"><IconShieldCheck size={15} className="text-emerald-500"/>保留发丝、透明材质与细节</p><p className="flex items-center gap-2"><IconShieldCheck size={15} className="text-emerald-500"/>支持多张图片批量处理</p></div>
+                      <p className="mt-5 rounded-xl border border-dashed border-slate-200 p-3 text-xs leading-5 text-slate-400 dark:border-white/10">{workspaceUploadHint}</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4 rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0d2032] sm:p-5">
+                      <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid size-9 place-items-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={19}/></span><div><h2 className="text-sm font-semibold">处理设置</h2><p className="text-[11px] text-slate-400">Nano Banana 3</p></div></div><span className="rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-semibold text-violet-700 dark:bg-violet-400/10 dark:text-violet-300">{nanoProvider === "bananaapi" ? "BananaAPI" : "GrsAI"}</span></div>
+                      <div className="space-y-2"><label className="text-xs font-semibold text-slate-500">处理模式</label><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setNanoMode("background")} aria-pressed={nanoMode==="background"} className={cn("rounded-xl border p-3 text-left transition",nanoMode==="background"?"border-violet-400 bg-violet-50 dark:bg-violet-400/10":"border-slate-200 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5")}><span className="block text-sm font-semibold">智能抠图</span><span className="mt-1 block text-[10px] leading-4 text-slate-400">移除背景，保留主体</span></button><button type="button" onClick={() => setNanoMode("layers")} aria-pressed={nanoMode==="layers"} className={cn("rounded-xl border p-3 text-left transition",nanoMode==="layers"?"border-violet-400 bg-violet-50 dark:bg-violet-400/10":"border-slate-200 hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5")}><span className="block text-sm font-semibold">图层拆分</span><span className="mt-1 block text-[10px] leading-4 text-slate-400">独立元素输出透明图层</span></button></div></div>
+                      {nanoMode === "layers" && <div className="space-y-3 rounded-xl bg-slate-50 p-3 dark:bg-white/[.03]"><p className="text-xs leading-5 text-slate-500 dark:text-slate-400">{nanoLayerSelection === "auto" ? "一键智能拆分图层，某些图片可能拆分得不够精细。" : "手动描述需要拆分的图层，最高支持一张图片拆分 6 层。"}</p>{nanoProvider === "bananaapi" ? <><div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => setNanoLayerSelection("auto")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium",nanoLayerSelection==="auto"?"border-violet-400 bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300":"border-slate-200 bg-white dark:border-white/10 dark:bg-white/5")}>智能模式</button><button type="button" onClick={() => setNanoLayerSelection("manual")} className={cn("rounded-lg border px-2 py-2 text-xs font-medium",nanoLayerSelection==="manual"?"border-violet-400 bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300":"border-slate-200 bg-white dark:border-white/10 dark:bg-white/5")}>手动指定图层</button></div>{nanoLayerSelection==="manual" && <><label className="block text-xs font-medium">返回图层数量<select value={nanoNumLayers} onChange={e=>setNanoNumLayers(e.target.value as "3"|"4"|"5"|"6")} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#102235]"><option value="3">3 层</option><option value="4">4 层</option><option value="5">5 层</option><option value="6">6 层</option></select></label>{nanoLayerPrompts.slice(0,Number(nanoNumLayers)).map((prompt,index)=><label key={index} className="block text-xs font-medium">第 {index+1} 层描述<input value={prompt} maxLength={500} onChange={e=>setNanoLayerPrompts(current=>current.map((item,i)=>i===index?e.target.value:item))} placeholder={index===0?"背景层":`描述第 ${index+1} 层需要保留的内容`} className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-white/10 dark:bg-[#102235]"/></label>)}</>}</> : <p className="text-xs text-amber-600">当前使用 GrsAI。手动指定图层需切换到 BananaAPI。</p>}</div>}
+                      {nanoProvider === "bananaapi" && nanoMode === "background" && <div className="rounded-xl border border-slate-200 p-3 dark:border-white/10"><NanoMaskEditor sourceFile={nanoFileCount>0?filesListRef.current[0]||null:null} onMaskChange={setNanoMaskFile}/></div>}
+                      <div className="space-y-2"><label htmlFor="nano-custom-prompt" className="text-xs font-semibold text-slate-500">{nanoMaskFile?"局部修改描述词（选填）":"描述词（选填）"}</label><textarea id="nano-custom-prompt" value={nanoCustomPrompt} onChange={event=>setNanoCustomPrompt(event.target.value)} onFocus={()=>setIsNanoPromptFocused(true)} onBlur={()=>setIsNanoPromptFocused(false)} placeholder={isNanoPromptFocused?"":nanoMode==="layers"?"例如：请将人物、文字和装饰元素分别拆分为独立图层。":nanoMaskFile?"例如：将蒙版标记区域替换为纯白背景。":"例如：保留发丝、衣物边缘和透明饰品，移除背景。"} rows={3} maxLength={4000} className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-5 outline-none transition focus:border-violet-400 focus:ring-2 focus:ring-violet-400/10 dark:border-white/10 dark:bg-[#102235]"/></div>
+                      <div className="space-y-2"><label htmlFor="nano-image-size" className="text-xs font-semibold text-slate-500">输出尺寸</label><div className="relative"><button id="nano-image-size" type="button" aria-haspopup="listbox" aria-expanded={isNanoSizeMenuOpen} onClick={() => setIsNanoSizeMenuOpen(open=>!open)} className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-sm dark:border-white/10 dark:bg-[#102235]"><span>{nanoImageSize} · {nanoImageSize==="1K"?"标准":nanoImageSize==="2K"?"高清":nanoImageSize==="4K"?"超高清":"极致超高清"}（{nanoSizePointsCosts[nanoImageSize]} 积分）</span><IconChevronRight className={cn("size-4 rotate-90 transition",isNanoSizeMenuOpen&&"-rotate-90")}/></button>{isNanoSizeMenuOpen && <><button type="button" aria-label="关闭尺寸选项" className="fixed inset-0 z-30" onClick={()=>setIsNanoSizeMenuOpen(false)}/><div role="listbox" aria-labelledby="nano-image-size" className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#102235]">{([["1K","标准"],["2K","高清"],["4K","超高清"],...(nanoProvider==="bananaapi"?[["8K","极致超高清"]]:[])] as ["1K"|"2K"|"4K"|"8K",string][]).map(([size,label])=><button key={size} type="button" role="option" aria-selected={nanoImageSize===size} onClick={()=>{setNanoImageSize(size);setIsNanoSizeMenuOpen(false);}} className={cn("flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm hover:bg-slate-50 dark:hover:bg-white/5",nanoImageSize===size&&"bg-violet-50 font-semibold text-violet-700 dark:bg-violet-400/10 dark:text-violet-300")}><span>{size} · {label}</span><span className="rounded-md bg-violet-50 px-2 py-1 text-xs font-semibold text-violet-700 dark:bg-violet-400/10 dark:text-violet-300">{nanoSizePointsCosts[size]} 积分</span></button>)}</div></>}</div></div>
+                      {nanoMode==="background" && <div className="space-y-2"><p className="text-xs font-semibold text-slate-500">精细细节保留</p><div className="grid grid-cols-2 gap-2">{([["hair","头发与细微发丝"],["transparent","透明材质"],["texture","原始颜色与纹理"],["text","文字与标志"],["holes","镂空与孔洞区域"]] as const).map(([value,label])=><label key={value} className="flex items-center gap-2 rounded-lg border border-slate-200 px-2.5 py-2 text-xs dark:border-white/10"><input type="checkbox" checked={preserveDetails.includes(value)} onChange={event=>setPreserveDetails(current=>event.target.checked?[...current,value]:current.filter(item=>item!==value))} className="size-3.5 accent-violet-600"/>{label}</label>)}</div></div>}
+                      <div className="rounded-xl bg-violet-50 p-3 dark:bg-violet-400/5"><div className="flex items-center justify-between"><span className="text-xs text-violet-700 dark:text-violet-300">预计消耗积分</span><span className="text-lg font-bold text-violet-800 dark:text-violet-200">{nanoSizePointsCosts[nanoImageSize]}</span></div><p className="mt-1 text-[10px] text-violet-600/70 dark:text-violet-300/70">按所选输出尺寸计费，提交前请确认参数。</p></div>
+                      <Button type="button" className="h-11 w-full bg-violet-600 font-semibold text-white hover:bg-violet-700" disabled={nanoFileCount===0||isProcessing||isUploading} onClick={event=>{if(nanoMaskFile&&nanoFileCount!==1){setProcessingError("使用蒙版编辑时，请一次只上传一张图片。");setState("error");return;}processingScrollPositionRef.current=window.scrollY;event.currentTarget.blur();setState("processing");}}>{isProcessing||isUploading?<><IconLoader size={17} className="animate-spin"/>正在处理...</>:<><IconSparkles size={17}/>确认并开始处理</>}</Button>
+                    </div>
+                  )}
+                </aside>
+              </div>
+
+              <section id="workspace-history" className="mt-8 border-t border-slate-200 pt-6 dark:border-white/10">
+                <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-base font-semibold"><IconHistory size={18}/>处理历史 <span className="text-xs font-normal text-slate-400">({history.length})</span></h2><p className="mt-1 text-xs text-slate-400">最近处理的图片会保存在这里。</p></div>{history.length>0&&<Button variant="ghost" size="sm" disabled={isDeletingAll} onClick={handleDeleteAllHistory} className="text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-400/10">{isDeletingAll?<IconLoader className="size-4 animate-spin"/>:<IconTrash className="size-4"/>}{t("deleteAll")}</Button>}</div>
+                {isLoadingHistory&&history.length===0?<div className="flex justify-center py-10"><IconLoader className="size-7 animate-spin text-slate-400"/></div>:history.length===0?<div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-9 text-center dark:border-white/10 dark:bg-white/[.02]"><IconHistory className="mx-auto mb-2 size-8 text-slate-300"/><p className="text-sm font-medium text-slate-500">{t("noHistory")}</p><p className="mt-1 text-xs text-slate-400">{t("historyHint")}</p></div>:<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{history.map(item=><HistoryCard key={item.id} item={item} isShowingOriginal={showOriginalMap[item.id]??false} onToggleOriginal={()=>setShowOriginalMap(prev=>({...prev,[item.id]:!prev[item.id]}))} onDeleteHistory={handleDeleteHistory}/>)}</div>}
+              </section>
             </div>
           )}
-        </section>
-        </div>
-        )}
         </div>
       </main>
       {showNanoTimeout && (

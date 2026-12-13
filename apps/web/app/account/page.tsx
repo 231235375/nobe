@@ -1,5 +1,6 @@
-import { showErrorDialog } from "@/components/GlobalErrorDialog";
 "use client";
+
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import Image from "next/image";

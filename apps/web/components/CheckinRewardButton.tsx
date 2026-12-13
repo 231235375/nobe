@@ -84,13 +84,16 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
 
   const rules = status?.rules ?? fallbackRules;
   const buttonClass = variant === "desktop"
-    ? "inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-full border border-amber-500/30 bg-amber-500/10 px-3 text-sm font-semibold text-amber-700 shadow-sm transition hover:border-amber-500/50 hover:bg-amber-500/15 dark:text-amber-300"
+    ? "inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-full border border-amber-500/30 bg-amber-500/10 px-3 text-sm font-semibold text-amber-700 shadow-sm transition hover:border-amber-500/50 hover:bg-amber-500/15 hover:shadow-[0_0_14px_rgba(245,158,11,0.28)] dark:text-amber-300"
     : "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-500/15 dark:text-amber-300";
 
   return (
     <div ref={containerRef} className={variant === "mobile" ? "relative xl:hidden" : "relative"} onMouseLeave={variant === "desktop" && open ? () => setOpen(false) : undefined}>
       <button type="button" onClick={toggleOpen} aria-expanded={open} aria-label="签到奖励" className={buttonClass}>
-        <IconGift className="size-[18px]" />
+        <span className="relative inline-flex items-center justify-center">
+          <IconGift className={variant === "desktop" ? "size-[18px] animate-pulse" : "size-[18px]"} />
+          {variant === "desktop" && <IconSparkles className="absolute -right-1.5 -top-1.5 size-3 animate-ping text-amber-500" />}
+        </span>
         {variant === "desktop" && <span>奖励</span>}
       </button>
       {open && variant === "desktop" && (

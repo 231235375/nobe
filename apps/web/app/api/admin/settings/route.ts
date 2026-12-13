@@ -38,7 +38,7 @@ export async function PUT(request: Request) {
   const footerText = body.footerText.trim();
   const termsOfServiceUrl = typeof body.termsOfServiceUrl === "string" ? body.termsOfServiceUrl.trim() : "";
   const privacyPolicyUrl = typeof body.privacyPolicyUrl === "string" ? body.privacyPolicyUrl.trim() : "";
-  const isValidPolicyUrl = (value: string) => !value || value.length <= 2048 && (/^https?:\\/\\//i.test(value) || /^\\/(?!\\/)/.test(value));
+  const isValidPolicyUrl = (value: string) => !value || (value.length <= 2048 && (value.startsWith("https://") || value.startsWith("http://") || (value.startsWith("/") && !value.startsWith("//"))));
   if (!siteName || !description || !footerText || siteName.length > 80 || description.length > 320 || keywords.length > 1000 || footerText.length > 500 || !isValidPolicyUrl(termsOfServiceUrl) || !isValidPolicyUrl(privacyPolicyUrl)) {
     return NextResponse.json({ error: "Settings are empty or exceed the allowed length" }, { status: 400 });
   }

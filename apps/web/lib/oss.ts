@@ -125,6 +125,20 @@ export async function testOssConnection(input: { endpoint: string; bucket: strin
   return true;
 }
 
+export async function getPublicOssObjectUrl(key: string) {
+  const config = await getOssConfig();
+  if (!config) throw new Error("BananaAPI 需要可公开访问的 OSS 图片地址，请先启用并配置阿里云 OSS。");
+  const encodedKey = key.split("/").map(encodeURIComponent).join("/");
+  if (config.customDomain?.trim()) {
+    const domain = config.customDomain.trim().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+    return "https://" + domain + "/" + encodedKey;
+  }
+  const endpointText = config.endpoint!.trim().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
+  const endpoint = new URL("https://" + endpointText);
+  const host = endpoint.hostname.startsWith(config.bucket + ".") ? endpoint.hostname : config.bucket + "." + endpoint.hostname;
+  return "https://" + host + (endpoint.port ? ":" + endpoint.port : "") + "/" + encodedKey;
+}
+
 export function buildOssImageKey(userId: string, imageId: string, suffix: string, pathPrefix = "nobe") {
   const prefix = pathPrefix.trim().replace(/^\/+|\/+$/g, "") || "nobe";
   return [prefix, userId, imageId + "-" + suffix].join("/");

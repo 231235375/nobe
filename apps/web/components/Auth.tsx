@@ -1,3 +1,4 @@
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -82,7 +83,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
       router.refresh();
     } catch (err) {
       console.error("Email authentication failed:", err);
-      setError(err instanceof Error ? err.message : t("authError"));
+      showErrorDialog(err instanceof Error ? err.message : t("authError"));
     } finally {
       setLoading(false);
     }

@@ -455,7 +455,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-border/70 bg-background/90 px-4 py-2 shadow-sm shadow-black/[0.02] backdrop-blur-xl sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
+      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100 bg-white/90 px-4 py-2 shadow-[0_8px_30px_-24px_rgba(25,118,210,.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#0b1b2b]/90 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link
@@ -487,9 +487,9 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-background">
-        <aside className="flex w-16 shrink-0 flex-col items-center gap-3 border-r border-border/70 bg-card/50 px-2 py-5 sm:w-56 sm:items-stretch sm:px-3">
-          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} aria-current={!activeWorkspaceView ? "page" : undefined}>
+      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f5faff] dark:bg-[#071321]">
+        <aside className="flex w-16 shrink-0 flex-col items-center gap-3 border-r border-sky-100 bg-white/85 px-2 py-5 shadow-[8px_0_30px_-28px_rgba(25,118,210,.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b] sm:w-56 sm:items-stretch sm:px-3">
+          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-gradient-to-r from-[#e8f4ff] to-[#f0edff] text-[#176db9] shadow-sm dark:from-sky-400/15 dark:to-violet-400/10 dark:text-sky-300" : "text-muted-foreground hover:bg-sky-50 hover:text-[#176db9] dark:hover:bg-white/5")} aria-current={!activeWorkspaceView ? "page" : undefined}>
             <IconSparkles size={20} /><span className="hidden sm:inline">工作台首页</span>
           </button>
           <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", activeWorkspaceView ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")} aria-current={activeWorkspaceView ? "page" : undefined}>
@@ -498,17 +498,17 @@ export default function App() {
         </aside>
         <div className="min-w-0 flex-1 overflow-x-hidden">
         {!activeWorkspaceView ? (
-          <div className="min-h-[calc(100vh-70px)] w-full px-5 py-10 sm:px-10">
+          <div className="min-h-[calc(100vh-70px)] w-full bg-[radial-gradient(ellipse_at_75%_0%,rgba(56,166,245,.12),transparent_42%)] px-5 py-10 sm:px-10">
             <div className="mx-auto max-w-5xl">
               <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{workspaceUploadHint}</h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{workspaceIntroText}</p>
             </div>
           </div>
         ) : (
-        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.10),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
+        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,166,245,.13),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
           {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
-            <div className="flex w-full max-w-5xl flex-col items-stretch gap-6 rounded-[28px] border border-border/70 bg-card/70 p-4 shadow-sm shadow-black/[0.025] backdrop-blur-sm sm:p-6 md:gap-7 md:p-7 md:[&_*]:font-sans">
+            <div className="flex w-full max-w-5xl flex-col items-stretch gap-6 rounded-[30px] border border-white bg-white/90 p-4 shadow-[0_24px_80px_-45px_rgba(25,118,210,.32)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102235]/90 sm:p-6 md:gap-7 md:p-7 md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>

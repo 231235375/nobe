@@ -4,229 +4,87 @@ import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@workspace/ui/components/button";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
-import { InteractiveHoverButton } from "@workspace/ui/components/interactive-hover-button";
 import Footer from "@/components/Footer";
 import LanguageToggle from "@/components/LanguageToggle";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import { useLanguage } from "@/components/language-provider";
-import {
-  IconDownload,
-  IconCrosshair,
-  IconSparkles,
-  IconCloud,
-  IconUpload,
-  IconTournament,
-} from "@tabler/icons-react";
+import { IconArrowUpRight, IconCheck, IconSparkles, IconWand, IconLayersIntersect, IconShieldCheck, IconBolt, IconPhoto, IconScissors, IconCloud } from "@tabler/icons-react";
 
 export default function Landing() {
   const { data: session, isPending } = authClient.useSession();
   const { t } = useLanguage();
+  const actionHref = session ? "/workspace" : "/signup";
 
   return (
-    <>
-      <header className="sticky top-0 z-50 w-full px-3 sm:px-6 md:px-10 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md">
-        <div className="flex justify-center items-center w-full">
-          <div className="flex justify-between items-center gap-3 w-full max-w-6xl">
-            <Link
-              href="/"
-              className="flex justify-between items-center gap-2 hover:opacity-90"
-            >
-              <SiteLogo />
-            </Link>
-
-            <nav className="hidden md:flex items-center gap-5 lg:gap-8 text-sm lg:text-base font-medium text-muted-foreground">
-              <DynamicNavigation surface="home" />
-            </nav>
-
-            <div className="flex items-center gap-2">
-              <div className="hidden md:flex items-center justify-center gap-3">
-                <LanguageToggle />
-                <AnimatedThemeToggler className="hover:cursor-pointer" />
-                {isPending ? (
-                  <div className="w-24 h-9 bg-muted/40 rounded-full animate-pulse" />
-                ) : session ? (
-                  <Button
-                    variant="default"
-                    size="default"
-                    className="px-4 rounded-full cursor-pointer"
-                    render={<Link href="/workspace" />}
-                    nativeButton={false}
-                  >
-                    {t("goToApp")}
-                  </Button>
-                ) : (
-                  <>
-                    <Button
-                      variant="default"
-                      size="default"
-                      className="px-4 rounded-full cursor-pointer"
-                      render={<Link href="/signup" />}
-                      nativeButton={false}
-                    >
-                      {t("signUp")}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="default"
-                      className="px-4 rounded-full cursor-pointer"
-                      render={<Link href="/signin" />}
-                      nativeButton={false}
-                    >
-                      {t("signIn")}
-                    </Button>
-                  </>
-                )}
-              </div>
-              <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} surface="home" />
+    <div className="min-h-screen overflow-hidden bg-[#f7fbff] text-slate-950 dark:bg-[#071321] dark:text-white">
+      <header className="sticky top-0 z-50 border-b border-sky-100/80 bg-white/85 px-4 py-3 backdrop-blur-2xl dark:border-white/10 dark:bg-[#071321]/85 sm:px-7">
+        <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4">
+          <Link href="/" className="shrink-0"><SiteLogo /></Link>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex"><DynamicNavigation surface="home" /></nav>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden items-center gap-3 md:flex"><LanguageToggle /><AnimatedThemeToggler className="hover:cursor-pointer" />
+              {isPending ? <div className="h-9 w-24 animate-pulse rounded-full bg-slate-100 dark:bg-white/10" /> : session ?
+                <Button className="rounded-full bg-[#1976D2] px-5 text-white hover:bg-[#145fae]" render={<Link href="/workspace" />} nativeButton={false}>{t("goToApp")} <IconArrowUpRight className="ml-1 size-4" /></Button> :
+                <><Button className="rounded-full bg-[#1976D2] px-5 text-white hover:bg-[#145fae]" render={<Link href="/signup" />} nativeButton={false}>{t("signUp")}</Button><Button variant="ghost" className="rounded-full" render={<Link href="/signin" />} nativeButton={false}>{t("signIn")}</Button></>}
             </div>
+            <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} surface="home" />
           </div>
         </div>
       </header>
 
-      <main className="w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.08),transparent_42%)]">
-        <section className="relative mx-auto grid min-h-[640px] w-full max-w-7xl items-center gap-10 px-5 pb-16 pt-14 sm:px-8 md:min-h-[700px] md:grid-cols-[1.02fr_0.98fr] md:gap-8 md:px-10 md:pb-24 md:pt-20">
-          <div className="relative z-10 mx-auto w-full max-w-2xl -translate-y-8 text-center md:mx-0 md:text-left">
-            <h1 className="text-balance text-5xl font-bold leading-[1.06] tracking-[-0.06em] text-foreground sm:text-6xl md:text-7xl lg:text-[78px]">
-              {t("heroTitle")}
-            </h1>
-            <p className="mx-auto mt-7 max-w-xl text-pretty text-base leading-8 text-muted-foreground sm:text-lg md:mx-0 md:text-xl">
-              {t("heroDesc")}
-            </p>
-            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center md:justify-start">
-              <Link href={session ? "/workspace" : "/signup"}>
-                <InteractiveHoverButton className="min-w-48">
-                  {session ? t("goToApp") : t("getStarted")}
-                </InteractiveHoverButton>
-              </Link>
-              <span className="text-sm text-muted-foreground">{t("noCard")}</span>
+      <main>
+        <section className="relative isolate mx-auto grid min-h-[700px] max-w-[1380px] items-center gap-12 px-5 pb-20 pt-16 sm:px-8 md:grid-cols-[0.92fr_1.08fr] md:px-10 md:pb-28 md:pt-24">
+          <div className="pointer-events-none absolute -left-48 top-16 -z-10 size-[520px] rounded-full bg-sky-300/25 blur-[110px] dark:bg-sky-500/10" />
+          <div className="pointer-events-none absolute right-0 top-0 -z-10 size-[460px] rounded-full bg-violet-300/20 blur-[120px] dark:bg-violet-500/10" />
+          <div className="relative z-10 mx-auto max-w-2xl text-center md:mx-0 md:text-left">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-white/80 px-4 py-2 text-xs font-semibold tracking-wide text-[#1976D2] shadow-sm dark:border-sky-400/20 dark:bg-white/5 dark:text-sky-300"><span className="size-2 rounded-full bg-sky-500 shadow-[0_0_0_4px_rgba(56,166,245,.13)]" /> AI IMAGE STUDIO · NOBE</div>
+            <h1 className="text-balance text-[clamp(2.8rem,6vw,5.6rem)] font-semibold leading-[1.04] tracking-[-0.065em]">{t("heroTitle")}<span className="mt-2 block bg-gradient-to-r from-[#1976D2] via-[#38A6F5] to-[#A78BFA] bg-clip-text text-transparent">Made beautifully simple.</span></h1>
+            <p className="mx-auto mt-7 max-w-xl text-pretty text-base leading-8 text-slate-600 dark:text-slate-300 sm:text-lg md:mx-0">{t("heroDesc")}</p>
+            <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:justify-start">
+              <Link href={actionHref} className="inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-[#1976D2] px-7 py-4 text-sm font-semibold text-white shadow-[0_14px_34px_-14px_rgba(25,118,210,.8)] transition hover:-translate-y-0.5 hover:bg-[#145fae]">{session ? t("goToApp") : t("getStarted")}<IconArrowUpRight className="size-4" /></Link>
+              <span className="text-sm text-slate-500 dark:text-slate-400">{t("noCard")}</span>
             </div>
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs font-medium tracking-wide text-muted-foreground md:justify-start">
-              <span className="inline-flex items-center gap-2"><IconCrosshair size={16} className="text-primary" />{t("pixelTitle")}</span>
-              <span className="inline-flex items-center gap-2"><IconSparkles size={16} className="text-primary" />{t("autoTitle")}</span>
-              <span className="inline-flex items-center gap-2"><IconCloud size={16} className="text-primary" />{t("cloudTitle")}</span>
-            </div>
+            <div className="mt-11 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 dark:text-slate-400 md:justify-start"><span className="flex items-center gap-2"><IconCheck className="size-4 text-sky-500" /> Precise edges</span><span className="flex items-center gap-2"><IconCheck className="size-4 text-sky-500" /> AI-powered layers</span><span className="flex items-center gap-2"><IconCheck className="size-4 text-sky-500" /> Studio-quality export</span></div>
           </div>
 
-          <div className="relative mx-auto flex h-[390px] w-full max-w-[560px] items-center justify-center sm:h-[500px] md:h-[550px]">
-            <div className="absolute inset-x-8 inset-y-10 rounded-[42px] bg-gradient-to-br from-violet-200/70 via-sky-100/70 to-orange-100/70 blur-2xl dark:from-violet-950/50 dark:via-sky-950/40 dark:to-orange-950/30" />
-            <div className="absolute left-1 top-12 hidden h-32 w-32 rounded-full border border-primary/10 sm:block" />
-            <div className="absolute bottom-8 right-2 h-24 w-24 rounded-full border border-primary/15" />
-            <div className="relative z-10 grid w-full grid-cols-2 gap-3 sm:gap-5">
-              <div className="relative mt-12 overflow-hidden rounded-[28px] border border-white/70 bg-white p-2 shadow-[0_24px_70px_-28px_rgba(24,24,40,0.32)] dark:border-white/10 dark:bg-zinc-900 sm:mt-16 sm:rounded-[34px] sm:p-3">
-                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[21px] bg-gradient-to-br from-[#f5c6a5] via-[#e9a5a7] to-[#9b9ee7] sm:rounded-[26px]">
-                  <div className="absolute -left-8 top-8 h-40 w-40 rounded-full bg-orange-200/60 blur-2xl" />
-                  <div className="absolute -right-8 bottom-0 h-48 w-40 rounded-full bg-indigo-300/70 blur-2xl" />
-                  <svg viewBox="0 0 260 330" className="relative h-[88%] w-[88%] drop-shadow-[0_18px_18px_rgba(40,30,50,0.18)]" aria-hidden="true">
-                    <path d="M38 330c5-72 30-112 70-125 15-5 29-8 43-8s28 3 43 8c40 13 63 53 68 125H38Z" fill="#303047"/>
-                    <path d="M95 214c10-24 15-42 15-61h40c0 19 5 37 15 61l-35 34-35-34Z" fill="#d89b7c"/>
-                    <path d="M75 112c0-54 30-88 73-88 45 0 70 34 70 89v37c0 47-30 79-71 79s-72-32-72-79v-38Z" fill="#5b3540"/>
-                    <path d="M91 126c0-39 21-62 55-62 35 0 55 23 55 62v27c0 39-22 66-55 66-33 0-55-27-55-66v-27Z" fill="#e8b394"/>
-                    <path d="M82 126c-7-49 12-91 57-99 41-7 79 19 84 67-16-13-33-19-54-18-26 1-45 14-62 30-8 8-16 15-25 20Z" fill="#50313c"/>
-                    <path d="M106 143c8-5 16-5 23 0M158 143c8-5 16-5 23 0" stroke="#593b3d" strokeWidth="4" strokeLinecap="round" fill="none"/>
-                    <path d="M137 150l-5 22 11 2" stroke="#c7836c" strokeWidth="3" strokeLinecap="round" fill="none"/>
-                    <path d="M124 188c9 7 20 7 29 0" stroke="#a9575c" strokeWidth="4" strokeLinecap="round" fill="none"/>
-                    <path d="M78 118c-11 26-9 65 2 88-19-10-30-35-26-63 3-24 12-44 24-55ZM206 116c15 27 17 61 5 88 19-11 29-36 24-62-4-22-14-39-29-50Z" fill="#50313c"/>
-                  </svg>
-                  <span className="absolute bottom-4 left-4 rounded-full bg-black/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">Original</span>
+          <div className="relative mx-auto w-full max-w-[690px]">
+            <div className="absolute inset-8 rounded-[44px] bg-gradient-to-br from-sky-300/40 via-white to-violet-300/40 blur-3xl dark:from-sky-500/20 dark:via-slate-900 dark:to-violet-500/20" />
+            <div className="relative overflow-hidden rounded-[30px] border border-white/90 bg-white/90 p-3 shadow-[0_35px_100px_-42px_rgba(30,80,130,.38)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102235]/90 sm:rounded-[38px] sm:p-5">
+              <div className="flex items-center justify-between border-b border-slate-100 px-2 pb-4 dark:border-white/10"><div className="flex items-center gap-2"><span className="size-2.5 rounded-full bg-rose-300"/><span className="size-2.5 rounded-full bg-amber-300"/><span className="size-2.5 rounded-full bg-emerald-300"/></div><div className="text-[11px] font-semibold tracking-[.18em] text-slate-400">NOBE CREATIVE WORKSPACE</div><IconSparkles className="size-4 text-sky-500" /></div>
+              <div className="grid gap-3 py-4 sm:grid-cols-[1fr_180px]">
+                <div className="relative flex min-h-[310px] items-center justify-center overflow-hidden rounded-[24px] bg-[radial-gradient(circle_at_30%_20%,#f6d7c8,transparent_38%),linear-gradient(135deg,#d9edff,#eef2ff_55%,#e9ddff)] sm:min-h-[390px]">
+                  <div className="absolute bottom-0 h-[46%] w-[70%] rounded-t-[48%] bg-gradient-to-br from-[#243d63] via-[#345e91] to-[#182a45] shadow-2xl"/>
+                  <div className="absolute top-[14%] h-[48%] w-[34%] rounded-[48%_48%_42%_42%] bg-gradient-to-br from-[#f5c8ad] via-[#e9a98f] to-[#bb796d] shadow-xl"/>
+                  <div className="absolute top-[9%] h-[23%] w-[38%] rounded-[50%_50%_28%_28%] bg-[#493846]"/>
+                  <div className="absolute bottom-4 left-4 rounded-full border border-white/50 bg-white/65 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-slate-700 backdrop-blur">Original image</div>
+                  <div className="absolute right-4 top-4 rounded-full bg-white/85 px-3 py-1.5 text-[10px] font-semibold text-slate-700 shadow-sm">AI enhanced</div>
+                </div>
+                <div className="flex flex-col gap-3">
+                  <div className="rounded-2xl border border-slate-100 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/5"><p className="text-[10px] font-semibold tracking-widest text-slate-400">PROCESSING</p><div className="mt-3 flex items-center gap-2 text-sm font-semibold"><span className="grid size-8 place-items-center rounded-xl bg-sky-100 text-sky-600 dark:bg-sky-400/15"><IconWand className="size-4"/></span>Smart cutout</div><div className="mt-4 h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"><div className="h-full w-[82%] rounded-full bg-gradient-to-r from-[#38A6F5] to-[#A78BFA]"/></div><p className="mt-2 text-[11px] text-slate-400">Refining fine details…</p></div>
+                  <div className="flex-1 rounded-2xl border border-slate-100 p-4 dark:border-white/10"><p className="text-[10px] font-semibold tracking-widest text-slate-400">CAPABILITIES</p><div className="mt-4 space-y-4 text-xs font-medium text-slate-600 dark:text-slate-300"><div className="flex items-center gap-2"><IconScissors className="size-4 text-sky-500"/> Precise background removal</div><div className="flex items-center gap-2"><IconLayersIntersect className="size-4 text-violet-500"/> Multi-layer separation</div><div className="flex items-center gap-2"><IconShieldCheck className="size-4 text-sky-500"/> Detail preservation</div><div className="flex items-center gap-2"><IconCloud className="size-4 text-violet-500"/> Cloud history</div></div></div>
                 </div>
               </div>
-              <div className="relative mb-12 overflow-hidden rounded-[28px] border border-white/70 bg-white p-2 shadow-[0_24px_70px_-28px_rgba(24,24,40,0.32)] dark:border-white/10 dark:bg-zinc-900 sm:mb-16 sm:rounded-[34px] sm:p-3">
-                <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[21px] bg-[linear-gradient(45deg,#e8e8ed_25%,transparent_25%),linear-gradient(-45deg,#e8e8ed_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#e8e8ed_75%),linear-gradient(-45deg,transparent_75%,#e8e8ed_75%)] bg-[length:22px_22px] bg-[position:0_0,0_11px,11px_-11px,-11px_0] dark:bg-[linear-gradient(45deg,#303038_25%,transparent_25%),linear-gradient(-45deg,#303038_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#303038_75%),linear-gradient(-45deg,transparent_75%,#303038_75%)]">
-                  <svg viewBox="0 0 260 330" className="h-[88%] w-[88%] drop-shadow-[0_18px_18px_rgba(40,30,50,0.16)]" aria-hidden="true">
-                    <path d="M38 330c5-72 30-112 70-125 15-5 29-8 43-8s28 3 43 8c40 13 63 53 68 125H38Z" fill="#303047"/>
-                    <path d="M95 214c10-24 15-42 15-61h40c0 19 5 37 15 61l-35 34-35-34Z" fill="#d89b7c"/>
-                    <path d="M75 112c0-54 30-88 73-88 45 0 70 34 70 89v37c0 47-30 79-71 79s-72-32-72-79v-38Z" fill="#5b3540"/>
-                    <path d="M91 126c0-39 21-62 55-62 35 0 55 23 55 62v27c0 39-22 66-55 66-33 0-55-27-55-66v-27Z" fill="#e8b394"/>
-                    <path d="M82 126c-7-49 12-91 57-99 41-7 79 19 84 67-16-13-33-19-54-18-26 1-45 14-62 30-8 8-16 15-25 20Z" fill="#50313c"/>
-                    <path d="M106 143c8-5 16-5 23 0M158 143c8-5 16-5 23 0" stroke="#593b3d" strokeWidth="4" strokeLinecap="round" fill="none"/>
-                    <path d="M137 150l-5 22 11 2" stroke="#c7836c" strokeWidth="3" strokeLinecap="round" fill="none"/>
-                    <path d="M124 188c9 7 20 7 29 0" stroke="#a9575c" strokeWidth="4" strokeLinecap="round" fill="none"/>
-                    <path d="M78 118c-11 26-9 65 2 88-19-10-30-35-26-63 3-24 12-44 24-55ZM206 116c15 27 17 61 5 88 19-11 29-36 24-62-4-22-14-39-29-50Z" fill="#50313c"/>
-                  </svg>
-                  <span className="absolute bottom-4 left-4 rounded-full bg-primary px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-white shadow-lg">Transparent PNG</span>
-                </div>
-              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#f3f8fd] px-4 py-3 dark:bg-white/5"><div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300"><IconPhoto className="size-4 text-sky-500"/> Transparent PNG <span className="text-slate-400">·</span> High resolution</div><span className="rounded-full bg-emerald-100 px-3 py-1 text-[10px] font-bold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">READY TO EXPORT</span></div>
             </div>
-            <div className="absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-full border border-white/80 bg-white/95 px-4 py-3 text-xs font-semibold text-zinc-800 shadow-xl dark:border-zinc-700 dark:bg-zinc-900 dark:text-white sm:px-5 sm:py-3.5">
-              <IconSparkles size={17} className="text-primary" />
-              AI Background Removal
-            </div>
-            <div className="absolute -bottom-1 left-3 z-20 rounded-2xl border border-border/70 bg-background/95 px-4 py-3 shadow-lg backdrop-blur sm:left-0">
-              <div className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Precision</div>
-              <div className="mt-1 text-sm font-semibold">Fine edge details</div>
-            </div>
+            <div className="absolute -bottom-6 -left-5 hidden rounded-2xl border border-white bg-white px-4 py-3 shadow-xl dark:border-white/10 dark:bg-[#102235] sm:block"><div className="flex items-center gap-2 text-xs font-semibold"><IconBolt className="size-4 text-sky-500"/> Built for creators</div><p className="mt-1 text-[10px] text-slate-400">One studio. More possibilities.</p></div>
           </div>
         </section>
 
-        <section id="features" className="mx-auto w-full max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 md:px-10 md:py-28">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
-            <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-primary">Designed for better images</p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("features")}</h2>
-            <p className="mt-5 text-base leading-7 text-muted-foreground sm:text-lg">A focused workspace for clean cutouts, natural edges, and dependable results.</p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-3">
-            <article className="group rounded-[28px] border border-border/70 bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-9">
-              <div className="mb-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-300"><IconCrosshair size={25} stroke={1.7} /></div>
-              <h3 className="text-xl font-semibold tracking-tight">{t("pixelTitle")}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("pixelDesc")}</p>
-            </article>
-            <article className="group rounded-[28px] border border-border/70 bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-9">
-              <div className="mb-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-300"><IconSparkles size={25} stroke={1.7} /></div>
-              <h3 className="text-xl font-semibold tracking-tight">{t("autoTitle")}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("autoDesc")}</p>
-            </article>
-            <article className="group rounded-[28px] border border-border/70 bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-9">
-              <div className="mb-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"><IconCloud size={25} stroke={1.7} /></div>
-              <h3 className="text-xl font-semibold tracking-tight">{t("cloudTitle")}</h3>
-              <p className="mt-3 text-sm leading-7 text-muted-foreground">{t("cloudDesc")}</p>
-            </article>
-          </div>
-        </section>
-
-        <section id="how-it-works" className="w-full scroll-mt-24 bg-[#111318] px-5 py-24 text-white sm:px-8 md:py-28">
-          <div className="mx-auto max-w-7xl">
-            <div className="mb-14 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-              <div>
-                <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-violet-300">A simple workflow</p>
-                <h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("howItWorks")}</h2>
-              </div>
-              <p className="max-w-md text-sm leading-7 text-zinc-400 sm:text-base">From upload to a clean, transparent image in just a few moments.</p>
-            </div>
+        <section id="features" className="border-y border-sky-100 bg-white/75 px-5 py-20 dark:border-white/10 dark:bg-white/[0.025] sm:px-8 md:py-28">
+          <div className="mx-auto max-w-[1240px]"><div className="mx-auto mb-14 max-w-2xl text-center"><p className="mb-4 text-xs font-bold uppercase tracking-[.24em] text-[#1976D2]">A smarter creative workflow</p><h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("features")}</h2><p className="mt-5 text-base leading-7 text-slate-500 dark:text-slate-400">Everything you need to create clean, production-ready images in one focused workspace.</p></div>
             <div className="grid gap-4 md:grid-cols-3">
-              <article className="rounded-[26px] border border-white/10 bg-white/[0.045] p-7 sm:p-9">
-                <div className="mb-10 flex items-center justify-between"><span className="text-sm font-semibold text-violet-300">01 / {t("step1")}</span><IconUpload size={25} className="text-zinc-400" /></div>
-                <h3 className="text-2xl font-semibold">{t("upload")}</h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">{t("uploadDesc")}</p>
-              </article>
-              <article className="rounded-[26px] border border-white/10 bg-white/[0.045] p-7 sm:p-9">
-                <div className="mb-10 flex items-center justify-between"><span className="text-sm font-semibold text-violet-300">02 / {t("step2")}</span><IconTournament size={25} className="text-zinc-400" /></div>
-                <h3 className="text-2xl font-semibold">{t("process")}</h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">{t("processDesc")}</p>
-              </article>
-              <article className="rounded-[26px] border border-white/10 bg-white/[0.045] p-7 sm:p-9">
-                <div className="mb-10 flex items-center justify-between"><span className="text-sm font-semibold text-violet-300">03 / {t("step3")}</span><IconDownload size={25} className="text-zinc-400" /></div>
-                <h3 className="text-2xl font-semibold">{t("download")}</h3>
-                <p className="mt-3 text-sm leading-7 text-zinc-400">{t("downloadDesc")}</p>
-              </article>
+              {[[IconScissors,t("pixelTitle"),t("pixelDesc"),"sky"],[IconLayersIntersect,t("autoTitle"),t("autoDesc"),"violet"],[IconCloud,t("cloudTitle"),t("cloudDesc"),"blue"]].map(([Icon,title,desc,tone]: any,i:number)=><article key={i} className="group rounded-[28px] border border-slate-200/80 bg-white p-7 shadow-[0_8px_35px_-28px_rgba(30,80,130,.35)] transition hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl dark:border-white/10 dark:bg-white/[0.035] sm:p-9"><div className={`mb-9 grid size-12 place-items-center rounded-2xl ${tone==="violet"?"bg-violet-100 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300":"bg-sky-100 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300"}`}><Icon size={23}/></div><h3 className="text-xl font-semibold">{title}</h3><p className="mt-3 text-sm leading-7 text-slate-500 dark:text-slate-400">{desc}</p></article>)}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto flex w-full max-w-7xl flex-col items-center px-5 py-24 text-center sm:px-8 md:py-32">
-          <div className="w-full rounded-[32px] bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 px-6 py-16 text-white shadow-[0_30px_90px_-40px_rgba(79,70,229,0.65)] sm:px-12 sm:py-20">
-            <p className="mb-5 text-xs font-bold uppercase tracking-[0.22em] text-white/70">Make every image ready to use</p>
-            <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-5xl">{t("ready")}</h2>
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75 sm:text-lg">{t("readyDesc")}</p>
-            <Link href={session ? "/workspace" : "/signup"} className="mt-8 inline-flex">
-              <span className="rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-zinc-900 transition-transform hover:scale-[1.03]">{session ? t("goToApp") : t("getStartedFree")}</span>
-            </Link>
-          </div>
-        </section>
-      </main>
+        <section id="how-it-works" className="px-5 py-20 sm:px-8 md:py-28"><div className="mx-auto max-w-[1240px]"><div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><div><p className="mb-4 text-xs font-bold uppercase tracking-[.24em] text-[#1976D2]">Simple by design</p><h2 className="text-3xl font-semibold tracking-tight sm:text-5xl">{t("howItWorks")}</h2></div><p className="max-w-md text-sm leading-7 text-slate-500 dark:text-slate-400">A clear, guided workflow from the first image to a polished final result.</p></div><div className="grid gap-4 md:grid-cols-3">{[[t("step1"),t("upload"),t("uploadDesc")],[t("step2"),t("process"),t("processDesc")],[t("step3"),t("download"),t("downloadDesc")]].map(([step,title,desc],i)=><div key={step} className="rounded-[26px] border border-slate-200 bg-white p-7 dark:border-white/10 dark:bg-white/[0.035] sm:p-9"><div className="mb-10 flex items-center justify-between"><span className="text-xs font-bold tracking-widest text-[#1976D2]">0{i+1} / {step}</span><span className="text-3xl font-light text-sky-200 dark:text-sky-900">0{i+1}</span></div><h3 className="text-2xl font-semibold">{title}</h3><p className="mt-3 text-sm leading-7 text-slate-500 dark:text-slate-400">{desc}</p></div>)}</div></div></section>
 
+        <section className="px-5 pb-20 sm:px-8 md:pb-28"><div className="relative mx-auto max-w-[1240px] overflow-hidden rounded-[34px] bg-gradient-to-br from-[#1265b7] via-[#258fe0] to-[#8b79d9] px-6 py-16 text-center text-white shadow-[0_35px_90px_-40px_rgba(25,118,210,.75)] sm:px-12 sm:py-20"><div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full border border-white/15"/><div className="pointer-events-none absolute -bottom-40 left-10 size-96 rounded-full border border-white/10"/><p className="mb-5 text-xs font-bold uppercase tracking-[.24em] text-white/70">Make every image ready to use</p><h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight sm:text-5xl">{t("ready")}</h2><p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/75 sm:text-lg">{t("readyDesc")}</p><Link href={actionHref} className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 text-sm font-semibold text-[#14558A] shadow-lg transition hover:-translate-y-0.5">{session?t("goToApp"):t("getStartedFree")}<IconArrowUpRight className="size-4"/></Link></div></section>
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getGrsAIApiKey } from "@/lib/grsai";
+import { getBananaApiKey } from "@/lib/bananaapi";
 import { mkdir, writeFile, readFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { getImageExpiresAt } from "@/lib/image-retention";
@@ -21,30 +22,42 @@ export async function GET(request: NextRequest) {
 
   const task = await prisma.nanoProcessingTask.findUnique({
     where: { userId_localTaskId: { userId: session.user.id, localTaskId } },
-    select: { id: true, localTaskId: true, providerTaskId: true, status: true, resultUrlsJson: true, error: true, createdAt: true, updatedAt: true },
+    select: { id: true, localTaskId: true, providerTaskId: true, provider: true, status: true, resultUrlsJson: true, error: true, createdAt: true, updatedAt: true },
   });
   if (!task) return NextResponse.json({ error: "未找到该任务。" }, { status: 404 });
   if (["saved", "failed"].includes(task.status)) {
     return NextResponse.json({ task: { ...task, resultUrls: task.resultUrlsJson ? JSON.parse(task.resultUrlsJson) : [] } });
   }
 
-  const apiKey = await getGrsAIApiKey();
-  if (!apiKey) return NextResponse.json({ error: "GrsAI API 尚未配置。" }, { status: 503 });
+  const provider = task.provider === "bananaapi" ? "bananaapi" : "grsai";
+  const apiKey = provider === "bananaapi" ? await getBananaApiKey() : await getGrsAIApiKey();
+  if (!apiKey) return NextResponse.json({ error: provider === "bananaapi" ? "BananaAPI API 尚未配置。" : "GrsAI API 尚未配置。" }, { status: 503 });
 
   try {
-    const response = await fetch(`https://grsaiapi.com/v1/api/result?id=${encodeURIComponent(task.providerTaskId)}`, {
-      headers: { Authorization: `Bearer ${apiKey}` },
-      signal: AbortSignal.timeout(15000),
-      cache: "no-store",
-    });
-    if (!response.ok) {
-      return NextResponse.json({ task: { ...task, resultUrls: [] }, warning: "暂时无法连接 GrsAI，任务记录和积分状态保持不变。" }, { status: 200 });
+    let result: { status?: string; results?: ({ url?: string } | string)[]; error?: string | { message?: string } };
+    if (provider === "bananaapi") {
+      const response = await fetch(`https://api.bananaapi.io/api/v1/nanobanana/record-info?taskId=${encodeURIComponent(task.providerTaskId)}`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(15000),
+        cache: "no-store",
+      });
+      if (!response.ok) return NextResponse.json({ task: { ...task, resultUrls: [] }, warning: "暂时无法连接 BananaAPI，任务记录和积分状态保持不变。" });
+      const body = await response.json() as { data?: { successFlag?: number; response?: { resultImageUrl?: string; resultImageUrls?: string[] }; errorMessage?: string } };
+      const data = body.data;
+      result = {
+        status: data?.successFlag === 1 ? "succeeded" : data?.successFlag === 2 || data?.successFlag === 3 ? "failed" : "processing",
+        results: data?.response?.resultImageUrls || (data?.response?.resultImageUrl ? [data.response.resultImageUrl] : []),
+        error: data?.errorMessage,
+      };
+    } else {
+      const response = await fetch(`https://grsaiapi.com/v1/api/result?id=${encodeURIComponent(task.providerTaskId)}`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(15000),
+        cache: "no-store",
+      });
+      if (!response.ok) return NextResponse.json({ task: { ...task, resultUrls: [] }, warning: "暂时无法连接 GrsAI，任务记录和积分状态保持不变。" });
+      result = await response.json() as typeof result;
     }
-    const result = await response.json() as {
-      status?: string;
-      results?: ({ url?: string } | string)[];
-      error?: string | { message?: string };
-    };
     const status = (result.status || "processing").toLowerCase();
     const resultUrls = (result.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
     const failed = ["failed", "error", "cancelled"].includes(status);

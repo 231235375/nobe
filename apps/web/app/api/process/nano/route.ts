@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
       : "请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。";
     const prompt = customPrompt ? `${systemPrompt} 用户补充要求：${customPrompt}` : systemPrompt;
     const submittedImageSize = form.get("imageSize");
-    const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" ? submittedImageSize : "2K";
+    const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" || (provider === "bananaapi" && submittedImageSize === "8K") ? submittedImageSize : "2K";
     await chargePoints(session.user.id, taskId, pointsCost, apiModel);
     chargedPoints = pointsCost;
 
@@ -225,6 +225,7 @@ export async function POST(request: NextRequest) {
       await uploadOssObject(sourceKeyForProvider, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
       const sourcePublicUrl = await getPublicOssObjectUrl(sourceKeyForProvider);
       const isLayerMode = mode === "layers";
+      if (isLayerMode && file.type === "image/webp") throw new ProcessError("BananaAPI 图层拆分暂不接受 WEBP，请先转换为 PNG 或 JPG。", 415);
       let endpoint = isLayerMode
         ? "https://api.bananaapi.io/api/v1/nanobanana/layer-decomposition"
         : "https://api.bananaapi.io/api/v1/nanobanana/generate-3";
@@ -427,14 +428,14 @@ export async function POST(request: NextRequest) {
   
     }
     if (resultUrls.length === 0 || resultUrls.length > 20 || resultUrls.some((url) => !url.startsWith("https://"))) {
-      throw new ProcessError("GrsAI returned an invalid or empty image result.", 502);
+      throw new ProcessError(provider === "bananaapi" ? "BananaAPI returned an invalid or empty image result." : "GrsAI returned an invalid or empty image result.", 502);
     }
 
     for (let index = 0; index < resultUrls.length; index++) {
       const resultUrl = resultUrls[index];
       if (!resultUrl) throw new ProcessError("GrsAI returned an invalid image URL.", 502);
       const resultResponse = await fetch(resultUrl, { signal: AbortSignal.timeout(30000), cache: "no-store" });
-      if (!resultResponse.ok) throw new ProcessError("Unable to download a processed image layer from GrsAI.", 502);
+      if (!resultResponse.ok) throw new ProcessError("Unable to download a processed image layer from the image provider.", 502);
       const result = Buffer.from(await resultResponse.arrayBuffer());
       const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
       const isResultPng = result.length >= 8 && result.subarray(0, 8).equals(pngSignature);
@@ -524,7 +525,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: error.status });
     }
     const message = providerAccepted
-      ? "GrsAI 已接收任务，但暂时无法完成结果保存。积分不会自动退还，请稍后查询任务状态。"
+      ? `${provider === "bananaapi" ? "BananaAPI" : "GrsAI"} 已接收任务，但暂时无法完成结果保存。积分不会自动退还，请稍后查询任务状态。`
       : error instanceof Error && error.name === "TimeoutError"
         ? "Image processing timed out. Your point has been refunded."
         : "Unable to process this image right now. Your point has been refunded.";

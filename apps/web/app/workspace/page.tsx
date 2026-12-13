@@ -587,7 +587,7 @@ export default function App() {
                   {nanoProvider === "bananaapi" && nanoMode === "background" && <NanoMaskEditor sourceFile={nanoFileCount > 0 ? filesListRef.current[0] || null : null} onMaskChange={setNanoMaskFile} />}
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="nano-custom-prompt" className="text-sm font-medium">描述词（选填）</label>
+                    <label htmlFor="nano-custom-prompt" className="text-sm font-medium">{nanoMaskFile ? "局部修改描述词（选填）" : "描述词（选填）"}</label>
                     <textarea
                       id="nano-custom-prompt"
                       value={nanoCustomPrompt}
@@ -596,7 +596,7 @@ export default function App() {
                       onBlur={() => setIsNanoPromptFocused(false)}
                       placeholder={isNanoPromptFocused ? "" : nanoMode === "layers"
                         ? "例如：请将人物、汽车、文字和装饰元素分别拆分为独立图层，每个图层输出透明 PNG，并保持原图中的位置和比例。"
-                        : "例如：请保留人物的发丝、衣物边缘和透明饰品，移除背景，不要改变主体的任何细节。"}
+                        : nanoMaskFile ? "例如：将蒙版标记区域替换为纯白背景，蒙版以外的内容保持不变。" : "例如：请保留人物的发丝、衣物边缘和透明饰品，移除背景，不要改变主体的任何细节。"}
                       rows={3}
                       maxLength={4000}
                       className="w-full resize-y rounded-xl border bg-background px-3 py-2.5 text-sm leading-6 outline-none transition placeholder:text-muted-foreground/70 focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"

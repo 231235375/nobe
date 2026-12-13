@@ -300,8 +300,8 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "API 配置读取失败");
       setBriaConfigured(!!result.configured);
       setBriaSource(result.source || "none");
-      const grsaiResponse = await loadNanoProviderSettings();
-      fetch("/api/admin/grsai", { cache: "no-store" });
+      await loadNanoProviderSettings();
+      const grsaiResponse = await fetch("/api/admin/grsai", { cache: "no-store" });
       const grsaiResult = await grsaiResponse.json();
       if (!grsaiResponse.ok) throw new Error(grsaiResult.error || "GrsAI 配置读取失败");
       setGrsaiConfigured(!!grsaiResult.configured);

@@ -1,3 +1,4 @@
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
@@ -168,7 +169,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "用户列表加载失败");
       setUsers(result.users); setUserTotal(result.total); setUserPage(result.page);
-    } catch (error) { setUserMessage(error instanceof Error ? error.message : "用户列表加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "用户列表加载失败"); }
     finally { setUsersLoading(false); }
   }
 
@@ -179,7 +180,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "创建用户失败");
       setCreateForm({ name: "", email: "", password: "" }); setUserMessage("用户创建成功"); await loadUsers(1);
-    } catch (error) { setUserMessage(error instanceof Error ? error.message : "创建用户失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "创建用户失败"); }
     finally { setUserBusy(false); }
   }
 
@@ -191,7 +192,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存用户失败");
       setEditUser(null); setUserMessage("用户资料已更新"); await loadUsers(userPage);
-    } catch (error) { setUserMessage(error instanceof Error ? error.message : "保存用户失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存用户失败"); }
     finally { setUserBusy(false); }
   }
 
@@ -203,7 +204,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "重置密码失败");
       setPasswordTarget(""); setResetPassword(""); setUserMessage("用户密码已重置");
-    } catch (error) { setUserMessage(error instanceof Error ? error.message : "重置密码失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "重置密码失败"); }
     finally { setUserBusy(false); }
   }
 
@@ -216,7 +217,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || `${action}用户失败`);
       setUserMessage(`已${action}用户`); await loadUsers(userPage);
-    } catch (error) { setUserMessage(error instanceof Error ? error.message : `${action}用户失败`); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : `${action}用户失败`); }
     finally { setUserBusy(false); }
   }
 
@@ -228,7 +229,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "删除用户失败");
       setUserMessage("用户已删除"); await loadUsers(userPage);
-    } catch (error) { setUserMessage(error instanceof Error ? error.message : "删除用户失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "删除用户失败"); }
     finally { setUserBusy(false); }
   }
 
@@ -239,7 +240,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "友情链接加载失败");
       setFriendLinks(result.items || []);
-    } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "友情链接加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "友情链接加载失败"); }
     finally { setFriendLinkBusy(false); }
   }
 
@@ -252,7 +253,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "保存友情链接失败");
       setFriendLinkForm({ id: "", name: "", url: "", sortOrder: "0", active: true });
       setFriendLinkMessage("友情链接已保存"); await loadFriendLinks();
-    } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "保存友情链接失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存友情链接失败"); }
     finally { setFriendLinkBusy(false); }
   }
 
@@ -264,7 +265,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "删除友情链接失败");
       setFriendLinkMessage("友情链接已删除"); await loadFriendLinks();
-    } catch (error) { setFriendLinkMessage(error instanceof Error ? error.message : "删除友情链接失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "删除友情链接失败"); }
     finally { setFriendLinkBusy(false); }
   }
 
@@ -275,7 +276,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "公告加载失败");
       setAnnouncements(result.items || []);
-    } catch (error) { setAnnouncementMessage(error instanceof Error ? error.message : "公告加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "公告加载失败"); }
     finally { setAnnouncementBusy(false); }
   }
 
@@ -288,7 +289,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "保存公告失败");
       setAnnouncementForm({ id: "", title: "", content: "", style: "banner", buttonText: "知道了", active: true, startsAt: "", endsAt: "" });
       setAnnouncementMessage("公告已保存"); await loadAnnouncements();
-    } catch (error) { setAnnouncementMessage(error instanceof Error ? error.message : "保存公告失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存公告失败"); }
     finally { setAnnouncementBusy(false); }
   }
 
@@ -300,7 +301,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "删除公告失败");
       setAnnouncementMessage("公告已删除"); await loadAnnouncements();
-    } catch (error) { setAnnouncementMessage(error instanceof Error ? error.message : "删除公告失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "删除公告失败"); }
     finally { setAnnouncementBusy(false); }
   }
 
@@ -338,7 +339,7 @@ export default function AdminPage() {
       setCheckin7DayBonusPoints(String(points.checkin7DayBonusPoints ?? 20));
       setCheckin30DayThreshold(String(points.checkin30DayThreshold ?? 30));
       setCheckin30DayBonusPoints(String(points.checkin30DayBonusPoints ?? 100));
-    } catch (error) { setBriaMessage(error instanceof Error ? error.message : "API 配置读取失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "API 配置读取失败"); }
   }
 
 
@@ -349,7 +350,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
       setApiDisplayMessage("API 显示及启用状态已保存，工作台将立即更新。");
-    } catch (error) { setApiDisplayMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setApiDisplayBusy(false); }
   }
 
@@ -360,7 +361,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "Nano Banana 3 服务商配置读取失败");
       setNanoProvider(result.provider === "bananaapi" ? "bananaapi" : "grsai");
       setBananaApiConfigured(!!result.configured);
-    } catch (error) { setBananaApiMessage(error instanceof Error ? error.message : "配置读取失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "配置读取失败"); }
   }
 
   async function saveNanoProvider(provider: "grsai" | "bananaapi") {
@@ -371,7 +372,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "服务商切换失败");
       setNanoProvider(provider);
       setBananaApiMessage(provider === "grsai" ? "已切换为 GrsAI，原有接口保持不变。" : "已切换为 BananaAPI。");
-    } catch (error) { setBananaApiMessage(error instanceof Error ? error.message : "切换失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "切换失败"); }
     finally { setBananaApiBusy(false); }
   }
 
@@ -385,7 +386,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "保存 BananaAPI Key 失败");
       setBananaApiKey(""); setBananaApiConfigured(true);
       setBananaApiMessage("BananaAPI Key 已加密保存。");
-    } catch (error) { setBananaApiMessage(error instanceof Error ? error.message : "保存失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败"); }
     finally { setBananaApiBusy(false); }
   }
 
@@ -399,7 +400,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "保存 GrsAI API Key 失败");
       setGrsaiKey(""); setGrsaiConfigured(true); setGrsaiSource("admin");
       setGrsaiMessage("GrsAI API Key 已加密保存，Nano Banana 3 服务已配置。");
-    } catch (error) { setGrsaiMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setGrsaiBusy(false); }
   }
 
@@ -412,7 +413,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "清除 GrsAI API Key 失败");
       setGrsaiConfigured(!!result.configured); setGrsaiSource(result.source || "none");
       setGrsaiMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "GrsAI API Key 已清除，Nano Banana 3 暂未配置密钥。");
-    } catch (error) { setGrsaiMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "清除失败，请重试。"); }
     finally { setGrsaiBusy(false); }
   }
 
@@ -426,7 +427,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "保存 API Key 失败");
       setBriaKey(""); setBriaConfigured(true); setBriaSource("admin");
       setBriaMessage("Bria RMBG 3.0 API Key 已安全保存，抠图服务将使用新配置。");
-    } catch (error) { setBriaMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setBriaBusy(false); }
   }
 
@@ -439,7 +440,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "清除 API Key 失败");
       setBriaConfigured(!!result.configured); setBriaSource(result.source || "none");
       setBriaMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "后台 API Key 已清除，抠图服务暂未配置密钥。");
-    } catch (error) { setBriaMessage(error instanceof Error ? error.message : "清除失败，请重试。"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "清除失败，请重试。"); }
     finally { setBriaBusy(false); }
   }
 
@@ -450,7 +451,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "导航加载失败");
       setNavigationItems(result.items || []);
-    } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "导航加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "导航加载失败"); }
     finally { setNavigationBusy(false); }
   }
 
@@ -463,7 +464,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "保存导航失败");
       setNavigationForm({ id: "", label: "", url: "", parentId: "", sortOrder: "0", showOnHome: true, showInApp: false, showOnMobile: true, active: true });
       setNavigationMessage("导航已保存"); await loadNavigation();
-    } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "保存导航失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存导航失败"); }
     finally { setNavigationBusy(false); }
   }
 
@@ -475,7 +476,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "删除导航失败");
       setNavigationMessage("导航已删除"); await loadNavigation();
-    } catch (error) { setNavigationMessage(error instanceof Error ? error.message : "删除导航失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "删除导航失败"); }
     finally { setNavigationBusy(false); }
   }
 
@@ -486,7 +487,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "卡券列表加载失败");
       setCoupons(result.coupons || []);
     } catch (error) {
-      setCouponMessage(error instanceof Error ? error.message : "卡券列表加载失败");
+      showErrorDialog(error instanceof Error ? error.message : "卡券列表加载失败");
     }
   }
 
@@ -504,7 +505,7 @@ export default function AdminPage() {
       setCouponMessage(`成功生成 ${result.quantity} 张卡券，每张可兑换 ${result.points} 积分。`);
       await loadCoupons();
     } catch (error) {
-      setCouponMessage(error instanceof Error ? error.message : "生成卡券失败");
+      showErrorDialog(error instanceof Error ? error.message : "生成卡券失败");
     } finally { setCouponBusy(false); }
   }
 
@@ -522,7 +523,7 @@ export default function AdminPage() {
       await loadCoupons();
       setCouponMessage(disabled ? "卡券已停用。" : "卡券已重新启用。");
     } catch (error) {
-      setCouponMessage(error instanceof Error ? error.message : "更新卡券状态失败");
+      showErrorDialog(error instanceof Error ? error.message : "更新卡券状态失败");
     } finally { setCouponBusy(false); }
   }
 
@@ -545,7 +546,7 @@ export default function AdminPage() {
       setCheckin7DayBonusPoints(String(result.checkin7DayBonusPoints ?? 20));
       setCheckin30DayThreshold(String(result.checkin30DayThreshold ?? 30));
       setCheckin30DayBonusPoints(String(result.checkin30DayBonusPoints ?? 100));
-    } catch (error) { setPointsSettingsMessage(error instanceof Error ? error.message : "积分规则加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "积分规则加载失败"); }
     finally { setPointsSettingsBusy(false); }
   }
 
@@ -556,7 +557,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Bria 积分保存失败");
       setBriaPointsMessage("Bria 积分已单独保存。");
-    } catch (error) { setBriaPointsMessage(error instanceof Error ? error.message : "Bria 积分保存失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "Bria 积分保存失败"); }
     finally { setBriaPointsBusy(false); }
   }
 
@@ -567,7 +568,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Nano Banana 3 积分保存失败");
       setNanoPointsMessage("Nano Banana 3 各输出尺寸积分已单独保存。");
-    } catch (error) { setNanoPointsMessage(error instanceof Error ? error.message : "Nano Banana 3 积分保存失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "Nano Banana 3 积分保存失败"); }
     finally { setNanoPointsBusy(false); }
   }
 
@@ -578,7 +579,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "好友邀请积分保存失败");
       setInviteSettingsMessage("好友邀请奖励积分已保存。");
-    } catch (error) { setInviteSettingsMessage(error instanceof Error ? error.message : "好友邀请积分保存失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "好友邀请积分保存失败"); }
     finally { setInviteSettingsBusy(false); }
   }
 
@@ -589,7 +590,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "每日签到积分保存失败");
       setCheckinSettingsMessage("每日签到奖励积分已保存。");
-    } catch (error) { setCheckinSettingsMessage(error instanceof Error ? error.message : "每日签到积分保存失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "每日签到积分保存失败"); }
     finally { setCheckinSettingsBusy(false); }
   }
 
@@ -617,7 +618,7 @@ export default function AdminPage() {
       setSettings((current) => ({ ...current, logoUrl: result.logoUrl }));
       setLogoMessage("网站 Logo 上传成功，首页和工作台将使用新 Logo。");
     } catch (error) {
-      setLogoMessage(error instanceof Error ? error.message : "Logo 上传失败，请重试。");
+      showErrorDialog(error instanceof Error ? error.message : "Logo 上传失败，请重试。");
     } finally { setLogoUploading(false); }
   }
 
@@ -630,7 +631,7 @@ export default function AdminPage() {
       setSettings((current) => ({ ...current, logoUrl: null }));
       setLogoMessage("已恢复默认 Nobe 品牌 Logo。");
     } catch (error) {
-      setLogoMessage(error instanceof Error ? error.message : "恢复默认 Logo 失败");
+      showErrorDialog(error instanceof Error ? error.message : "恢复默认 Logo 失败");
     } finally { setLogoUploading(false); }
   }
 
@@ -641,7 +642,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to save settings");
       setSettings({ ...defaults, ...result }); setMessage("网站设置已保存。");
-    } catch (error) { setMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setSaving(false); }
   }
 
@@ -654,7 +655,7 @@ export default function AdminPage() {
       setOssEnabled(result.enabled === true); setOssRegion(result.region || ""); setOssEndpoint(result.endpoint || "");
       setOssBucket(result.bucket || ""); setOssAccessKeyId(result.accessKeyId || ""); setOssSecretConfigured(result.secretConfigured === true);
       setOssCustomDomain(result.customDomain || ""); setOssPathPrefix(result.pathPrefix || "nobe"); setOssAccessKeySecret("");
-    } catch (error) { setOssMessage(error instanceof Error ? error.message : "OSS 配置加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "OSS 配置加载失败"); }
     finally { setOssBusy(false); }
   }
 
@@ -665,7 +666,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "OSS 配置保存失败");
       setOssAccessKeySecret(""); setOssSecretConfigured(result.secretConfigured === true); setOssMessage("阿里云 OSS 配置已保存。新上传的图片将按当前存储设置保存。");
-    } catch (error) { setOssMessage(error instanceof Error ? error.message : "OSS 配置保存失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "OSS 配置保存失败"); }
     finally { setOssBusy(false); }
   }
 
@@ -677,7 +678,7 @@ export default function AdminPage() {
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "OSS 连接测试失败");
       setOssMessage(result.message || "OSS 连接成功。");
-    } catch (error) { setOssMessage(error instanceof Error ? error.message : "OSS 连接测试失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "OSS 连接测试失败"); }
     finally { setOssBusy(false); }
   }
 
@@ -696,7 +697,7 @@ export default function AdminPage() {
       setAlipayOfficialGateway(result.alipayOfficialGateway || "https://openapi.alipay.com/gateway.do");
       setAlipayOfficialNotifyUrl(result.alipayOfficialNotifyUrl || "");
       setAlipayOfficialReturnUrl(result.alipayOfficialReturnUrl || "");
-    } catch (error) { setPaymentMessage(error instanceof Error ? error.message : "充值设置加载失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "充值设置加载失败"); }
     finally { setPaymentBusy(false); }
   }
 
@@ -708,7 +709,7 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "积分套餐加载失败");
       setPaymentPackages(Array.isArray(result.packages) ? result.packages : []);
     } catch (error) {
-      setPackageMessage(error instanceof Error ? error.message : "积分套餐加载失败");
+      showErrorDialog(error instanceof Error ? error.message : "积分套餐加载失败");
     } finally { setPackageLoading(false); }
   }
 
@@ -725,7 +726,7 @@ export default function AdminPage() {
       setPackageMessage("积分套餐已保存，前台会按上架状态同步显示。");
       return true;
     } catch (error) {
-      setPackageMessage(error instanceof Error ? error.message : "积分套餐保存失败");
+      showErrorDialog(error instanceof Error ? error.message : "积分套餐保存失败");
       return false;
     } finally { setPackageBusy(false); }
   }
@@ -765,7 +766,7 @@ export default function AdminPage() {
       setPaymentPackages(result.packages || paymentPackages);
       setAlipayOfficialPrivateKey(""); setAlipayOfficialPublicKey("");
       setPaymentMessage("支付接口设置已保存。");
-    } catch (error) { setPaymentMessage(error instanceof Error ? error.message : "保存充值设置失败"); }
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存充值设置失败"); }
     finally { setPaymentBusy(false); }
   }
 

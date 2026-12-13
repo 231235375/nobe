@@ -108,7 +108,7 @@ export default function CheckinRewardButton({ variant = "desktop", authenticated
           <button type="button" aria-label="关闭签到奖励" className="fixed inset-0 z-[9998] cursor-default bg-black/25" onClick={() => setOpen(false)} />
           <div className="fixed inset-0 z-[9999] flex items-center justify-center px-4 pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-4" onClick={() => setOpen(false)}>
             <section onClick={(event) => event.stopPropagation()} className="max-h-[calc(100dvh-7rem)] w-[min(88vw,350px)] overflow-y-auto overscroll-contain rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/30">
-              <CheckinPanel status={status} rules={rules} loading={loading} message={message} submitting={submitting} onClaim={claim} />
+              <CheckinPanel status={status} rules={rules} loading={loading} message={message} submitting={submitting} authenticated={authenticated} onClaim={claim} />
             </section>
           </div>
         </>,

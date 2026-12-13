@@ -509,7 +509,7 @@ export async function POST(request: NextRequest) {
         createdAt: image.createdAt,
         expiresAt: getImageExpiresAt(image.createdAt).toISOString(),
         mode,
-        layers: resultUrls.map((_, index) => ({ url: index === 0 ? `/api/images/${imageId}?variant=result` : `/api/images/${imageId}?variant=layer&index=${index}`, label: `图层 ${index + 1}` })),
+        layers: resultUrls.map((_, index) => ({ url: index === 0 ? `/api/images/${imageId}?variant=result` : `/api/images/${imageId}?variant=layer&index=${index}`, label: provider === "bananaapi" && mode === "layers" && index === 0 ? "背景层" : `图层 ${index + 1}` })),
       },
     });
   } catch (error) {

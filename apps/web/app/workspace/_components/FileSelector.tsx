@@ -20,6 +20,7 @@ export default function FileSelector({
   setState,
   showContinue = true,
   onFilesChange,
+  singleImageMode = false,
 }: {
   className?: string;
   filesListRef: {
@@ -28,6 +29,7 @@ export default function FileSelector({
   setState: (value: State) => void;
   showContinue?: boolean;
   onFilesChange?: (count: number) => void;
+  singleImageMode?: boolean;
 }) {
   const { t } = useLanguage();
   const [
@@ -43,9 +45,9 @@ export default function FileSelector({
       getInputProps,
     },
   ] = useFileUpload({
-    multiple: true,
+    multiple: !singleImageMode,
     accept: "image/jpeg,image/png,image/webp",
-    maxFiles: 10,
+    maxFiles: singleImageMode ? 1 : 10,
     maxSize: 50 * 1024 * 1024, // 50 MB
   });
 
@@ -63,8 +65,8 @@ export default function FileSelector({
 
   return (
     <div className={cn("flex flex-col gap-2 p-5 border rounded-xl", className)}>
-      {/* Drop area */}
-      <div
+      {/* Drop area: hide immediately after one Nano image is selected */}
+      {!(singleImageMode && files.length > 0) && <div
         role="button"
         onClick={openFileDialog}
         onDragEnter={handleDragEnter}
@@ -97,7 +99,7 @@ export default function FileSelector({
             <span>{t("each")}</span>
           </div>
         </div>
-      </div>
+      </div>}
 
       {errors.length > 0 && (
         <div
@@ -115,16 +117,16 @@ export default function FileSelector({
           {files.map((file) => (
             <div
               key={file.id}
-              className="flex items-center justify-between gap-2 rounded-lg border p-2 pe-3"
+              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch sm:flex-row sm:items-center")}
             >
               <div className="flex items-center gap-3 overflow-hidden">
-                <div className="flex aspect-square size-12 shrink-0 items-center justify-center rounded border">
+                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[520px] sm:mx-0 sm:w-72")}>
                   {file.file instanceof File ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={file.preview}
                       alt={file.file.name}
-                      className="h-full w-full rounded object-cover"
+                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[360px] min-h-40 w-full object-contain bg-muted/20")}
                     />
                   ) : (
                     <IconPhoto
@@ -133,7 +135,7 @@ export default function FileSelector({
                     />
                   )}
                 </div>
-                <div className="flex min-w-0 flex-col gap-0.5">
+                <div className={cn("flex min-w-0 flex-col gap-0.5", singleImageMode && "w-full sm:flex-1")}>
                   <p className="truncate text-sm font-medium">
                     {file.file.name}
                   </p>
@@ -164,19 +166,20 @@ export default function FileSelector({
               </div>
 
               <Button
-                size="icon"
+                size={singleImageMode ? "sm" : "icon"}
                 variant="ghost"
                 className="-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer"
                 onClick={() => removeFile(file.id)}
                 aria-label="Remove file"
               >
                 <IconTrash className="size-4 text-red-400" aria-hidden="true" />
+                {singleImageMode && <span>更换图片</span>}
               </Button>
             </div>
           ))}
 
           {/* Action buttons */}
-          {files.length > 0 && (
+          {files.length > 0 && !singleImageMode && (
             <div className="flex justify-between items-center mt-5">
               <Button
                 size="sm"

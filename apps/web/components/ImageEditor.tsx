@@ -1,3 +1,4 @@
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 "use client";
 
 import { useEffect, useRef, useState } from "react";

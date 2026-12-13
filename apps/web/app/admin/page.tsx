@@ -341,7 +341,7 @@ export default function AdminPage() {
   async function saveApiDisplaySettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setApiDisplayBusy(true); setApiDisplayMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), nano1KPointsCost: Number(nano1KPointsCost), nano2KPointsCost: Number(nano2KPointsCost), nano4KPointsCost: Number(nano4KPointsCost), nano8KPointsCost: Number(nano8KPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), dailyCheckinPoints: Number(dailyCheckinPoints), checkin7DayThreshold: Number(checkin7DayThreshold), checkin7DayBonusPoints: Number(checkin7DayBonusPoints), checkin30DayThreshold: Number(checkin30DayThreshold), checkin30DayBonusPoints: Number(checkin30DayBonusPoints), briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
       setApiDisplayMessage("API 显示及启用状态已保存，工作台将立即更新。");

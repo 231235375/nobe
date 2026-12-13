@@ -7,7 +7,7 @@ import { getBananaApiKey } from "@/lib/bananaapi";
 import { mkdir, writeFile, readFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { getImageExpiresAt } from "@/lib/image-retention";
-import { getOssConfig, uploadOssObject, buildOssImageKey } from "@/lib/oss";
+import { getOssConfig, uploadOssObject, buildOssImageKey, deleteOssObject } from "@/lib/oss";
 
 export const runtime = "nodejs";
 
@@ -130,6 +130,11 @@ export async function GET(request: NextRequest) {
         });
         if (ossConfig) {
           await Promise.all([...savedPaths, ...(sourceName ? [path.join(userDir, sourceName)] : [])].map((filePath) => unlink(filePath).catch(() => undefined)));
+        }
+        if (provider === "bananaapi" && ossConfig) {
+          const temporarySourceKey = buildOssImageKey(session.user.id, imageId, "banana-source" + (sourceName ? path.extname(sourceName) : ".png"), ossConfig.pathPrefix);
+          const temporaryMaskKey = buildOssImageKey(session.user.id, imageId, "banana-mask.png", ossConfig.pathPrefix);
+          await Promise.all([deleteOssObject(temporarySourceKey).catch(() => undefined), deleteOssObject(temporaryMaskKey).catch(() => undefined)]);
         }
         const updated = await prisma.nanoProcessingTask.update({
           where: { id: task.id },

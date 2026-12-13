@@ -166,13 +166,16 @@ export default function FileSelector({
               </div>
 
               <Button
-                size={singleImageMode ? "sm" : "icon"}
-                variant="ghost"
-                className={cn("-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer", singleImageMode && "mt-1 h-10 self-end gap-2 px-3 text-sm")}
+                size={singleImageMode ? "default" : "icon"}
+                variant={singleImageMode ? "secondary" : "ghost"}
+                className={cn(
+                  "-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer",
+                  singleImageMode && "mt-2 h-11 min-w-32 self-center rounded-lg border border-primary/20 bg-primary/10 px-5 text-sm font-medium text-primary shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/15 hover:text-primary"
+                )}
                 onClick={() => removeFile(file.id)}
-                aria-label="Remove file"
+                aria-label={singleImageMode ? "更换图片" : "Remove file"}
               >
-                <IconTrash className={cn("size-4", singleImageMode ? "size-5 text-red-500" : "text-red-400")} aria-hidden="true" />
+                {!singleImageMode && <IconTrash className="size-4 text-red-400" aria-hidden="true" />}
                 {singleImageMode && <span>更换图片</span>}
               </Button>
             </div>

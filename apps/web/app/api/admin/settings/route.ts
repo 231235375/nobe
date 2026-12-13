@@ -16,6 +16,8 @@ const defaults = {
   description: "Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.",
   keywords: "AI background remover, background removal, transparent PNG, image editing",
   footerText: "Powered by Nobe",
+  termsOfServiceUrl: "",
+  privacyPolicyUrl: "",
 };
 
 export async function GET() {
@@ -34,12 +36,15 @@ export async function PUT(request: Request) {
   const description = body.description.trim();
   const keywords = body.keywords.trim();
   const footerText = body.footerText.trim();
-  if (!siteName || !description || !footerText || siteName.length > 80 || description.length > 320 || keywords.length > 1000 || footerText.length > 500) {
+  const termsOfServiceUrl = typeof body.termsOfServiceUrl === "string" ? body.termsOfServiceUrl.trim() : "";
+  const privacyPolicyUrl = typeof body.privacyPolicyUrl === "string" ? body.privacyPolicyUrl.trim() : "";
+  const isValidPolicyUrl = (value: string) => !value || value.length <= 2048 && (/^https?:\\/\\//i.test(value) || /^\\/(?!\\/)/.test(value));
+  if (!siteName || !description || !footerText || siteName.length > 80 || description.length > 320 || keywords.length > 1000 || footerText.length > 500 || !isValidPolicyUrl(termsOfServiceUrl) || !isValidPolicyUrl(privacyPolicyUrl)) {
     return NextResponse.json({ error: "Settings are empty or exceed the allowed length" }, { status: 400 });
   }
   const settings = await prisma.siteSetting.upsert({
-    where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText },
-    update: { siteName, description, keywords, footerText },
+    where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl },
+    update: { siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl },
   });
   return NextResponse.json(settings);
 }

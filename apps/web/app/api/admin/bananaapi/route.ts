@@ -49,6 +49,10 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "服务器加密配置不可用，请联系技术管理员。" }, { status: 503 });
     }
   }
+  if (body.provider === "bananaapi" && update.bananaApiKeyEncrypted === undefined) {
+    const current = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { bananaApiKeyEncrypted: true } });
+    if (!current?.bananaApiKeyEncrypted) return NextResponse.json({ error: "请先保存 BananaAPI Key，再切换服务商。" }, { status: 400 });
+  }
   if (Object.keys(update).length === 0) return NextResponse.json({ error: "没有需要保存的设置。" }, { status: 400 });
   await prisma.siteSetting.upsert({ where: { id: "global" }, create: { id: "global", ...update }, update });
   const setting = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { bananaApiKeyEncrypted: true, nanoProvider: true } });

@@ -555,6 +555,7 @@ export default function App() {
                       setState={setState}
                       showContinue={false}
                       onFilesChange={setNanoFileCount}
+                      singleImageMode
                       className="w-full"
                     />
                   </div>
@@ -572,7 +573,7 @@ export default function App() {
                       </button>
                     </div>
                     {nanoMode === "layers" && <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
-                    <p className="text-xs leading-relaxed text-muted-foreground">{nanoLayerSelection === "auto" ? "一键智能拆分图层，操作简单快捷；但某些图片可能拆分得不够精细。" : "手动描述需要拆分的图层，最高支持一张图片拆分 6 层，适合对图片拆分精细度要求较高的用户。"}</p>
+                    <p className="text-xs leading-relaxed text-muted-foreground">{nanoLayerSelection === "auto" ? "一键智能拆分图层，某些图片可能拆分得不够精细。" : "手动描述需要拆分的图层，最高支持一张图片拆分 6 层，适合对图片要求精细度高的用户。"}</p>
                     {nanoProvider === "bananaapi" ? <>
                       <div className="grid grid-cols-2 gap-2">
                         <button type="button" onClick={() => setNanoLayerSelection("auto")} className={cn("rounded-lg border px-3 py-2 text-sm", nanoLayerSelection === "auto" ? "border-primary bg-primary/5" : "bg-background")}>智能模式</button>

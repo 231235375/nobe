@@ -51,7 +51,7 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
   async function toggleOpen() {
     const next = !open;
     setOpen(next);
-    if (next && !status) await loadStatus();
+    if (next) await loadStatus();
   }
 
   async function claim() {

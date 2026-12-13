@@ -117,16 +117,16 @@ export default function FileSelector({
           {files.map((file) => (
             <div
               key={file.id}
-              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch sm:flex-row sm:items-center")}
+              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch")}
             >
               <div className="flex items-center gap-3 overflow-hidden">
-                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[520px] sm:mx-0 sm:w-72")}>
+                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[720px]")}>
                   {file.file instanceof File ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={file.preview}
                       alt={file.file.name}
-                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[360px] min-h-40 w-full object-contain bg-muted/20")}
+                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[480px] min-h-48 w-full object-contain bg-muted/20")}
                     />
                   ) : (
                     <IconPhoto
@@ -135,7 +135,7 @@ export default function FileSelector({
                     />
                   )}
                 </div>
-                <div className={cn("flex min-w-0 flex-col gap-0.5", singleImageMode && "w-full sm:flex-1")}>
+                <div className={cn("flex min-w-0 flex-col gap-0.5", singleImageMode && "w-full text-center")}>
                   <p className="truncate text-sm font-medium">
                     {file.file.name}
                   </p>
@@ -168,7 +168,7 @@ export default function FileSelector({
               <Button
                 size={singleImageMode ? "sm" : "icon"}
                 variant="ghost"
-                className="-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer"
+                className={cn("-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer", singleImageMode && "self-end")}
                 onClick={() => removeFile(file.id)}
                 aria-label="Remove file"
               >

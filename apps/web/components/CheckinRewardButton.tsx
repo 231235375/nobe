@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { IconGift, IconFlame, IconCheck, IconLoader2, IconSparkles } from "@tabler/icons-react";
 
 type Rules = {
@@ -27,7 +28,7 @@ const fallbackRules: Rules = {
   checkin30DayBonusPoints: 100,
 };
 
-export default function CheckinRewardButton({ variant = "desktop" }: { variant?: "desktop" | "mobile" }) {
+export default function CheckinRewardButton({ variant = "desktop", authenticated = false }: { variant?: "desktop" | "mobile"; authenticated?: boolean }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -51,7 +52,7 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
       const response = await fetch("/api/account/checkin", { cache: "no-store" });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "签到信息加载失败");
-      setStatus(result);
+      setStatus(authenticated ? result : { checkedInToday: false, streakDays: 0, todayRewardPoints: 0, todayBonusPoints: 0, rules: result.rules ?? fallbackRules });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "签到信息加载失败，请重试。");
     } finally {
@@ -71,6 +72,7 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
     try {
       const response = await fetch("/api/account/checkin", { method: "POST" });
       const result = await response.json();
+      if (!authenticated) return;
       if (!response.ok) throw new Error(result.error || "签到失败，请稍后重试。");
       setStatus(result);
       setMessage(result.alreadyCheckedIn ? "今天已经签到过了，明天再来吧。" : `签到成功，获得 ${result.pointsAwarded} 积分！`);
@@ -98,7 +100,7 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
       </button>
       {open && variant === "desktop" && (
         <section className="absolute right-0 top-full z-[120] mt-3 w-[min(88vw,350px)] overflow-hidden rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/15">
-          <CheckinPanel status={status} rules={rules} loading={loading} message={message} submitting={submitting} onClaim={claim} />
+          <CheckinPanel status={status} rules={rules} loading={loading} message={message} submitting={submitting} authenticated={authenticated} onClaim={claim} />
         </section>
       )}
       {open && variant === "mobile" && typeof document !== "undefined" && createPortal(
@@ -116,8 +118,9 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
   );
 }
 
-function CheckinPanel({ status, rules, loading, message, submitting, onClaim }: {
+function CheckinPanel({ status, rules, loading, message, submitting, authenticated, onClaim }: {
   status: Status | null;
+  authenticated: boolean;
   rules: Rules;
   loading: boolean;
   message: string;
@@ -135,13 +138,13 @@ function CheckinPanel({ status, rules, loading, message, submitting, onClaim }: 
           </div>
           <span className="flex size-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300"><IconGift className="size-6" /></span>
         </div>
-        <div className="relative mt-4 flex items-end justify-between rounded-xl border border-amber-500/15 bg-background/70 p-3">
+        {authenticated && <div className="relative mt-4 flex items-end justify-between rounded-xl border border-amber-500/15 bg-background/70 p-3">
           <div>
             <p className="text-xs text-muted-foreground">当前连续签到</p>
             <p className="mt-1 flex items-center gap-1.5 text-3xl font-bold tabular-nums"><IconFlame className="size-6 text-orange-500" />{status?.streakDays ?? 0}<span className="text-sm font-medium text-muted-foreground">天</span></p>
           </div>
           <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">{status?.checkedInToday ? "今日已签到" : "今日待签到"}</span>
-        </div>
+        </div>}
       </div>
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between rounded-xl border px-3 py-2.5 text-sm">
@@ -156,14 +159,22 @@ function CheckinPanel({ status, rules, loading, message, submitting, onClaim }: 
           <span className="text-muted-foreground">连续 {rules.checkin30DayThreshold} 天额外奖励</span>
           <span className="font-semibold">+{rules.checkin30DayBonusPoints} 积分</span>
         </div>
-        {status?.checkedInToday && status.todayBonusPoints > 0 && <p className="text-center text-xs text-green-600">今天已包含连续签到额外奖励 +{status.todayBonusPoints} 积分</p>}
+        {authenticated && status?.checkedInToday && status.todayBonusPoints > 0 && <p className="text-center text-xs text-green-600">今天已包含连续签到额外奖励 +{status.todayBonusPoints} 积分</p>}
         {loading && <p className="py-1 text-center text-xs text-muted-foreground">正在读取签到状态…</p>}
         {message && <p role="status" className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">{message}</p>}
-        <button type="button" onClick={onClaim} disabled={loading || submitting || status?.checkedInToday} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-sm font-bold text-white shadow-md shadow-amber-500/20 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-55">
-          {submitting ? <IconLoader2 className="size-4 animate-spin" /> : status?.checkedInToday ? <IconCheck className="size-4" /> : <IconSparkles className="size-4" />}
-          {submitting ? "正在领取…" : status?.checkedInToday ? "今日已完成签到" : `立即签到 · +${rules.dailyCheckinPoints} 积分`}
-        </button>
-        <p className="text-center text-[11px] text-muted-foreground">签到日期按北京时间计算，每天仅可领取一次。</p>
+        {authenticated ? (
+          <>
+            <button type="button" onClick={onClaim} disabled={loading || submitting || status?.checkedInToday} className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-sm font-bold text-white shadow-md shadow-amber-500/20 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-55">
+              {submitting ? <IconLoader2 className="size-4 animate-spin" /> : status?.checkedInToday ? <IconCheck className="size-4" /> : <IconSparkles className="size-4" />}
+              {submitting ? "正在领取…" : status?.checkedInToday ? "今日已完成签到" : `立即签到 · +${rules.dailyCheckinPoints} 积分`}
+            </button>
+            <p className="text-center text-[11px] text-muted-foreground">签到日期按北京时间计算，每天仅可领取一次。</p>
+          </>
+        ) : (
+          <Link href="/signin" className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-sm font-bold text-white shadow-md shadow-amber-500/20 transition hover:brightness-105">
+            <IconSparkles className="size-4" />登录签到
+          </Link>
+        )}
       </div>
     </>
   );

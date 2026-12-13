@@ -494,7 +494,7 @@ export default function AdminPage() {
   async function savePointsSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setPointsSettingsBusy(true); setPointsSettingsMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pointsPerImage: Number(briaPointsCost), briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints) }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pointsPerImage: Number(briaPointsCost), briaPointsCost: Number(briaPointsCost), nanoPointsCost: Number(nanoPointsCost), inviterRewardPoints: Number(inviterRewardPoints), inviteeRewardPoints: Number(inviteeRewardPoints), dailyCheckinPoints: Number(dailyCheckinPoints), checkin7DayThreshold: Number(checkin7DayThreshold), checkin7DayBonusPoints: Number(checkin7DayBonusPoints), checkin30DayThreshold: Number(checkin30DayThreshold), checkin30DayBonusPoints: Number(checkin30DayBonusPoints) }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "积分规则保存失败");
       setPointsSettingsMessage("积分规则及每日签到奖励设置已保存。");

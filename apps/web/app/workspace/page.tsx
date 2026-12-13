@@ -347,8 +347,20 @@ export default function App() {
           setState("idle");
         } else {
           errorScrollPositionRef.current = window.scrollY;
-          const message = axios.isAxiosError(error) ? error.response?.data?.error : null;
-          setProcessingError(typeof message === "string" ? message : t("errorTitle"));
+          const responseData = axios.isAxiosError(error) ? error.response?.data : null;
+          const message = typeof responseData?.error === "string"
+            ? responseData.error
+            : typeof responseData?.message === "string"
+              ? responseData.message
+              : null;
+          const diagnosticMessage = axios.isAxiosError(error)
+            ? error.response
+              ? `请求失败（HTTP ${error.response.status}）：${message || error.message}`
+              : `上传请求未能连接服务器：${error.message}。请检查网络连接、服务器状态及上传文件大小。`
+            : error instanceof Error
+              ? error.message
+              : t("errorTitle");
+          setProcessingError(message || diagnosticMessage);
           setState("error");
         }
       }

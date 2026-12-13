@@ -835,7 +835,6 @@ export default function AdminPage() {
             </form>
             {checkinSettingsMessage&&<p role="status" className="mt-3 text-sm">{checkinSettingsMessage}</p>}
           </div>
-        </div>}
           <div className={panel}>
             <h2 className="font-semibold">生成积分兑换卡券</h2>
             <p className="mt-1 text-sm text-muted-foreground">批量生成一次性兑换码。兑换码只在生成成功后显示一次，请及时复制并妥善保存。</p>

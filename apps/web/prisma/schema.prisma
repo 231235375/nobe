@@ -267,6 +267,7 @@ model NanoProcessingTask {
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   localTaskId    String
   providerTaskId String   @unique
+  provider       String   @default("grsai")
   status         String   @default("processing")
   resultUrlsJson String?
   error          String?

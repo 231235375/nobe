@@ -280,7 +280,7 @@ export async function POST(request: NextRequest) {
           maskUrl = await saveTemporaryProviderAsset(
             Buffer.from(await maskFile.arrayBuffer()),
             maskExtension,
-            request.nextUrl.origin,
+            (process.env.NOBE_PUBLIC_URL || "https://www.nobe.cc"),
             bananaTempLocalPaths,
           );
         }

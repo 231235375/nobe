@@ -93,6 +93,7 @@ export default function App() {
   const [showNanoTimeout, setShowNanoTimeout] = useState(false);
   const [nanoElapsedSeconds, setNanoElapsedSeconds] = useState(0);
   const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K" | "8K">("2K");
+  const [isNanoSizeMenuOpen, setIsNanoSizeMenuOpen] = useState(false);
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
   const [nanoProvider, setNanoProvider] = useState<"grsai" | "bananaapi">("grsai");
   const [nanoLayerSelection, setNanoLayerSelection] = useState<"auto" | "manual">("auto");
@@ -610,17 +611,44 @@ export default function App() {
 
                   <div className="space-y-2">
                     <label htmlFor="nano-image-size" className="text-sm font-medium">输出尺寸</label>
-                    <select
-                      id="nano-image-size"
-                      value={nanoImageSize}
-                      onChange={(event) => setNanoImageSize(event.target.value as "1K" | "2K" | "4K" | "8K")}
-                      className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
-                    >
-                      <option value="1K">1K · 标准（{nanoSizePointsCosts["1K"]} 积分）</option>
-                      <option value="2K">2K · 高清（{nanoSizePointsCosts["2K"]} 积分）</option>
-                      <option value="4K">4K · 超高清（{nanoSizePointsCosts["4K"]} 积分）</option>
-                      {nanoProvider === "bananaapi" && <option value="8K">8K · 极致超高清（{nanoSizePointsCosts["8K"]} 积分）</option>}
-                    </select>
+                    <div className="relative w-full">
+                      <button
+                        id="nano-image-size"
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded={isNanoSizeMenuOpen}
+                        onClick={() => setIsNanoSizeMenuOpen((open) => !open)}
+                        className="flex w-full items-center justify-between rounded-xl border bg-background px-3 py-2.5 text-left text-sm outline-none transition hover:bg-muted/40 focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
+                      >
+                        <span>{nanoImageSize} · {nanoImageSize === "1K" ? "标准" : nanoImageSize === "2K" ? "高清" : nanoImageSize === "4K" ? "超高清" : "极致超高清"}（{nanoSizePointsCosts[nanoImageSize]} 积分）</span>
+                        <svg className={cn("ml-3 size-4 shrink-0 transition-transform", isNanoSizeMenuOpen && "rotate-180")} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                      </button>
+                      {isNanoSizeMenuOpen && (
+                        <>
+                          <button type="button" aria-label="关闭尺寸选项" className="fixed inset-0 z-30 cursor-default" onClick={() => setIsNanoSizeMenuOpen(false)} />
+                          <div role="listbox" aria-labelledby="nano-image-size" className="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border bg-popover p-1.5 text-popover-foreground shadow-xl shadow-black/10">
+                            {([
+                              ["1K", "标准"],
+                              ["2K", "高清"],
+                              ["4K", "超高清"],
+                              ...(nanoProvider === "bananaapi" ? [["8K", "极致超高清"]] : []),
+                            ] as ["1K" | "2K" | "4K" | "8K", string][]).map(([size, label]) => (
+                              <button
+                                key={size}
+                                type="button"
+                                role="option"
+                                aria-selected={nanoImageSize === size}
+                                onClick={() => { setNanoImageSize(size); setIsNanoSizeMenuOpen(false); }}
+                                className={cn("flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition hover:bg-muted/70", nanoImageSize === size && "bg-primary/10 font-semibold text-primary")}
+                              >
+                                <span>{size} · {label}</span>
+                                <span className="text-xs text-muted-foreground">{nanoSizePointsCosts[size]} 积分</span>
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
                     <p className="text-xs text-muted-foreground">下拉选项已显示对应积分，提交时按所选尺寸扣除。</p>
                   </div>
 

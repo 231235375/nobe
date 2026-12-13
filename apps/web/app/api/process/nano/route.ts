@@ -9,7 +9,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { getImageExpiresAt } from "@/lib/image-retention";
-import { getOssConfig, uploadOssObject, buildOssImageKey, getPublicOssObjectUrl } from "@/lib/oss";
+import { getOssConfig, uploadOssObject, buildOssImageKey, getPublicOssObjectUrl, deleteOssObject } from "@/lib/oss";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
@@ -146,6 +146,7 @@ export async function POST(request: NextRequest) {
 
   let sourcePath: string | undefined;
   const resultPaths: string[] = [];
+  const bananaTempOssKeys: string[] = [];
   let chargedPoints = 0;
   let doNotRefundOnTimeout = false;
   let submissionStarted = false;
@@ -223,6 +224,7 @@ export async function POST(request: NextRequest) {
       if (!ossConfigForProvider) throw new ProcessError("BananaAPI 需要先启用阿里云 OSS，以便提供服务商可访问的图片地址。", 503);
       const sourceKeyForProvider = buildOssImageKey(session.user.id, imageId, "banana-source" + extensionFor(file), ossConfigForProvider.pathPrefix);
       await uploadOssObject(sourceKeyForProvider, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
+      bananaTempOssKeys.push(sourceKeyForProvider);
       const sourcePublicUrl = await getPublicOssObjectUrl(sourceKeyForProvider);
       const isLayerMode = mode === "layers";
       if (isLayerMode && file.type === "image/webp") throw new ProcessError("BananaAPI 图层拆分暂不接受 WEBP，请先转换为 PNG 或 JPG。", 415);
@@ -242,6 +244,8 @@ export async function POST(request: NextRequest) {
             if (Array.isArray(parsed)) layerPrompts = parsed.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean).slice(0, 6);
           } catch { /* ignore invalid optional layer prompt JSON */ }
         }
+        if (customPrompt.length > 2000) throw new ProcessError("BananaAPI 图层拆分描述词不能超过 2000 个字符。", 400);
+        if (layerPrompts.some((item) => item.length > 500)) throw new ProcessError("每个图层描述不能超过 500 个字符。", 400);
         if (layerSelection === "manual" && (numLayers === "auto" || layerPrompts.length !== Number(numLayers))) {
           throw new ProcessError("手动图层模式需要选择 3–6 层，并为每一层填写描述。", 400);
         }
@@ -260,10 +264,11 @@ export async function POST(request: NextRequest) {
           if (maskFile.type !== "image/png" && maskFile.type !== "image/jpeg") throw new ProcessError("蒙版必须使用 PNG 或 JPG 格式。", 415);
           const maskKey = buildOssImageKey(session.user.id, imageId, "banana-mask.png", ossConfigForProvider.pathPrefix);
           await uploadOssObject(maskKey, Buffer.from(await maskFile.arrayBuffer()), maskFile.type);
+          bananaTempOssKeys.push(maskKey);
           maskUrl = await getPublicOssObjectUrl(maskKey);
         }
         payload = {
-          prompt,
+          prompt: maskUrl ? (customPrompt || "仅修改蒙版标记的白色区域，蒙版以外的内容保持原样，保持原图构图和尺寸。") : prompt,
           imageUrls: [sourcePublicUrl],
           resolution: imageSize,
           aspectRatio: "auto",
@@ -487,6 +492,8 @@ export async function POST(request: NextRequest) {
       return savedImage;
     });
 
+    if (provider === "bananaapi") await Promise.all(bananaTempOssKeys.map((key) => deleteOssObject(key).catch((error) => console.warn("Unable to remove temporary BananaAPI source:", error))));
+
     if (ossConfig) {
       if (sourcePath) await unlink(sourcePath).catch(() => undefined);
       await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
@@ -509,6 +516,7 @@ export async function POST(request: NextRequest) {
     const ambiguousSubmissionTimeout = submissionStarted && !providerAccepted && error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     if (ambiguousSubmissionTimeout) doNotRefundOnTimeout = true;
     if (sourcePath && !ambiguousSubmissionTimeout) await unlink(sourcePath).catch(() => undefined);
+    if (!providerAccepted || providerFailed) await Promise.all(bananaTempOssKeys.map((key) => deleteOssObject(key).catch(() => undefined)));
     await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
     if (chargedPoints > 0 && taskId && !doNotRefundOnTimeout && (!providerAccepted || providerFailed)) {
       try {

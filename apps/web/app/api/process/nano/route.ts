@@ -153,6 +153,7 @@ export async function POST(request: NextRequest) {
   let providerAccepted = false;
   let providerFailed = false;
   let taskId: string | undefined;
+  let providerTaskId: string | undefined;
   const apiModel = "nano_banana_3";
 
   try {
@@ -295,6 +296,7 @@ export async function POST(request: NextRequest) {
         throw new ProcessError(detail.slice(0, 400), submitResponse.status >= 400 ? submitResponse.status : 502);
       }
       const requestId = submission.data.taskId;
+      providerTaskId = requestId;
       providerAccepted = true;
       await prisma.nanoProcessingTask.upsert({
         where: { userId_localTaskId: { userId: session.user.id, localTaskId: taskId } },
@@ -374,6 +376,7 @@ export async function POST(request: NextRequest) {
         error?: string | { message?: string };
       } | null;
       if (submission?.id) {
+        providerTaskId = submission.id;
         providerAccepted = true;
         await prisma.nanoProcessingTask.upsert({
           where: { userId_localTaskId: { userId: session.user.id, localTaskId: taskId } },
@@ -502,7 +505,7 @@ export async function POST(request: NextRequest) {
       await Promise.all(resultPaths.map((filePath) => unlink(filePath).catch(() => undefined)));
       sourcePath = undefined; resultPaths.length = 0;
     }
-    if (submission?.id) await prisma.nanoProcessingTask.update({ where: { providerTaskId: submission.id }, data: { status: "saved", resultUrlsJson: JSON.stringify(resultUrls) } });
+    if (providerTaskId) await prisma.nanoProcessingTask.update({ where: { providerTaskId }, data: { status: "saved", resultUrlsJson: JSON.stringify(resultUrls) } });
     return NextResponse.json({
       image: {
         id: image.id,

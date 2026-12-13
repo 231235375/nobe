@@ -57,7 +57,18 @@ export default function ProcessedImageCard({
 
   return (
     <>
-      <div className="group relative flex w-full max-w-xs flex-col justify-between overflow-hidden rounded-2xl border border-border/70 bg-card/80 p-3.5 shadow-sm backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/5 sm:p-4">
+      <div className={cn(
+        "group relative flex w-full max-w-xs flex-col justify-between overflow-hidden rounded-2xl border bg-card p-3.5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-4",
+        label ? "border-primary/25 shadow-primary/5 hover:border-primary/50" : "border-border/70 hover:border-primary/25 hover:shadow-primary/5"
+      )}>
+        {label && (
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+              {label}
+            </span>
+            <span className="text-[11px] font-medium text-muted-foreground">分层文件</span>
+          </div>
+        )}
         <div className="relative mb-3 flex aspect-square w-full items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-[linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%),linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%)] [background-position:0_0,9px_9px] [background-size:18px_18px]">
           {isLoading && (
             <div className="absolute inset-0 flex items-center justify-center bg-background/50 backdrop-blur-xs z-10">
@@ -91,10 +102,10 @@ export default function ProcessedImageCard({
         <div className="flex flex-col gap-2">
           <div className="flex flex-col gap-0.5 min-w-0">
             <p
-              className="text-sm font-medium truncate align-middle text-center w-full"
+              className={cn("truncate text-sm font-medium text-center w-full", label && "text-xs text-muted-foreground")}
               title={originalName}
             >
-              {label ? `${originalName} · ${label}` : originalName}
+              {originalName}
             </p>
             <RetentionNotice expiresAt={expiresAt} language={language} />
           </div>

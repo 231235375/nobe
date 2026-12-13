@@ -1023,10 +1023,10 @@ export default function AdminPage() {
             </form>
             <div className="mt-6 border-t pt-5">
               <h3 className="font-medium">工作台文字设置</h3>
-              <p className="mt-1 text-sm text-muted-foreground">修改工作台上传区域提示和下方创意空间介绍。</p>
+              <p className="mt-1 text-sm text-muted-foreground">编辑工作台首页的标题和介绍文字；首页内容区域保持空白，可随时在这里调整展示文案。</p>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <label className="block text-sm">上传区域提示文字<textarea required maxLength={240} rows={3} value={workspaceUploadHint} onChange={e=>setWorkspaceUploadHint(e.target.value)} className={field}/></label>
-                <label className="block text-sm">创意空间介绍文字<textarea required maxLength={240} rows={3} value={workspaceIntroText} onChange={e=>setWorkspaceIntroText(e.target.value)} className={field}/></label>
+                <label className="block text-sm">工作台首页标题<textarea required maxLength={240} rows={3} value={workspaceUploadHint} onChange={e=>setWorkspaceUploadHint(e.target.value)} className={field}/></label>
+                <label className="block text-sm">工作台首页介绍<textarea required maxLength={240} rows={3} value={workspaceIntroText} onChange={e=>setWorkspaceIntroText(e.target.value)} className={field}/></label>
               </div>
             </div>
             {apiDisplayMessage&&<p role="status" className="mt-3 text-sm">{apiDisplayMessage}</p>}

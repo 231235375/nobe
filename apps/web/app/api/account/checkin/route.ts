@@ -75,9 +75,9 @@ async function requireUser() {
 }
 
 export async function GET() {
-  const userId = await requireUser();
-  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const rules = await getRules();
+  const userId = await requireUser();
+  if (!userId) return NextResponse.json({ rules }, { headers: { "Cache-Control": "no-store" } });
   const status = await getCheckinStatus(userId, rules);
   return NextResponse.json(status, { headers: { "Cache-Control": "no-store" } });
 }

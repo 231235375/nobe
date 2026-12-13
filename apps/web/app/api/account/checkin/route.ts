@@ -24,7 +24,7 @@ function getDateKey(date = new Date()) {
 }
 
 function previousDateKey(dateKey: string) {
-  const [year, month, day] = dateKey.split("-").map(Number);
+  const [year = 1970, month = 1, day = 1] = dateKey.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day - 1));
   return date.toISOString().slice(0, 10);
 }

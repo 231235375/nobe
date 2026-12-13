@@ -82,7 +82,7 @@ export async function GET() {
     where: { id: "global" },
     create: { id: "global", pointsPerImage: 1, inviterRewardPoints: 10, inviteeRewardPoints: 5 },
     update: {},
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
   return NextResponse.json(settings);
 }
@@ -94,6 +94,10 @@ export async function PUT(request: NextRequest) {
   const pointsPerImage = Number(body?.pointsPerImage);
   const briaPointsCost = Number(body?.briaPointsCost ?? pointsPerImage);
   const nanoPointsCost = Number(body?.nanoPointsCost ?? 1);
+  const nano1KPointsCost = Number(body?.nano1KPointsCost ?? nanoPointsCost);
+  const nano2KPointsCost = Number(body?.nano2KPointsCost ?? nanoPointsCost);
+  const nano4KPointsCost = Number(body?.nano4KPointsCost ?? nanoPointsCost);
+  const nano8KPointsCost = Number(body?.nano8KPointsCost ?? nanoPointsCost);
   const briaDisplayName = typeof body?.briaDisplayName === "string" ? body.briaDisplayName.trim() : "Bria RMBG 3.0";
   const briaDescription = typeof body?.briaDescription === "string" ? body.briaDescription.trim() : "快速一键智能抠图，精准识别主体并保留边缘细节。";
   const nanoDisplayName = typeof body?.nanoDisplayName === "string" ? body.nanoDisplayName.trim() : "Nano Banana 3";
@@ -109,8 +113,8 @@ export async function PUT(request: NextRequest) {
   const checkin7DayBonusPoints = Number(body?.checkin7DayBonusPoints ?? 20);
   const checkin30DayThreshold = Number(body?.checkin30DayThreshold ?? 30);
   const checkin30DayBonusPoints = Number(body?.checkin30DayBonusPoints ?? 100);
-  if (!Number.isSafeInteger(briaPointsCost) || briaPointsCost < 0 || briaPointsCost > 10000 || !Number.isSafeInteger(nanoPointsCost) || nanoPointsCost < 0 || nanoPointsCost > 10000) {
-    return NextResponse.json({ error: "各 API 每张图片消耗积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
+  if (!Number.isSafeInteger(briaPointsCost) || briaPointsCost < 0 || briaPointsCost > 10000 || !Number.isSafeInteger(nanoPointsCost) || nanoPointsCost < 0 || nanoPointsCost > 10000 || [nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost].some((value) => !Number.isSafeInteger(value) || value < 0 || value > 10000)) {
+    return NextResponse.json({ error: "各 API 及 Nano 不同输出尺寸的积分消耗必须是 0 到 10000 之间的整数。" }, { status: 400 });
   }
   if (!briaDisplayName || briaDisplayName.length > 80 || !briaDescription || briaDescription.length > 240 || !nanoDisplayName || nanoDisplayName.length > 80 || !nanoDescription || nanoDescription.length > 240 || !workspaceUploadHint || workspaceUploadHint.length > 240 || !workspaceIntroText || workspaceIntroText.length > 240) {
     return NextResponse.json({ error: "API 名称不能为空且最多 80 个字符，描述不能为空且最多 240 个字符；工作台两行文字均不能为空且最多 240 个字符。" }, { status: 400 });
@@ -124,8 +128,8 @@ export async function PUT(request: NextRequest) {
   }
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
-    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
+    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
+    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
     select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
   return NextResponse.json({ success: true, ...settings });

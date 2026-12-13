@@ -643,7 +643,7 @@ export default function App() {
                                 className={cn("flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition hover:bg-muted/70", nanoImageSize === size && "bg-primary/10 font-semibold text-primary")}
                               >
                                 <span>{size} · {label}</span>
-                                <span className="text-xs text-muted-foreground">{nanoSizePointsCosts[size]} 积分</span>
+                                <span className="rounded-md bg-primary/10 px-2 py-1 text-xs font-semibold tabular-nums text-primary">{nanoSizePointsCosts[size]} 积分</span>
                               </button>
                             ))}
                           </div>

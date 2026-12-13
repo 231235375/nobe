@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { getGrsAIApiKey } from "@/lib/grsai";
+import { getBananaApiKey } from "@/lib/bananaapi";
 import { mkdir, writeFile, unlink, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { headers } from "next/headers";
@@ -8,7 +9,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { getImageExpiresAt } from "@/lib/image-retention";
-import { getOssConfig, uploadOssObject, buildOssImageKey } from "@/lib/oss";
+import { getOssConfig, uploadOssObject, buildOssImageKey, getPublicOssObjectUrl } from "@/lib/oss";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const runtime = "nodejs";
@@ -122,11 +123,12 @@ export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const apiSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoApiEnabled: true } });
+  const apiSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoApiEnabled: true, nanoProvider: true } });
   if (apiSettings?.nanoApiEnabled === false) return NextResponse.json({ error: "Nano Banana 3 当前暂未开放使用。" }, { status: 403 });
 
-  const apiKey = await getGrsAIApiKey();
-  if (!apiKey) return NextResponse.json({ error: "Image processing is not configured yet." }, { status: 503 });
+  const provider = apiSettings?.nanoProvider === "bananaapi" ? "bananaapi" : "grsai";
+  const apiKey = provider === "bananaapi" ? await getBananaApiKey() : await getGrsAIApiKey();
+  if (!apiKey) return NextResponse.json({ error: provider === "bananaapi" ? "BananaAPI Key 尚未配置，请联系管理员。" : "GrsAI API Key 尚未配置，请联系管理员。" }, { status: 503 });
 
   try {
     const rateKey = `nobe:process-rate:${session.user.id}`;
@@ -215,101 +217,215 @@ export async function POST(request: NextRequest) {
     sourcePath = path.join(userDir, imageId + "-source" + extensionFor(file));
     await writeFile(sourcePath, Buffer.from(await file.arrayBuffer()), { flag: "wx" });
 
-    const imageBuffer = Buffer.from(await file.arrayBuffer());
-    const imageBase64 = imageBuffer.toString("base64");
-    const mimeType = file.type;
-    submissionStarted = true;
-    const submitResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "nano-banana-3",
-        prompt,
-        images: [`data:${mimeType};base64,${imageBase64}`],
-        aspectRatio: "auto",
-        imageSize,
-        replyType: "json",
-      }),
-      signal: AbortSignal.timeout(120000),
-      cache: "no-store",
-    });
-
-    if (!submitResponse.ok) {
-      const detail = await submitResponse.text().catch(() => "");
-      console.error("GrsAI Nano Banana 3 submission failed:", submitResponse.status, detail.slice(0, 500));
-      if (submitResponse.status === 429) throw new ProcessError("Image service is busy. Please try again shortly.", 429);
-      if (submitResponse.status === 401 || submitResponse.status === 403) throw new ProcessError("GrsAI API authentication failed. Please check the API Key in admin settings.", 502);
-      if (submitResponse.status === 413) throw new ProcessError("The image is too large for the image service.", 413);
-      if (submitResponse.status === 415) throw new ProcessError("GrsAI only accepts JPEG, PNG and WEBP images.", 415);
-      throw new ProcessError("Nano Banana 3 could not start processing. Your point will be refunded.", 502);
-    }
-
-    const submission = await submitResponse.json().catch(() => null) as {
-      id?: string;
-      status?: string;
-      results?: ({ url?: string } | string)[];
-      error?: string | { message?: string };
-    } | null;
-    if (submission?.id) {
+    let resultUrls: string[] = [];
+    if (provider === "bananaapi") {
+      const ossConfigForProvider = await getOssConfig();
+      if (!ossConfigForProvider) throw new ProcessError("BananaAPI 需要先启用阿里云 OSS，以便提供服务商可访问的图片地址。", 503);
+      const sourceKeyForProvider = buildOssImageKey(session.user.id, imageId, "banana-source" + extensionFor(file), ossConfigForProvider.pathPrefix);
+      await uploadOssObject(sourceKeyForProvider, Buffer.from(await file.arrayBuffer()), file.type || "application/octet-stream");
+      const sourcePublicUrl = await getPublicOssObjectUrl(sourceKeyForProvider);
+      const isLayerMode = mode === "layers";
+      let endpoint = isLayerMode
+        ? "https://api.bananaapi.io/api/v1/nanobanana/layer-decomposition"
+        : "https://api.bananaapi.io/api/v1/nanobanana/generate-3";
+      let payload: Record<string, unknown>;
+      if (isLayerMode) {
+        const layerSelection = form.get("layerSelection") === "manual" ? "manual" : "auto";
+        const requestedLayers = Number(form.get("numLayers"));
+        const numLayers = requestedLayers >= 3 && requestedLayers <= 6 ? String(requestedLayers) : "auto";
+        let layerPrompts: string[] = [];
+        const rawLayerPrompts = form.get("layerPrompts");
+        if (typeof rawLayerPrompts === "string") {
+          try {
+            const parsed = JSON.parse(rawLayerPrompts);
+            if (Array.isArray(parsed)) layerPrompts = parsed.filter((item): item is string => typeof item === "string").map((item) => item.trim()).filter(Boolean).slice(0, 6);
+          } catch { /* ignore invalid optional layer prompt JSON */ }
+        }
+        if (layerSelection === "manual" && (numLayers === "auto" || layerPrompts.length !== Number(numLayers))) {
+          throw new ProcessError("手动图层模式需要选择 3–6 层，并为每一层填写描述。", 400);
+        }
+        payload = {
+          imageUrl: sourcePublicUrl,
+          prompt: customPrompt || "将原图拆分为背景和独立前景元素，保持各图层原始位置、尺寸和比例，输出可叠加还原的透明 PNG。",
+          resolution: imageSize,
+          aspectRatio: "auto",
+          numLayers: layerSelection === "manual" ? numLayers : "auto",
+          ...(layerSelection === "manual" ? { layerPrompts } : {}),
+        };
+      } else {
+        const maskFile = form.get("mask");
+        let maskUrl: string | undefined;
+        if (maskFile instanceof File && maskFile.size > 0) {
+          if (maskFile.type !== "image/png" && maskFile.type !== "image/jpeg") throw new ProcessError("蒙版必须使用 PNG 或 JPG 格式。", 415);
+          const maskKey = buildOssImageKey(session.user.id, imageId, "banana-mask.png", ossConfigForProvider.pathPrefix);
+          await uploadOssObject(maskKey, Buffer.from(await maskFile.arrayBuffer()), maskFile.type);
+          maskUrl = await getPublicOssObjectUrl(maskKey);
+        }
+        payload = {
+          prompt,
+          imageUrls: [sourcePublicUrl],
+          resolution: imageSize,
+          aspectRatio: "auto",
+          background: maskUrl ? "auto" : "transparent",
+          outputFormat: "png",
+          ...(maskUrl ? { maskUrl } : {}),
+        };
+      }
+      submissionStarted = true;
+      const submitResponse = await fetch(endpoint, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(120000),
+        cache: "no-store",
+      });
+      const submission = await submitResponse.json().catch(() => null) as { code?: number; message?: string; msg?: string; data?: { taskId?: string } } | null;
+      if (!submitResponse.ok || !submission?.data?.taskId) {
+        const detail = submission?.message || submission?.msg || "BananaAPI 无法创建任务。";
+        if (submitResponse.status === 401 || submitResponse.status === 403) throw new ProcessError("BananaAPI 身份验证失败，请检查后台 API Key。", 502);
+        throw new ProcessError(detail.slice(0, 400), submitResponse.status >= 400 ? submitResponse.status : 502);
+      }
+      const requestId = submission.data.taskId;
       providerAccepted = true;
       await prisma.nanoProcessingTask.upsert({
         where: { userId_localTaskId: { userId: session.user.id, localTaskId: taskId } },
-        create: { userId: session.user.id, localTaskId: taskId, providerTaskId: submission.id, status: submission.status || "processing" },
-        update: { providerTaskId: submission.id, status: submission.status || "processing", error: null },
+        create: { userId: session.user.id, localTaskId: taskId, providerTaskId: requestId, provider: "bananaapi", status: "processing" },
+        update: { providerTaskId: requestId, provider: "bananaapi", status: "processing", error: null },
       });
-    }
-    let resultUrls = (submission?.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
-
-    if (resultUrls.length === 0 && submission?.id) {
-      const requestId = submission.id;
       const deadline = Date.now() + 390000;
       let completed = false;
-
       while (Date.now() < deadline) {
-        await new Promise((resolve) => setTimeout(resolve, 1500));
-        const statusResponse = await fetch(
-          `https://grsaiapi.com/v1/api/result?id=${encodeURIComponent(requestId)}`,
-          {
-            method: "GET",
-            headers: { "Authorization": `Bearer ${apiKey}` },
-            signal: AbortSignal.timeout(15000),
-            cache: "no-store",
-          },
-        );
-
-        if (!statusResponse.ok) {
-          const detail = await statusResponse.text().catch(() => "");
-          console.error("GrsAI Nano Banana 3 status check failed:", statusResponse.status, detail.slice(0, 300));
-          throw new ProcessError("Unable to check Nano Banana 3 processing status. Your point will be refunded.", 502);
-        }
-
-        const status = await statusResponse.json().catch(() => null) as {
-          status?: string;
-          results?: ({ url?: string } | string)[];
-          error?: string | { message?: string };
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const statusResponse = await fetch(`https://api.bananaapi.io/api/v1/nanobanana/record-info?taskId=${encodeURIComponent(requestId)}`, {
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(15000),
+          cache: "no-store",
+        });
+        if (!statusResponse.ok) continue;
+        const statusBody = await statusResponse.json().catch(() => null) as {
+          data?: { successFlag?: number; response?: { resultImageUrl?: string; resultImageUrls?: string[] }; errorMessage?: string; errorCode?: number };
+          msg?: string;
+          message?: string;
         } | null;
-
-        if (status?.status === "succeeded") {
-          resultUrls = (status.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
-          completed = true;
-          await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "succeeded", resultUrlsJson: JSON.stringify(resultUrls), error: null } });
-          break;
+        const taskData = statusBody?.data;
+        if (taskData?.successFlag === 1) {
+          const responseUrls = taskData.response?.resultImageUrls || (taskData.response?.resultImageUrl ? [taskData.response.resultImageUrl] : []);
+          resultUrls = responseUrls.filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
+          completed = resultUrls.length > 0;
+          if (completed) {
+            await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "succeeded", resultUrlsJson: JSON.stringify(resultUrls), error: null } });
+            break;
+          }
         }
-        if (["failed", "error", "cancelled"].includes((status?.status || "").toLowerCase())) {
-          const detail = typeof status?.error === "string" ? status.error : status?.error?.message;
+        if (taskData?.successFlag === 2 || taskData?.successFlag === 3) {
           providerFailed = true;
-          await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "failed", error: typeof detail === "string" ? detail.slice(0, 1000) : status?.status } });
-          console.error("GrsAI Nano Banana 3 job failed:", requestId, detail || status?.status);
-          throw new ProcessError("Nano Banana 3 could not process this image. Your point will be refunded.", 502);
+          const detail = taskData.errorMessage || statusBody?.message || statusBody?.msg || "BananaAPI 处理失败";
+          await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "failed", error: detail.slice(0, 1000) } });
+          throw new ProcessError("BananaAPI 图片处理失败：" + detail.slice(0, 250), 502);
         }
       }
-
       if (!completed) {
         doNotRefundOnTimeout = true;
-        throw new ProcessError("Nano Banana 3 仍在处理中，等待时间较长。为避免重复扣费，本次不会自动退还积分；请稍后查看处理记录或联系管理员核查任务状态。", 504);
+        throw new ProcessError("BananaAPI 任务仍在处理中。为避免重复扣费，本次不会自动退还积分；请稍后查看处理记录。", 504);
       }
+    } else {
+      const imageBuffer = Buffer.from(await file.arrayBuffer());
+      const imageBase64 = imageBuffer.toString("base64");
+      const mimeType = file.type;
+      submissionStarted = true;
+      const submitResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "nano-banana-3",
+          prompt,
+          images: [`data:${mimeType};base64,${imageBase64}`],
+          aspectRatio: "auto",
+          imageSize,
+          replyType: "json",
+        }),
+        signal: AbortSignal.timeout(120000),
+        cache: "no-store",
+      });
+  
+      if (!submitResponse.ok) {
+        const detail = await submitResponse.text().catch(() => "");
+        console.error("GrsAI Nano Banana 3 submission failed:", submitResponse.status, detail.slice(0, 500));
+        if (submitResponse.status === 429) throw new ProcessError("Image service is busy. Please try again shortly.", 429);
+        if (submitResponse.status === 401 || submitResponse.status === 403) throw new ProcessError("GrsAI API authentication failed. Please check the API Key in admin settings.", 502);
+        if (submitResponse.status === 413) throw new ProcessError("The image is too large for the image service.", 413);
+        if (submitResponse.status === 415) throw new ProcessError("GrsAI only accepts JPEG, PNG and WEBP images.", 415);
+        throw new ProcessError("Nano Banana 3 could not start processing. Your point will be refunded.", 502);
+      }
+  
+      const submission = await submitResponse.json().catch(() => null) as {
+        id?: string;
+        status?: string;
+        results?: ({ url?: string } | string)[];
+        error?: string | { message?: string };
+      } | null;
+      if (submission?.id) {
+        providerAccepted = true;
+        await prisma.nanoProcessingTask.upsert({
+          where: { userId_localTaskId: { userId: session.user.id, localTaskId: taskId } },
+          create: { userId: session.user.id, localTaskId: taskId, providerTaskId: submission.id, status: submission.status || "processing" },
+          update: { providerTaskId: submission.id, status: submission.status || "processing", error: null },
+        });
+      }
+      resultUrls = (submission?.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
+  
+      if (resultUrls.length === 0 && submission?.id) {
+        const requestId = submission.id;
+        const deadline = Date.now() + 390000;
+        let completed = false;
+  
+        while (Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          const statusResponse = await fetch(
+            `https://grsaiapi.com/v1/api/result?id=${encodeURIComponent(requestId)}`,
+            {
+              method: "GET",
+              headers: { "Authorization": `Bearer ${apiKey}` },
+              signal: AbortSignal.timeout(15000),
+              cache: "no-store",
+            },
+          );
+  
+          if (!statusResponse.ok) {
+            const detail = await statusResponse.text().catch(() => "");
+            console.error("GrsAI Nano Banana 3 status check failed:", statusResponse.status, detail.slice(0, 300));
+            throw new ProcessError("Unable to check Nano Banana 3 processing status. Your point will be refunded.", 502);
+          }
+  
+          const status = await statusResponse.json().catch(() => null) as {
+            status?: string;
+            results?: ({ url?: string } | string)[];
+            error?: string | { message?: string };
+          } | null;
+  
+          if (status?.status === "succeeded") {
+            resultUrls = (status.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string");
+            completed = true;
+            await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "succeeded", resultUrlsJson: JSON.stringify(resultUrls), error: null } });
+            break;
+          }
+          if (["failed", "error", "cancelled"].includes((status?.status || "").toLowerCase())) {
+            const detail = typeof status?.error === "string" ? status.error : status?.error?.message;
+            providerFailed = true;
+            await prisma.nanoProcessingTask.update({ where: { providerTaskId: requestId }, data: { status: "failed", error: typeof detail === "string" ? detail.slice(0, 1000) : status?.status } });
+            console.error("GrsAI Nano Banana 3 job failed:", requestId, detail || status?.status);
+            throw new ProcessError("Nano Banana 3 could not process this image. Your point will be refunded.", 502);
+          }
+        }
+  
+        if (!completed) {
+          doNotRefundOnTimeout = true;
+          throw new ProcessError("Nano Banana 3 仍在处理中，等待时间较长。为避免重复扣费，本次不会自动退还积分；请稍后查看处理记录或联系管理员核查任务状态。", 504);
+        }
+      }
+  
+  
     }
-
     if (resultUrls.length === 0 || resultUrls.length > 20 || resultUrls.some((url) => !url.startsWith("https://"))) {
       throw new ProcessError("GrsAI returned an invalid or empty image result.", 502);
     }

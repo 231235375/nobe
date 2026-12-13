@@ -29,7 +29,7 @@ export default function SiteHeader() {
           <div className="hidden items-center gap-3 md:flex">
             <LanguageToggle />
             <AnimatedThemeToggler className="hover:cursor-pointer" />
-            {session && <CheckinRewardButton />}
+            <CheckinRewardButton authenticated={!!session} />
             {isPending ? (
               <div className="h-9 w-24 animate-pulse rounded-full bg-muted/50" />
             ) : session ? (
@@ -52,7 +52,7 @@ export default function SiteHeader() {
           </div>
           <div className="flex items-center gap-2 md:hidden">
             {session && <AvatarDropdown session={session} />}
-            {session && <CheckinRewardButton variant="mobile" />}
+            <CheckinRewardButton variant="mobile" authenticated={!!session} />
             <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} surface="home" />
           </div>
         </div>

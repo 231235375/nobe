@@ -4,6 +4,7 @@ import * as React from "react";
 import { LanguageProvider } from "@/components/language-provider";
 import AnnouncementDisplay from "@/components/AnnouncementDisplay";
 import PageTitleManager from "@/components/PageTitleManager";
+import GlobalErrorDialog from "@/components/GlobalErrorDialog";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -17,6 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     >
       <LanguageProvider>
         <PageTitleManager />
+        <GlobalErrorDialog />
         <AnnouncementDisplay />
         {children}
       </LanguageProvider>

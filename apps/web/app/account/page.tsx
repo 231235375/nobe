@@ -1,3 +1,4 @@
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 "use client";
 
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
@@ -40,7 +41,7 @@ export default function AccountPage() {
       setPointsHistory(Array.isArray(data.transactions) ? data.transactions : []);
       setPointsError("");
     } catch (error) {
-      setPointsError(error instanceof Error ? error.message : "无法加载积分记录");
+      showErrorDialog(error instanceof Error ? error.message : "无法加载积分记录");
     }
   }
 
@@ -59,7 +60,7 @@ export default function AccountPage() {
       setCouponMessage(`兑换成功，已增加 ${result.points} 积分。`);
       await loadPoints();
     } catch (error) {
-      setCouponMessage(error instanceof Error ? error.message : "卡券兑换失败");
+      showErrorDialog(error instanceof Error ? error.message : "卡券兑换失败");
     } finally { setCouponBusy(false); }
   }
 
@@ -88,7 +89,7 @@ export default function AccountPage() {
       setProfile(data); setName(data.name); setMessage("昵称已更新");
       await authClient.getSession({ query: { disableCookieCache: true } });
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "保存失败");
+      showErrorDialog(error instanceof Error ? error.message : "保存失败");
     } finally { setBusy(false); }
   }
 
@@ -105,7 +106,7 @@ export default function AccountPage() {
       await authClient.getSession({ query: { disableCookieCache: true } });
       setMessage("头像已更新");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "头像上传失败");
+      showErrorDialog(error instanceof Error ? error.message : "头像上传失败");
     } finally {
       setAvatarBusy(false);
       event.target.value = "";
@@ -123,7 +124,7 @@ export default function AccountPage() {
       setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
       setPasswordMessage("密码修改成功");
     } catch (error) {
-      setPasswordMessage(error instanceof Error ? error.message : "密码修改失败，请检查当前密码");
+      showErrorDialog(error instanceof Error ? error.message : "密码修改失败，请检查当前密码");
     } finally { setPasswordBusy(false); }
   }
 

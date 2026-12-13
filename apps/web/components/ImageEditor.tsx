@@ -1,5 +1,6 @@
-import { showErrorDialog } from "@/components/GlobalErrorDialog";
 "use client";
+
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";

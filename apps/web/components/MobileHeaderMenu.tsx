@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/language-provider";
-import { IconDots, IconX, IconSunMoon, IconChevronDown } from "@tabler/icons-react";
+import { IconDots, IconX, IconSunMoon, IconChevronDown, IconLogout } from "@tabler/icons-react";
 
 type Item = { id: string; label: string; url: string; parentId: string | null };
 type Props = {
@@ -16,7 +18,9 @@ type Props = {
 };
 
 export default function MobileHeaderMenu({ authMode = "authenticated", surface = "home", isAdmin = false, pointsBalance }: Props) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<Item[]>([]);
@@ -87,6 +91,28 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 <span className="font-medium text-muted-foreground">{t("points")}</span>
                 <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">充值</Link></span>
               </div>
+            )}
+            {surface === "app" && authMode === "authenticated" && (
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={async () => {
+                  setSigningOut(true);
+                  try {
+                    await authClient.signOut();
+                    close();
+                    router.push("/signin");
+                    router.refresh();
+                  } catch (error) {
+                    console.error("Sign out failed:", error);
+                    setSigningOut(false);
+                  }
+                }}
+                className="mt-2 flex min-h-11 w-full items-center gap-2 rounded-xl border border-red-200/70 px-3 py-2.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/30"
+              >
+                <IconLogout className="size-4" />
+                {signingOut ? "正在退出…" : "退出登录"}
+              </button>
             )}
             <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
               <div className="min-w-0 flex-1">

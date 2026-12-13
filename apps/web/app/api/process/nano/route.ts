@@ -534,9 +534,9 @@ export async function POST(request: NextRequest) {
     }
     const message = providerAccepted
       ? `${provider === "bananaapi" ? "BananaAPI" : "GrsAI"} 已接收任务，但暂时无法完成结果保存。积分不会自动退还，请稍后查询任务状态。`
-      : error instanceof Error && error.name === "TimeoutError"
-        ? "Image processing timed out. Your point has been refunded."
-        : "Unable to process this image right now. Your point has been refunded.";
+      : ambiguousSubmissionTimeout
+        ? "连接图像服务超时，暂时无法确认服务商是否已接收任务。为避免重复扣费，本次不会自动退还积分，请稍后查看处理记录或联系管理员核查。"
+        : "图片处理暂时失败，本次积分已退还，请稍后重试。";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

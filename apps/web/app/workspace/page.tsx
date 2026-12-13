@@ -449,7 +449,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full max-w-full px-4 sm:px-6 xl:px-8 py-2 md:py-4 border-b bg-background/80 backdrop-blur-md md:[&_*]:font-sans" style={{ zIndex: 100 }}>
+      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-border/70 bg-background/90 px-4 py-2 shadow-sm shadow-black/[0.02] backdrop-blur-xl sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link
@@ -481,10 +481,10 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.09),transparent_55%)] px-4 sm:px-6 md:px-8 py-5 md:py-7">
+      <main className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,hsl(var(--primary)/0.10),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
           {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
-            <div className="flex flex-col items-stretch gap-5 w-full max-w-4xl md:[&_*]:font-sans">
+            <div className="flex w-full max-w-5xl flex-col items-stretch gap-6 rounded-[28px] border border-border/70 bg-card/70 p-4 shadow-sm shadow-black/[0.025] backdrop-blur-sm sm:p-6 md:gap-7 md:p-7 md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
@@ -501,7 +501,7 @@ export default function App() {
                   onClick={() => setSelectedEngine("bria")}
                   aria-pressed={selectedEngine === "bria"}
                   className={cn(
-                    "group relative overflow-hidden rounded-xl border p-4 text-left transition-all duration-300",
+                    "group relative overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 sm:p-6",
                     selectedEngine === "bria"
                       ? "border-primary/50 bg-gradient-to-br from-primary/[0.09] via-card to-card shadow-lg shadow-primary/5 ring-1 ring-primary/20"
                       : "border-border/80 bg-card/75 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg"

@@ -82,7 +82,7 @@ export async function GET() {
     where: { id: "global" },
     create: { id: "global", pointsPerImage: 1, inviterRewardPoints: 10, inviteeRewardPoints: 5 },
     update: {},
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
   return NextResponse.json(settings);
 }
@@ -104,6 +104,11 @@ export async function PUT(request: NextRequest) {
   const nanoApiEnabled = typeof body?.nanoApiEnabled === "boolean" ? body.nanoApiEnabled : true;
   const inviterRewardPoints = Number(body?.inviterRewardPoints);
   const inviteeRewardPoints = Number(body?.inviteeRewardPoints);
+  const dailyCheckinPoints = Number(body?.dailyCheckinPoints ?? 5);
+  const checkin7DayThreshold = Number(body?.checkin7DayThreshold ?? 7);
+  const checkin7DayBonusPoints = Number(body?.checkin7DayBonusPoints ?? 20);
+  const checkin30DayThreshold = Number(body?.checkin30DayThreshold ?? 30);
+  const checkin30DayBonusPoints = Number(body?.checkin30DayBonusPoints ?? 100);
   if (!Number.isSafeInteger(briaPointsCost) || briaPointsCost < 0 || briaPointsCost > 10000 || !Number.isSafeInteger(nanoPointsCost) || nanoPointsCost < 0 || nanoPointsCost > 10000) {
     return NextResponse.json({ error: "各 API 每张图片消耗积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
   }
@@ -114,11 +119,14 @@ export async function PUT(request: NextRequest) {
       !Number.isSafeInteger(inviteeRewardPoints) || inviteeRewardPoints < 0 || inviteeRewardPoints > 10000) {
     return NextResponse.json({ error: "邀请人和受邀人奖励必须是 0 到 10000 之间的整数。" }, { status: 400 });
   }
+  if (!Number.isSafeInteger(dailyCheckinPoints) || dailyCheckinPoints < 0 || dailyCheckinPoints > 10000 || !Number.isSafeInteger(checkin7DayThreshold) || checkin7DayThreshold < 2 || checkin7DayThreshold > 3650 || !Number.isSafeInteger(checkin7DayBonusPoints) || checkin7DayBonusPoints < 0 || checkin7DayBonusPoints > 10000 || !Number.isSafeInteger(checkin30DayThreshold) || checkin30DayThreshold <= checkin7DayThreshold || checkin30DayThreshold > 3650 || !Number.isSafeInteger(checkin30DayBonusPoints) || checkin30DayBonusPoints < 0 || checkin30DayBonusPoints > 10000) {
+    return NextResponse.json({ error: "签到奖励积分须为 0–10000 的整数；连续签到天数须为 2–3650 天，且第二档天数必须大于第一档。" }, { status: 400 });
+  }
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints },
-    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints },
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true },
+    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
+    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
   return NextResponse.json({ success: true, ...settings });
 }

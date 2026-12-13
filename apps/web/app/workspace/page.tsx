@@ -10,6 +10,7 @@ import AvatarDropdown from "@/components/AvatarDropdown";
 import { Button } from "@workspace/ui/components/button";
 import HistoryCard from "@/app/workspace/_components/HistoryCard";
 import FileSelector from "@/app/workspace/_components/FileSelector";
+import NanoMaskEditor from "@/components/NanoMaskEditor";
 import ProcessedImageCard from "@/app/workspace/_components/ProcessedImageCard";
 import LanguageToggle from "@/components/LanguageToggle";
 import MobileHeaderMenu from "@/components/MobileHeaderMenu";
@@ -90,8 +91,13 @@ export default function App() {
   const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
   const [showNanoTimeout, setShowNanoTimeout] = useState(false);
   const [nanoElapsedSeconds, setNanoElapsedSeconds] = useState(0);
-  const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K">("2K");
+  const [nanoImageSize, setNanoImageSize] = useState<"1K" | "2K" | "4K" | "8K">("2K");
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
+  const [nanoProvider, setNanoProvider] = useState<"grsai" | "bananaapi">("grsai");
+  const [nanoLayerSelection, setNanoLayerSelection] = useState<"auto" | "manual">("auto");
+  const [nanoNumLayers, setNanoNumLayers] = useState<"3" | "4" | "5" | "6">("3");
+  const [nanoLayerPrompts, setNanoLayerPrompts] = useState(["背景", "主体人物或产品", "文字与标志", "装饰元素", "前景物件", "其他细节"]);
+  const [nanoMaskFile, setNanoMaskFile] = useState<File | null>(null);
   const [nanoCustomPrompt, setNanoCustomPrompt] = useState("");
   const [isNanoPromptFocused, setIsNanoPromptFocused] = useState(false);
   const [nanoFileCount, setNanoFileCount] = useState(0);
@@ -128,6 +134,7 @@ export default function App() {
       setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
       setNanoDescription(typeof res.data.nanoDescription === "string" ? res.data.nanoDescription : "AI 精细抠图，支持自定义描述词与透明背景。");
+      setNanoProvider(res.data.nanoProvider === "bananaapi" ? "bananaapi" : "grsai");
       setWorkspaceUploadHint(typeof res.data.workspaceUploadHint === "string" ? res.data.workspaceUploadHint : "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(typeof res.data.workspaceIntroText === "string" ? res.data.workspaceIntroText : "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
     } catch (error) {
@@ -228,7 +235,11 @@ export default function App() {
             : "";
           form.append("mode", nanoMode);
           form.append("prompt", nanoCustomPrompt.trim());
-          form.append("imageSize", nanoImageSize);
+          form.append("imageSize", nanoProvider === "grsai" && nanoImageSize === "8K" ? "4K" : nanoImageSize);
+          form.append("layerSelection", nanoLayerSelection);
+          form.append("numLayers", nanoNumLayers);
+          form.append("layerPrompts", JSON.stringify(nanoLayerPrompts.slice(0, Number(nanoNumLayers))));
+          if (nanoProvider === "bananaapi" && nanoMode === "background" && nanoMaskFile) form.append("mask", nanoMaskFile);
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
         const response = await axios.post(endpoint, form, {
@@ -556,7 +567,24 @@ export default function App() {
                         <span className="mt-1 block text-xs text-muted-foreground">将独立元素拆成透明图层</span>
                       </button>
                     </div>
-                    {nanoMode === "layers" && <p className="text-xs leading-relaxed text-muted-foreground">系统会尝试将画面中的独立元素分别输出为透明 PNG。拆分数量由模型判断，复杂画面可能无法完全分离；每次任务按一次调用扣除积分。</p>}
+                    {nanoMode === "layers" && <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
+                    <p className="text-xs leading-relaxed text-muted-foreground">选择 AI 自动拆分，或手动指定图层数量和每层内容。BananaAPI 按实际返回的图层数量计费；Nobe 积分仍按后台设定扣除。</p>
+                    {nanoProvider === "bananaapi" ? <>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => setNanoLayerSelection("auto")} className={cn("rounded-lg border px-3 py-2 text-sm", nanoLayerSelection === "auto" ? "border-primary bg-primary/5" : "bg-background")}>智能模式</button>
+                        <button type="button" onClick={() => setNanoLayerSelection("manual")} className={cn("rounded-lg border px-3 py-2 text-sm", nanoLayerSelection === "manual" ? "border-primary bg-primary/5" : "bg-background")}>手动指定图层</button>
+                      </div>
+                      {nanoLayerSelection === "manual" && <>
+                        <label className="block text-sm font-medium">返回图层数量
+                          <select value={nanoNumLayers} onChange={e=>setNanoNumLayers(e.target.value as "3"|"4"|"5"|"6")} className="mt-1 w-full rounded-lg border bg-background px-3 py-2"><option value="3">3 层</option><option value="4">4 层</option><option value="5">5 层</option><option value="6">6 层</option></select>
+                        </label>
+                        <div className="space-y-2">{nanoLayerPrompts.slice(0,Number(nanoNumLayers)).map((prompt,index)=><label key={index} className="block text-xs font-medium">第 {index+1} 层描述
+                          <input value={prompt} maxLength={500} onChange={e=>setNanoLayerPrompts(current=>current.map((item,i)=>i===index?e.target.value:item))} placeholder={index===0?"背景层":`描述第 ${index+1} 层需要保留的内容`} className="mt-1 w-full rounded-lg border bg-background px-3 py-2 text-sm"/>
+                        </label>)}</div>
+                      </>}
+                    </> : <p className="text-xs text-amber-600">当前使用 GrsAI。智能拆分可用；手动图层数量与逐层描述需要切换到 BananaAPI。</p>}
+                  </div>}
+                  {nanoProvider === "bananaapi" && nanoMode === "background" && <NanoMaskEditor sourceFile={nanoFileCount > 0 ? filesListRef.current[0] || null : null} onMaskChange={setNanoMaskFile} />}
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="nano-custom-prompt" className="text-sm font-medium">描述词（选填）</label>
@@ -588,6 +616,7 @@ export default function App() {
                       <option value="1K">1K · 标准</option>
                       <option value="2K">2K · 高清</option>
                       <option value="4K">4K · 超高清</option>
+                      {nanoProvider === "bananaapi" && <option value="8K">8K · 极致超高清</option>}
                     </select>
                     <p className="text-xs text-muted-foreground">可根据图片用途选择输出尺寸，尺寸越高通常处理成本和耗时也越高。</p>
                   </div>
@@ -628,7 +657,7 @@ export default function App() {
                       type="button"
                       className="w-full sm:w-auto sm:min-w-40 sm:self-end"
                       disabled={nanoFileCount === 0 || isProcessing || isUploading}
-                      onClick={() => setState("processing")}
+                      onClick={() => { if (nanoMaskFile && nanoFileCount !== 1) { setProcessingError("使用蒙版编辑时，请一次只上传一张图片。"); setState("error"); return; } setState("processing"); }}
                     >
                       {isProcessing || isUploading ? (
                         <>

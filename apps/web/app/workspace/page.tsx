@@ -77,6 +77,7 @@ export default function App() {
   const [pointsBalance, setPointsBalance] = useState(0);
   const [briaPointsCost, setBriaPointsCost] = useState(1);
   const [nanoPointsCost, setNanoPointsCost] = useState(1);
+  const [nanoSizePointsCosts, setNanoSizePointsCosts] = useState<Record<"1K" | "2K" | "4K" | "8K", number>>({ "1K": 1, "2K": 1, "4K": 1, "8K": 1 });
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
@@ -125,6 +126,8 @@ export default function App() {
       setPointsBalance(balance);
       setBriaPointsCost(Math.max(0, Number(res.data.briaPointsCost ?? res.data.pointsPerImage ?? 1)));
       setNanoPointsCost(Math.max(0, Number(res.data.nanoPointsCost ?? 1)));
+      const sizeCosts = res.data.nanoSizePointsCosts || {};
+      setNanoSizePointsCosts({ "1K": Math.max(0, Number(sizeCosts["1K"] ?? res.data.nanoPointsCost ?? 1)), "2K": Math.max(0, Number(sizeCosts["2K"] ?? res.data.nanoPointsCost ?? 1)), "4K": Math.max(0, Number(sizeCosts["4K"] ?? res.data.nanoPointsCost ?? 1)), "8K": Math.max(0, Number(sizeCosts["8K"] ?? res.data.nanoPointsCost ?? 1)) });
       const briaEnabled = res.data.briaApiEnabled !== false;
       const nanoEnabled = res.data.nanoApiEnabled !== false;
       setBriaApiEnabled(briaEnabled);
@@ -508,7 +511,7 @@ export default function App() {
                     <div>
                       <div className="flex items-center gap-2 text-base font-semibold"><span className="flex size-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-500"><IconSparkles size={19} /></span>{nanoDisplayName}</div>
                       <p className="mt-1 text-sm text-muted-foreground">{nanoDescription}</p>
-                      <p className="mt-2 text-xs font-medium text-primary">每次处理消耗 {nanoPointsCost} 积分</p>
+                      <p className="mt-2 text-xs font-medium text-primary">当前尺寸 {nanoImageSize} · 消耗 {nanoSizePointsCosts[nanoImageSize]} 积分</p>
                     </div>
                     <span className={cn("mt-1 size-4 rounded-full border flex items-center justify-center", selectedEngine === "nano" ? "border-foreground" : "border-muted-foreground/50")}>
                       {selectedEngine === "nano" && <span className="size-2 rounded-full bg-foreground" />}
@@ -610,15 +613,15 @@ export default function App() {
                     <select
                       id="nano-image-size"
                       value={nanoImageSize}
-                      onChange={(event) => setNanoImageSize(event.target.value as "1K" | "2K" | "4K")}
+                      onChange={(event) => setNanoImageSize(event.target.value as "1K" | "2K" | "4K" | "8K")}
                       className="w-full rounded-xl border bg-background px-3 py-2.5 text-sm outline-none transition focus:border-foreground/50 focus:ring-2 focus:ring-foreground/10"
                     >
-                      <option value="1K">1K · 标准</option>
-                      <option value="2K">2K · 高清</option>
-                      <option value="4K">4K · 超高清</option>
-                      {nanoProvider === "bananaapi" && <option value="8K">8K · 极致超高清</option>}
+                      <option value="1K">1K · 标准（{nanoSizePointsCosts["1K"]} 积分）</option>
+                      <option value="2K">2K · 高清（{nanoSizePointsCosts["2K"]} 积分）</option>
+                      <option value="4K">4K · 超高清（{nanoSizePointsCosts["4K"]} 积分）</option>
+                      {nanoProvider === "bananaapi" && <option value="8K">8K · 极致超高清（{nanoSizePointsCosts["8K"]} 积分）</option>}
                     </select>
-                    <p className="text-xs text-muted-foreground">可根据图片用途选择输出尺寸，尺寸越高通常处理成本和耗时也越高。</p>
+                    <p className="text-xs text-muted-foreground">下拉选项已显示对应积分，提交时按所选尺寸扣除。</p>
                   </div>
 
                   {nanoMode === "background" && <div className="space-y-3">

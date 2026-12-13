@@ -124,6 +124,5 @@ export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
       </div>
     </div>
     <canvas ref={maskCanvasRef} className="hidden" />
-    <p className="text-xs text-muted-foreground">{ready ? "蒙版已就绪，提交时会安全上传并使用 BananaAPI 原生局部重绘。" : "正在载入图片…"}</p>
   </div>;
 }

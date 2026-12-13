@@ -29,6 +29,7 @@ import {
   IconTrash,
   IconPlus,
   IconSparkles,
+  IconPhoto,
   IconCpu,
   IconShieldCheck,
 } from "@tabler/icons-react";

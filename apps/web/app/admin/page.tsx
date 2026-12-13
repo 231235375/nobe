@@ -48,6 +48,10 @@ export default function AdminPage() {
   const [checkin30DayThreshold, setCheckin30DayThreshold] = useState("30");
   const [checkin30DayBonusPoints, setCheckin30DayBonusPoints] = useState("100");
   const [pointsSettingsBusy, setPointsSettingsBusy] = useState(false);
+  const [briaPointsBusy, setBriaPointsBusy] = useState(false);
+  const [nanoPointsBusy, setNanoPointsBusy] = useState(false);
+  const [briaPointsMessage, setBriaPointsMessage] = useState("");
+  const [nanoPointsMessage, setNanoPointsMessage] = useState("");
   const [pointsSettingsMessage, setPointsSettingsMessage] = useState("");
   const [inviteSettingsBusy, setInviteSettingsBusy] = useState(false);
   const [inviteSettingsMessage, setInviteSettingsMessage] = useState("");
@@ -545,15 +549,26 @@ export default function AdminPage() {
     finally { setPointsSettingsBusy(false); }
   }
 
-  async function savePointsSettings(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setPointsSettingsBusy(true); setPointsSettingsMessage("");
+  async function saveBriaPointsSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBriaPointsBusy(true); setBriaPointsMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost), nano1KPointsCost: Number(nano1KPointsCost), nano2KPointsCost: Number(nano2KPointsCost), nano4KPointsCost: Number(nano4KPointsCost), nano8KPointsCost: Number(nano8KPointsCost) }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaPointsCost: Number(briaPointsCost) }) });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "API 积分规则保存失败");
-      setPointsSettingsMessage("Bria 与 Nano 各输出尺寸积分已单独保存。");
-    } catch (error) { setPointsSettingsMessage(error instanceof Error ? error.message : "API 积分规则保存失败"); }
-    finally { setPointsSettingsBusy(false); }
+      if (!response.ok) throw new Error(result.error || "Bria 积分保存失败");
+      setBriaPointsMessage("Bria 积分已单独保存。");
+    } catch (error) { setBriaPointsMessage(error instanceof Error ? error.message : "Bria 积分保存失败"); }
+    finally { setBriaPointsBusy(false); }
+  }
+
+  async function saveNanoPointsSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setNanoPointsBusy(true); setNanoPointsMessage("");
+    try {
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nano1KPointsCost: Number(nano1KPointsCost), nano2KPointsCost: Number(nano2KPointsCost), nano4KPointsCost: Number(nano4KPointsCost), nano8KPointsCost: Number(nano8KPointsCost) }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nano Banana 3 积分保存失败");
+      setNanoPointsMessage("Nano Banana 3 各输出尺寸积分已单独保存。");
+    } catch (error) { setNanoPointsMessage(error instanceof Error ? error.message : "Nano Banana 3 积分保存失败"); }
+    finally { setNanoPointsBusy(false); }
   }
 
   async function saveInviteSettings(event: FormEvent<HTMLFormElement>) {
@@ -796,21 +811,27 @@ export default function AdminPage() {
           <div className={panel}>
             <h2 className="font-semibold">API 独立积分规则</h2>
             <p className="mt-1 text-sm text-muted-foreground">分别设置每个图像处理 API 每成功处理一张图片所消耗的积分。设置为 0 表示免费；修改后对新任务生效。</p>
-            <form onSubmit={savePointsSettings} className="mt-4 flex max-w-3xl flex-wrap items-end gap-3">
-              <label className="min-w-48 flex-1 text-sm">Bria RMBG 3.0 · 每张图片<input required type="number" min="0" max="10000" step="1" value={briaPointsCost} onChange={e=>setBriaPointsCost(e.target.value)} className={field}/></label>
-              <div className="w-full rounded-xl border bg-muted/20 p-3">
+            <div className="mt-4 grid max-w-4xl gap-4 lg:grid-cols-2">
+              <form onSubmit={saveBriaPointsSettings} className="flex flex-col items-stretch gap-3 rounded-xl border p-4">
+                <h3 className="text-sm font-semibold">Bria RMBG 3.0</h3>
+                <label className="text-sm">每张图片消耗积分<input required type="number" min="0" max="10000" step="1" value={briaPointsCost} onChange={e=>setBriaPointsCost(e.target.value)} className={field}/></label>
+                <button disabled={briaPointsBusy} className="self-start rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{briaPointsBusy?"保存中…":"保存 Bria 积分"}</button>
+                {briaPointsMessage&&<p role="status" className="text-sm">{briaPointsMessage}</p>}
+              </form>
+              <form onSubmit={saveNanoPointsSettings} className="flex flex-col items-stretch gap-3 rounded-xl border p-4">
                 <h3 className="text-sm font-semibold">Nano Banana 3 · 输出尺寸积分</h3>
-                <p className="mt-1 text-xs text-muted-foreground">1K、2K、4K、8K 分别设置积分。用户选择尺寸时会显示对应价格，提交任务时按所选尺寸扣除。</p>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <p className="text-xs text-muted-foreground">1K、2K、4K、8K 分别设置积分，按用户选择的尺寸扣除。</p>
+                <div className="grid gap-3 sm:grid-cols-2">
                   <label className="text-sm">1K · 标准<input required type="number" min="0" max="10000" step="1" value={nano1KPointsCost} onChange={e=>setNano1KPointsCost(e.target.value)} className={field}/></label>
                   <label className="text-sm">2K · 高清<input required type="number" min="0" max="10000" step="1" value={nano2KPointsCost} onChange={e=>setNano2KPointsCost(e.target.value)} className={field}/></label>
                   <label className="text-sm">4K · 超高清<input required type="number" min="0" max="10000" step="1" value={nano4KPointsCost} onChange={e=>setNano4KPointsCost(e.target.value)} className={field}/></label>
                   <label className="text-sm">8K · 极致超高清<input required type="number" min="0" max="10000" step="1" value={nano8KPointsCost} onChange={e=>setNano8KPointsCost(e.target.value)} className={field}/></label>
                 </div>
-              </div>
-              <button disabled={pointsSettingsBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{pointsSettingsBusy?"保存中…":"保存 API 积分设置"}</button>
-            </form>
-            {pointsSettingsMessage&&<p role="status" className="mt-3 text-sm">{pointsSettingsMessage}</p>}
+                <button disabled={nanoPointsBusy} className="self-start rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{nanoPointsBusy?"保存中…":"保存 Nano Banana 3 积分"}</button>
+                {nanoPointsMessage&&<p role="status" className="text-sm">{nanoPointsMessage}</p>}
+              </form>
+            </div>
+
           </div>
           <div className={panel}>
             <h2 className="font-semibold">好友邀请奖励积分</h2>

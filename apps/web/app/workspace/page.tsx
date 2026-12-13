@@ -455,7 +455,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100 bg-white/90 px-4 py-2 shadow-[0_8px_30px_-24px_rgba(25,118,210,.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#0b1b2b]/90 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
+      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100/80 bg-white/95 px-4 py-2.5 shadow-[0_10px_35px_-28px_rgba(25,118,210,.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link
@@ -487,8 +487,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f5faff] dark:bg-[#071321]">
-        <aside className="flex w-16 shrink-0 flex-col items-center gap-3 border-r border-sky-100 bg-white/85 px-2 py-5 shadow-[8px_0_30px_-28px_rgba(25,118,210,.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b] sm:w-56 sm:items-stretch sm:px-3">
+      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f3f8fe] dark:bg-[#071321]">
+        <aside className="sticky top-[68px] flex h-[calc(100vh-68px)] w-[68px] shrink-0 flex-col items-center gap-3 border-r border-sky-100/80 bg-white px-2 py-6 shadow-[10px_0_35px_-32px_rgba(25,118,210,.45)] dark:border-white/10 dark:bg-[#0b1b2b] sm:w-60 sm:items-stretch sm:px-4">
           <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-gradient-to-r from-[#e8f4ff] to-[#f0edff] text-[#176db9] shadow-sm dark:from-sky-400/15 dark:to-violet-400/10 dark:text-sky-300" : "text-muted-foreground hover:bg-sky-50 hover:text-[#176db9] dark:hover:bg-white/5")} aria-current={!activeWorkspaceView ? "page" : undefined}>
             <IconSparkles size={20} /><span className="hidden sm:inline">工作台首页</span>
           </button>
@@ -498,17 +498,58 @@ export default function App() {
         </aside>
         <div className="min-w-0 flex-1 overflow-x-hidden">
         {!activeWorkspaceView ? (
-          <div className="min-h-[calc(100vh-70px)] w-full bg-[radial-gradient(ellipse_at_75%_0%,rgba(56,166,245,.12),transparent_42%)] px-5 py-10 sm:px-10">
-            <div className="mx-auto max-w-5xl">
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{workspaceUploadHint}</h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{workspaceIntroText}</p>
+          <div className="min-h-[calc(100vh-70px)] w-full bg-[radial-gradient(ellipse_at_75%_0%,rgba(56,166,245,.16),transparent_42%)] px-4 py-7 sm:px-8 sm:py-10">
+            <div className="mx-auto max-w-6xl space-y-8">
+              <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-[#0e5ea8] via-[#1976d2] to-[#6b78dc] px-6 py-8 text-white shadow-[0_28px_80px_-36px_rgba(25,118,210,.55)] sm:px-9 sm:py-10">
+                <div className="pointer-events-none absolute -right-16 -top-24 size-72 rounded-full border-[36px] border-white/10" />
+                <div className="pointer-events-none absolute -bottom-28 right-1/4 size-64 rounded-full bg-violet-300/20 blur-3xl" />
+                <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-2xl">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[.18em]"><IconSparkles size={14}/> NOBE CREATIVE STUDIO</span>
+                    <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-4xl">{workspaceUploadHint}</h1>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/80">{workspaceIntroText}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur">
+                    <span className="grid size-10 place-items-center rounded-xl bg-white/15"><IconSparkles size={20}/></span>
+                    <div><p className="text-xs text-white/70">当前可用积分</p><p className="text-2xl font-bold tabular-nums">{pointsBalance.toLocaleString()}</p></div>
+                    <Link href="/recharge" className="ml-2 rounded-xl bg-white px-3 py-2 text-xs font-bold text-[#176db9] transition hover:bg-sky-50">充值</Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div><p className="text-xs font-bold uppercase tracking-[.18em] text-sky-600">START CREATING</p><h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">选择你的创作工具</h2><p className="mt-1 text-sm text-muted-foreground">选择 AI 引擎，进入专属图像处理工作区。</p></div>
+                <div className="rounded-xl border border-sky-100 bg-white px-4 py-2 text-sm text-slate-600 shadow-sm dark:border-white/10 dark:bg-[#102235] dark:text-slate-300"><span className="font-semibold text-slate-900 dark:text-white">{history.length}</span> 张历史处理图片</div>
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-2">
+                {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group relative overflow-hidden rounded-[26px] border border-sky-100 bg-white p-6 text-left shadow-[0_18px_55px_-38px_rgba(25,118,210,.3)] transition duration-300 hover:-translate-y-1 hover:border-sky-300 hover:shadow-[0_28px_65px_-38px_rgba(25,118,210,.42)] dark:border-white/10 dark:bg-[#102235] sm:p-8">
+                  <div className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-sky-100/80 blur-2xl transition group-hover:bg-sky-200/80 dark:bg-sky-400/10"/>
+                  <div className="relative flex items-start justify-between gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"><IconCpu size={27}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">已启用</span></div>
+                  <div className="relative mt-6"><h3 className="text-xl font-bold text-slate-900 dark:text-white">{briaDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{briaDescription}</p></div>
+                  <div className="relative mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-sky-700 dark:text-sky-300">每次处理 {briaPointsCost} 积分</span><span className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-sky-500/20">开始抠图 <IconPhoto size={17}/></span></div>
+                </button>}
+                {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group relative overflow-hidden rounded-[26px] border border-violet-100 bg-white p-6 text-left shadow-[0_18px_55px_-38px_rgba(115,91,190,.25)] transition duration-300 hover:-translate-y-1 hover:border-violet-300 hover:shadow-[0_28px_65px_-38px_rgba(115,91,190,.38)] dark:border-white/10 dark:bg-[#102235] sm:p-8">
+                  <div className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-violet-100/80 blur-2xl transition group-hover:bg-violet-200/80 dark:bg-violet-400/10"/>
+                  <div className="relative flex items-start justify-between gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300"><IconSparkles size={27}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">已启用</span></div>
+                  <div className="relative mt-6"><h3 className="text-xl font-bold text-slate-900 dark:text-white">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">{nanoDescription}</p></div>
+                  <div className="relative mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-violet-700 dark:text-violet-300">支持智能抠图 · 图层拆分</span><span className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-500/20">开始创作 <IconSparkles size={17}/></span></div>
+                </button>}
+                {!briaApiEnabled && !nanoApiEnabled && <div className="col-span-full rounded-2xl border border-dashed border-sky-200 bg-white/70 p-10 text-center text-sm text-muted-foreground dark:border-white/10 dark:bg-white/[0.03]">当前暂无开放的图像处理 API，请稍后再来。</div>}
+              </div>
+
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="rounded-2xl border border-sky-100 bg-white/80 p-5 dark:border-white/10 dark:bg-[#102235]"><p className="text-xs font-semibold text-slate-500">工作流程</p><p className="mt-2 font-semibold text-slate-900 dark:text-white">上传图片</p><p className="mt-1 text-sm text-muted-foreground">支持常见图片格式，快速添加创作素材。</p></div>
+                <div className="rounded-2xl border border-sky-100 bg-white/80 p-5 dark:border-white/10 dark:bg-[#102235]"><p className="text-xs font-semibold text-slate-500">AI 智能处理</p><p className="mt-2 font-semibold text-slate-900 dark:text-white">精细识别主体</p><p className="mt-1 text-sm text-muted-foreground">按所选引擎完成抠图、细节优化或图层拆分。</p></div>
+                <div className="rounded-2xl border border-sky-100 bg-white/80 p-5 dark:border-white/10 dark:bg-[#102235]"><p className="text-xs font-semibold text-slate-500">结果管理</p><p className="mt-2 font-semibold text-slate-900 dark:text-white">保存与下载</p><p className="mt-1 text-sm text-muted-foreground">处理完成后可下载结果，也可在历史记录中管理。</p></div>
+              </div>
             </div>
           </div>
         ) : (
-        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,166,245,.13),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
+        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,166,245,.16),transparent_48%)] px-3 py-5 sm:px-6 md:px-8 md:py-9">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
           {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
-            <div className="flex w-full max-w-5xl flex-col items-stretch gap-6 rounded-[30px] border border-white bg-white/90 p-4 shadow-[0_24px_80px_-45px_rgba(25,118,210,.32)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102235]/90 sm:p-6 md:gap-7 md:p-7 md:[&_*]:font-sans">
+            <div className="flex w-full max-w-6xl flex-col items-stretch gap-7 rounded-[28px] border border-white/90 bg-white p-4 shadow-[0_28px_90px_-48px_rgba(25,118,210,.38)] ring-1 ring-sky-100/70 sm:p-6 md:gap-8 md:p-8 dark:border-white/10 dark:bg-[#102235] dark:ring-white/10 md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
@@ -590,7 +631,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
               ) : nanoApiEnabled && !isProcessing ? (
-                <div className="w-full rounded-xl border border-primary/15 bg-card/80 p-4 shadow-lg shadow-primary/[0.03] backdrop-blur sm:p-5 space-y-4">
+                <div className="w-full rounded-[24px] border border-sky-100 bg-white p-5 shadow-[0_18px_55px_-38px_rgba(25,118,210,.28)] sm:p-7 space-y-5 dark:border-white/10 dark:bg-[#102235]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
@@ -858,7 +899,7 @@ export default function App() {
           {state === "error" && null}
         </section>
 
-        <section className="mt-10 flex w-full max-w-5xl flex-col items-center border-t border-border/70 py-6 sm:mt-12 sm:py-8">
+        <section className="mt-12 flex w-full max-w-6xl flex-col items-center border-t border-sky-100/80 py-7 sm:mt-14 sm:py-9 dark:border-white/10">
           <div className="mb-4 flex w-full items-center justify-between gap-4">
             <div className="flex items-center gap-1.5">
               <IconHistory className="size-5 text-primary" />

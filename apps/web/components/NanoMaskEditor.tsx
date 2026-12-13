@@ -69,12 +69,10 @@ export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
     m.lineWidth = brushSize;
     m.lineCap = "round";
     m.lineJoin = "round";
-    if (drawingRef.current) {
-      const last = (preview as HTMLCanvasElement & { __lastPoint?: {x:number;y:number} }).__lastPoint;
-      if (last) {
+    const last = (preview as HTMLCanvasElement & { __lastPoint?: {x:number;y:number} }).__lastPoint;
+    if (drawingRef.current && last) {
         p.beginPath(); p.moveTo(last.x, last.y); p.lineTo(pos.x, pos.y); p.stroke();
         m.beginPath(); m.moveTo(last.x, last.y); m.lineTo(pos.x, pos.y); m.stroke();
-      }
     } else {
       p.beginPath(); p.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2); p.fillStyle = "rgba(255,255,255,.72)"; p.fill();
       m.beginPath(); m.arc(pos.x, pos.y, brushSize / 2, 0, Math.PI * 2); m.fillStyle = color; m.fill();

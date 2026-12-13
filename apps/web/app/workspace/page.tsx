@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import Link from "next/link";
+import { showErrorDialog } from "@/components/GlobalErrorDialog";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -196,6 +197,13 @@ export default function App() {
       setIsDeletingAll(false);
     }
   };
+
+  useEffect(() => {
+    if (state !== "error") return;
+    showErrorDialog(processingError || t("errorTitle"));
+    setProcessingState(null);
+    setState("idle");
+  }, [state, processingError, t]);
 
   useLayoutEffect(() => {
     const scrollPosition = state === "error"
@@ -824,23 +832,7 @@ export default function App() {
             </div>
           )}
 
-          {state === "error" && (
-            <div className="flex flex-col items-center gap-4">
-              <IconAlertOctagon className="size-10 text-red-600" />
-              <p className="text-lg font-medium">
-                {processingError || t("errorTitle")}
-              </p>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  setProcessingState(null);
-                  setState("idle");
-                }}
-              >
-                {t("tryAgain")}
-              </Button>
-            </div>
-          )}
+          {state === "error" && null}
         </section>
 
         <section className="mt-10 flex w-full max-w-5xl flex-col items-center border-t border-border/70 py-6 sm:mt-12 sm:py-8">

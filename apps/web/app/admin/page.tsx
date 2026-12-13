@@ -77,6 +77,11 @@ export default function AdminPage() {
   const [grsaiSource, setGrsaiSource] = useState<"admin" | "environment" | "none">("none");
   const [grsaiBusy, setGrsaiBusy] = useState(false);
   const [grsaiMessage, setGrsaiMessage] = useState("");
+  const [bananaApiKey, setBananaApiKey] = useState("");
+  const [bananaApiConfigured, setBananaApiConfigured] = useState(false);
+  const [nanoProvider, setNanoProvider] = useState<"grsai" | "bananaapi">("grsai");
+  const [bananaApiBusy, setBananaApiBusy] = useState(false);
+  const [bananaApiMessage, setBananaApiMessage] = useState("");
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
@@ -295,7 +300,8 @@ export default function AdminPage() {
       if (!response.ok) throw new Error(result.error || "API 配置读取失败");
       setBriaConfigured(!!result.configured);
       setBriaSource(result.source || "none");
-      const grsaiResponse = await fetch("/api/admin/grsai", { cache: "no-store" });
+      const grsaiResponse = await loadNanoProviderSettings();
+      fetch("/api/admin/grsai", { cache: "no-store" });
       const grsaiResult = await grsaiResponse.json();
       if (!grsaiResponse.ok) throw new Error(grsaiResult.error || "GrsAI 配置读取失败");
       setGrsaiConfigured(!!grsaiResult.configured);
@@ -333,6 +339,42 @@ export default function AdminPage() {
       setApiDisplayMessage("API 显示及启用状态已保存，工作台将立即更新。");
     } catch (error) { setApiDisplayMessage(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setApiDisplayBusy(false); }
+  }
+
+  async function loadNanoProviderSettings() {
+    try {
+      const response = await fetch("/api/admin/bananaapi", { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Nano Banana 3 服务商配置读取失败");
+      setNanoProvider(result.provider === "bananaapi" ? "bananaapi" : "grsai");
+      setBananaApiConfigured(!!result.configured);
+    } catch (error) { setBananaApiMessage(error instanceof Error ? error.message : "配置读取失败"); }
+  }
+
+  async function saveNanoProvider(provider: "grsai" | "bananaapi") {
+    setBananaApiBusy(true); setBananaApiMessage("");
+    try {
+      const response = await fetch("/api/admin/bananaapi", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "服务商切换失败");
+      setNanoProvider(provider);
+      setBananaApiMessage(provider === "grsai" ? "已切换为 GrsAI，原有接口保持不变。" : "已切换为 BananaAPI。");
+    } catch (error) { setBananaApiMessage(error instanceof Error ? error.message : "切换失败"); }
+    finally { setBananaApiBusy(false); }
+  }
+
+  async function saveBananaApiKey(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!bananaApiKey.trim()) { setBananaApiMessage("请先输入 BananaAPI Key。"); return; }
+    setBananaApiBusy(true); setBananaApiMessage("");
+    try {
+      const response = await fetch("/api/admin/bananaapi", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: bananaApiKey }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "保存 BananaAPI Key 失败");
+      setBananaApiKey(""); setBananaApiConfigured(true);
+      setBananaApiMessage("BananaAPI Key 已加密保存。");
+    } catch (error) { setBananaApiMessage(error instanceof Error ? error.message : "保存失败"); }
+    finally { setBananaApiBusy(false); }
   }
 
   async function saveGrsaiKey(event: FormEvent<HTMLFormElement>) {
@@ -910,6 +952,25 @@ export default function AdminPage() {
               </div>
             </form>
             {briaMessage && <p role="status" className="mt-4 text-sm">{briaMessage}</p>}
+          </div>
+          <div className={panel}>
+            <h2 className="font-semibold">Nano Banana 3 服务商切换</h2>
+            <p className="mt-1 text-sm text-muted-foreground">保留 GrsAI 原接口，新增 BananaAPI。切换只影响新提交的任务，历史任务仍按原服务商查询。</p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" disabled={bananaApiBusy} onClick={() => saveNanoProvider("grsai")} className={`rounded-xl border p-4 text-left transition ${nanoProvider === "grsai" ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "hover:bg-muted/40"}`}>
+                <span className="block font-semibold">GrsAI</span><span className="mt-1 block text-xs text-muted-foreground">现有接口，保持原配置与任务查询方式</span><span className="mt-2 inline-block text-xs font-medium">{nanoProvider === "grsai" ? "当前启用" : "点击切换"}</span>
+              </button>
+              <button type="button" disabled={bananaApiBusy || !bananaApiConfigured} onClick={() => saveNanoProvider("bananaapi")} className={`rounded-xl border p-4 text-left transition ${nanoProvider === "bananaapi" ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "hover:bg-muted/40"} ${!bananaApiConfigured ? "opacity-60" : ""}`}>
+                <span className="block font-semibold">BananaAPI</span><span className="mt-1 block text-xs text-muted-foreground">支持原生蒙版、图层拆分和透明 PNG</span><span className="mt-2 inline-block text-xs font-medium">{nanoProvider === "bananaapi" ? "当前启用" : bananaApiConfigured ? "点击切换" : "请先配置 API Key"}</span>
+              </button>
+            </div>
+            <form onSubmit={saveBananaApiKey} className="mt-5 grid max-w-2xl gap-3 border-t pt-5">
+              <label className="text-sm font-medium">BananaAPI Key
+                <input type="password" autoComplete="new-password" value={bananaApiKey} onChange={e=>setBananaApiKey(e.target.value)} placeholder={bananaApiConfigured ? "已配置。如需更换，请输入新的 Key" : "请粘贴 BananaAPI Bearer Key"} maxLength={500} className={field}/>
+              </label>
+              <div className="flex items-center gap-3"><button type="submit" disabled={bananaApiBusy || !bananaApiKey.trim()} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{bananaApiBusy ? "保存中…" : "保存 / 更新 BananaAPI Key"}</button><span className={`text-xs ${bananaApiConfigured ? "text-emerald-600" : "text-amber-600"}`}>{bananaApiConfigured ? "已配置" : "尚未配置"}</span></div>
+            </form>
+            {bananaApiMessage && <p role="status" className="mt-3 text-sm">{bananaApiMessage}</p>}
           </div>
           <div className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-3">

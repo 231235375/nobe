@@ -133,10 +133,14 @@ export async function getPublicOssObjectUrl(key: string) {
     const domain = config.customDomain.trim().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
     return "https://" + domain + "/" + encodedKey;
   }
-  const endpointText = config.endpoint!.trim().replace(/^https?:\\/\\//, "").replace(/\\/$/, "");
-  const endpoint = new URL("https://" + endpointText);
-  const host = endpoint.hostname.startsWith(config.bucket + ".") ? endpoint.hostname : config.bucket + "." + endpoint.hostname;
-  return "https://" + host + (endpoint.port ? ":" + endpoint.port : "") + "/" + encodedKey;
+  const signed = objectUrl(config, key);
+  const expires = Math.floor(Date.now() / 1000) + 3600;
+  const secret = decryptSecret(config.accessKeySecretEncrypted!);
+  const signature = createHmac("sha1", secret).update(["GET", "", "", String(expires), signed.resource].join("\n")).digest("base64");
+  signed.url.searchParams.set("OSSAccessKeyId", config.accessKeyId!);
+  signed.url.searchParams.set("Expires", String(expires));
+  signed.url.searchParams.set("Signature", signature);
+  return signed.url.toString();
 }
 
 export function buildOssImageKey(userId: string, imageId: string, suffix: string, pathPrefix = "nobe") {

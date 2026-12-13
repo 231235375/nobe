@@ -14,6 +14,7 @@ export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
   const [brushSize, setBrushSize] = useState(36);
   const [tool, setTool] = useState<"paint" | "erase">("paint");
   const [ready, setReady] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     setReady(false);
@@ -113,16 +114,26 @@ export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
       <div className="flex gap-2">
         <button type="button" onClick={() => setTool("paint")} className={`rounded-lg border px-3 py-1.5 text-xs ${tool === "paint" ? "border-primary bg-primary/10" : "bg-background"}`}>画笔</button>
         <button type="button" onClick={() => setTool("erase")} className={`rounded-lg border px-3 py-1.5 text-xs ${tool === "erase" ? "border-primary bg-primary/10" : "bg-background"}`}>橡皮擦</button>
-        <button type="button" onClick={reset} className="rounded-lg border bg-background px-3 py-1.5 text-xs">清空</button>
+        <button type="button" onClick={() => setConfirmClear(true)} className="rounded-lg border bg-background px-3 py-1.5 text-xs">清空</button>
       </div>
     </div>
     <label className="flex items-center gap-3 text-xs text-muted-foreground">笔刷大小 <input type="range" min="4" max="180" value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="flex-1" /> <span className="w-8 text-right tabular-nums">{brushSize}</span></label>
     <div className="overflow-auto rounded-lg border bg-[linear-gradient(45deg,#ddd_25%,transparent_25%),linear-gradient(-45deg,#ddd_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#ddd_75%),linear-gradient(-45deg,transparent_75%,#ddd_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0]">
       <div className="relative mx-auto w-fit max-w-full">
         <canvas ref={imageCanvasRef} className="block max-h-[360px] max-w-full object-contain" />
-        <canvas ref={overlayCanvasRef} onPointerDown={e => { if (!ready) return; drawingRef.current = true; e.currentTarget.setPointerCapture(e.pointerId); draw(e); }} onPointerMove={e => { if (drawingRef.current) draw(e); }} onPointerUp={finish} onPointerCancel={finish} className="absolute inset-0 block h-full w-full touch-none" />
+        <canvas ref={overlayCanvasRef} onPointerDown={e => { if (!ready) return; drawingRef.current = true; e.currentTarget.setPointerCapture(e.pointerId); draw(e); }} onPointerMove={e => { if (drawingRef.current) draw(e); }} onPointerUp={finish} onPointerCancel={finish} style={{ cursor: tool === "paint" ? "url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M5 23 20 8l5 5L10 28H5z' fill='%23f5c542' stroke='%23111' stroke-width='1.8'/%3E%3Cpath d='m18 10 5 5M5 23l5 5' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E") 5 27, crosshair" : "url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='m4 18 11-12a3 3 0 0 1 4 0l9 9a3 3 0 0 1 0 4l-8 8H11z' fill='%23f4a7b9' stroke='%23111' stroke-width='1.8'/%3E%3Cpath d='m11 25 12-12' stroke='%23111' stroke-width='1.8'/%3E%3C/svg%3E") 8 24, crosshair" }} className="absolute inset-0 block h-full w-full touch-none" />
       </div>
     </div>
     <canvas ref={maskCanvasRef} className="hidden" />
+    {confirmClear && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setConfirmClear(false); }}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="nano-mask-clear-title" aria-describedby="nano-mask-clear-description" className="w-full max-w-sm rounded-2xl border bg-background p-5 shadow-2xl">
+        <h3 id="nano-mask-clear-title" className="text-base font-semibold">确认清空蒙版？</h3>
+        <p id="nano-mask-clear-description" className="mt-2 text-sm text-muted-foreground">清空后将移除当前所有画笔标记，且无法恢复。确定继续吗？</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" onClick={() => setConfirmClear(false)} className="rounded-lg border px-4 py-2 text-sm">取消</button>
+          <button type="button" onClick={() => { reset(); setConfirmClear(false); }} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">确认清空</button>
+        </div>
+      </div>
+    </div>}
   </div>;
 }

@@ -80,12 +80,12 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
     <div className="relative">
       <button type="button" onClick={toggleOpen} aria-expanded={open} aria-label="签到奖励" className={buttonClass}>
         <IconGift className="size-[18px]" />
-        {variant === "desktop" && <span>签到奖励</span>}
+        {variant === "desktop" && <span>奖励</span>}
       </button>
       {open && (
         <>
           <button type="button" aria-label="关闭签到奖励" className="fixed inset-0 z-[110] cursor-default" onClick={() => setOpen(false)} />
-          <section className="absolute right-0 top-full z-[120] mt-3 w-[min(88vw,350px)] overflow-hidden rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/15">
+          <section className={variant === "mobile" ? "fixed left-1/2 top-1/2 z-[120] w-[min(88vw,350px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/20" : "absolute right-0 top-full z-[120] mt-3 w-[min(88vw,350px)] overflow-hidden rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/15"}>
             <div className="relative overflow-hidden bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent p-5">
               <div className="pointer-events-none absolute -right-6 -top-8 size-32 rounded-full bg-amber-400/15 blur-2xl" />
               <div className="relative flex items-center justify-between">

@@ -89,15 +89,17 @@ export default function FileSelector({
           >
             <IconPhotoPlus className="size-6 opacity-60" />
           </div>
-          <p className="mb-1.5 text-lg font-medium">{t("addImage")}</p>
+          {!singleImageMode && <p className="mb-1.5 text-lg font-medium">{t("addImage")}</p>}
           <p className="mb-2 text-muted-foreground">
             {t("dragDrop")}
           </p>
-          <div className="flex flex-wrap justify-center gap-1 text-sm text-muted-foreground/70">
-            <span>{t("maxFiles")}</span>
-            <span> • </span>
-            <span>{t("each")}</span>
-          </div>
+          {!singleImageMode && (
+            <div className="flex flex-wrap justify-center gap-1 text-sm text-muted-foreground/70">
+              <span>{t("maxFiles")}</span>
+              <span> • </span>
+              <span>{t("each")}</span>
+            </div>
+          )}
         </div>
       </div>}
 

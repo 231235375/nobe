@@ -15,6 +15,7 @@ import LanguageToggle from "@/components/LanguageToggle";
 import MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
+import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
 import { useLanguage } from "@/components/language-provider";
 import {
@@ -346,6 +347,9 @@ export default function App() {
       fetchHistory();
       fetchPoints();
     }
+    const handlePointsUpdated = () => { void fetchPoints(); };
+    window.addEventListener("nobe:points-updated", handlePointsUpdated);
+    return () => window.removeEventListener("nobe:points-updated", handlePointsUpdated);
   }, [session]);
 
   useEffect(() => {
@@ -419,6 +423,7 @@ export default function App() {
                 <DynamicNavigation surface="app" />
                 <LanguageToggle />
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
+                <CheckinRewardButton />
                 <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm font-semibold tabular-nums text-primary whitespace-nowrap">{t("points")}: {pointsBalance}</span>
                 <Link href="/recharge" className="inline-flex items-center rounded-full border border-primary/20 bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground whitespace-nowrap transition hover:opacity-90">充值</Link>
                 {isAdmin && (
@@ -428,6 +433,7 @@ export default function App() {
                 )}
               </div>
               <AvatarDropdown session={session} />
+              <CheckinRewardButton variant="mobile" />
               <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} pointsBalance={pointsBalance} />
             </div>
           </div>

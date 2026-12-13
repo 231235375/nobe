@@ -455,7 +455,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100 bg-white/90 px-4 py-2 shadow-[0_8px_30px_-24px_rgba(25,118,210,.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#0b1b2b]/90 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
+      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100/80 bg-white/95 px-4 py-2.5 shadow-[0_10px_35px_-28px_rgba(25,118,210,.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link
@@ -487,8 +487,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f5faff] dark:bg-[#071321]">
-        <aside className="flex w-16 shrink-0 flex-col items-center gap-3 border-r border-sky-100 bg-white/85 px-2 py-5 shadow-[8px_0_30px_-28px_rgba(25,118,210,.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b] sm:w-56 sm:items-stretch sm:px-3">
+      <main className="relative isolate flex min-w-0 max-w-full min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[#f3f8fe] dark:bg-[#071321]">
+        <aside className="sticky top-[68px] flex h-[calc(100vh-68px)] w-[68px] shrink-0 flex-col items-center gap-3 border-r border-sky-100/80 bg-white px-2 py-6 shadow-[10px_0_35px_-32px_rgba(25,118,210,.45)] dark:border-white/10 dark:bg-[#0b1b2b] sm:w-60 sm:items-stretch sm:px-4">
           <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} className={cn("flex items-center justify-center gap-3 rounded-xl px-2 py-3 text-sm font-medium transition sm:justify-start sm:px-3", !activeWorkspaceView ? "bg-gradient-to-r from-[#e8f4ff] to-[#f0edff] text-[#176db9] shadow-sm dark:from-sky-400/15 dark:to-violet-400/10 dark:text-sky-300" : "text-muted-foreground hover:bg-sky-50 hover:text-[#176db9] dark:hover:bg-white/5")} aria-current={!activeWorkspaceView ? "page" : undefined}>
             <IconSparkles size={20} /><span className="hidden sm:inline">工作台首页</span>
           </button>
@@ -498,17 +498,17 @@ export default function App() {
         </aside>
         <div className="min-w-0 flex-1 overflow-x-hidden">
         {!activeWorkspaceView ? (
-          <div className="min-h-[calc(100vh-70px)] w-full bg-[radial-gradient(ellipse_at_75%_0%,rgba(56,166,245,.12),transparent_42%)] px-5 py-10 sm:px-10">
+          <div className="min-h-[calc(100vh-70px)] w-full bg-[radial-gradient(ellipse_at_75%_0%,rgba(56,166,245,.16),transparent_42%)] px-5 py-10 sm:px-10">
             <div className="mx-auto max-w-5xl">
               <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{workspaceUploadHint}</h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{workspaceIntroText}</p>
             </div>
           </div>
         ) : (
-        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,166,245,.13),transparent_48%)] px-4 py-6 sm:px-6 md:px-8 md:py-9">
+        <div className="relative isolate flex min-w-0 max-w-full flex-col items-center min-h-[calc(100vh-70px)] w-full overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,rgba(56,166,245,.16),transparent_48%)] px-3 py-5 sm:px-6 md:px-8 md:py-9">
         <section className="flex min-w-0 max-w-full flex-col items-center w-full max-w-5xl min-h-100">
           {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
-            <div className="flex w-full max-w-5xl flex-col items-stretch gap-6 rounded-[30px] border border-white bg-white/90 p-4 shadow-[0_24px_80px_-45px_rgba(25,118,210,.32)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102235]/90 sm:p-6 md:gap-7 md:p-7 md:[&_*]:font-sans">
+            <div className="flex w-full max-w-6xl flex-col items-stretch gap-7 rounded-[28px] border border-white/90 bg-white p-4 shadow-[0_28px_90px_-48px_rgba(25,118,210,.38)] ring-1 ring-sky-100/70 sm:p-6 md:gap-8 md:p-8 dark:border-white/10 dark:bg-[#102235] dark:ring-white/10 md:[&_*]:font-sans">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="space-y-2">
                   <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-primary"><IconSparkles size={14} /> NOBE 创意工作室</div>
@@ -590,7 +590,7 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"><span className="inline-flex items-center gap-1.5"><IconShieldCheck size={14} className="text-emerald-500" /> 完整保留原图细节</span><span className="inline-flex items-center gap-1.5"><IconSparkles size={14} className="text-primary" /> 一键智能处理</span></div>
                 </div>
               ) : nanoApiEnabled && !isProcessing ? (
-                <div className="w-full rounded-xl border border-primary/15 bg-card/80 p-4 shadow-lg shadow-primary/[0.03] backdrop-blur sm:p-5 space-y-4">
+                <div className="w-full rounded-[24px] border border-sky-100 bg-white p-5 shadow-[0_18px_55px_-38px_rgba(25,118,210,.28)] sm:p-7 space-y-5 dark:border-white/10 dark:bg-[#102235]">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-semibold">Nano Banana 3 · 高级设置</h3>
@@ -858,7 +858,7 @@ export default function App() {
           {state === "error" && null}
         </section>
 
-        <section className="mt-10 flex w-full max-w-5xl flex-col items-center border-t border-border/70 py-6 sm:mt-12 sm:py-8">
+        <section className="mt-12 flex w-full max-w-6xl flex-col items-center border-t border-sky-100/80 py-7 sm:mt-14 sm:py-9 dark:border-white/10">
           <div className="mb-4 flex w-full items-center justify-between gap-4">
             <div className="flex items-center gap-1.5">
               <IconHistory className="size-5 text-primary" />

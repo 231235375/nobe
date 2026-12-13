@@ -25,13 +25,31 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [legalAccepted, setLegalAccepted] = useState(false);
+  const [termsOfServiceUrl, setTermsOfServiceUrl] = useState("");
+  const [privacyPolicyUrl, setPrivacyPolicyUrl] = useState("");
 
   useEffect(() => {
     if (session) router.push("/workspace");
   }, [session, router]);
 
+  useEffect(() => {
+    fetch("/api/site-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((settings) => {
+        if (!settings) return;
+        setTermsOfServiceUrl(typeof settings.termsOfServiceUrl === "string" ? settings.termsOfServiceUrl : "");
+        setPrivacyPolicyUrl(typeof settings.privacyPolicyUrl === "string" ? settings.privacyPolicyUrl : "");
+      })
+      .catch((error) => console.error("Unable to load legal policy links:", error));
+  }, []);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (type === "signup" && !legalAccepted) {
+      setError("请先阅读并同意服务与条款及隐私政策。");
+      return;
+    }
     setLoading(true);
     setError("");
     try {
@@ -121,6 +139,24 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
               />
               {type === "signup" && <span className="text-xs text-muted-foreground">{t("passwordHint")}</span>}
             </label>
+
+            {type === "signup" && (
+              <label className="flex items-start gap-2 text-sm leading-6 text-muted-foreground">
+                <input
+                  type="checkbox"
+                  required
+                  checked={legalAccepted}
+                  onChange={(event) => setLegalAccepted(event.target.checked)}
+                  className="mt-1 size-4 shrink-0 accent-foreground"
+                />
+                <span>
+                  我已阅读并同意
+                  {termsOfServiceUrl ? <Link href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">服务与条款</Link> : <span className="mx-1 font-medium text-foreground">服务与条款</span>}
+                  和
+                  {privacyPolicyUrl ? <Link href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">隐私政策</Link> : <span className="ml-1 font-medium text-foreground">隐私政策</span>}
+                </span>
+              </label>
+            )}
 
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 

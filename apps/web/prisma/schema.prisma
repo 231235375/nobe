@@ -27,6 +27,7 @@ model User {
   referralCode  String    @unique @default(cuid())
   pointsAccount PointsAccount?
   pointsTransactions PointsTransaction[]
+  dailyCheckins DailyCheckin[]
   sentInvitations Invitation[] @relation("Inviter")
   receivedInvitation Invitation? @relation("Invitee")
 
@@ -193,6 +194,11 @@ model SiteSetting {
   workspaceIntroText String @default("专注于精准抠图、保留细节与高品质图像处理的创作空间。")
   inviterRewardPoints Int @default(10)
   inviteeRewardPoints Int @default(5)
+  dailyCheckinPoints Int @default(5)
+  checkin7DayThreshold Int @default(7)
+  checkin7DayBonusPoints Int @default(20)
+  checkin30DayThreshold Int @default(30)
+  checkin30DayBonusPoints Int @default(100)
   paymentPackagesJson String @default("[]")
   alipayOfficialEnabled Boolean @default(false)
   alipayOfficialAppId String?
@@ -270,4 +276,20 @@ model NanoProcessingTask {
   @@unique([userId, localTaskId])
   @@index([userId, status, createdAt])
   @@map("nano_processing_task")
+}
+
+
+model DailyCheckin {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateKey     String
+  streakDays  Int
+  dailyPoints Int
+  bonusPoints Int @default(0)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, dateKey])
+  @@index([userId, dateKey])
+  @@map("daily_checkin")
 }

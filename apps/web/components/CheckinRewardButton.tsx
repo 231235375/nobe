@@ -88,7 +88,7 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
     : "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-500/15 dark:text-amber-300";
 
   return (
-    <div ref={containerRef} className="relative" onMouseLeave={variant === "desktop" && open ? () => setOpen(false) : undefined}>
+    <div ref={containerRef} className={variant === "mobile" ? "relative xl:hidden" : "relative"} onMouseLeave={variant === "desktop" && open ? () => setOpen(false) : undefined}>
       <button type="button" onClick={toggleOpen} aria-expanded={open} aria-label="签到奖励" className={buttonClass}>
         <IconGift className="size-[18px]" />
         {variant === "desktop" && <span>奖励</span>}

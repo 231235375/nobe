@@ -80,7 +80,7 @@ export default function CheckinRewardButton({ variant = "desktop" }: { variant?:
     <div className="relative">
       <button type="button" onClick={toggleOpen} aria-expanded={open} aria-label="签到奖励" className={buttonClass}>
         <IconGift className="size-[18px]" />
-        <span>{variant === "desktop" ? "签到奖励" : "奖励"}</span>
+        {variant === "desktop" && <span>签到奖励</span>}
       </button>
       {open && (
         <>

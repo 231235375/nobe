@@ -64,7 +64,7 @@ export default function FileSelector({
   };
 
   return (
-    <div className={cn("flex flex-col gap-2 p-5 border rounded-xl", className)}>
+    <div className={cn("flex flex-col gap-2 rounded-xl", singleImageMode ? "p-0" : "border p-5", className)}>
       {/* Drop area: hide immediately after one Nano image is selected */}
       {!(singleImageMode && files.length > 0) && <div
         role="button"
@@ -117,16 +117,16 @@ export default function FileSelector({
           {files.map((file) => (
             <div
               key={file.id}
-              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch")}
+              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch border-0 p-0")}
             >
               <div className="flex items-center gap-3 overflow-hidden">
-                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[720px]")}>
+                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[720px] rounded-xl border-0")}>
                   {file.file instanceof File ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={file.preview}
                       alt={file.file.name}
-                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[480px] min-h-48 w-full object-contain bg-muted/20")}
+                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[420px] min-h-40 w-full object-contain bg-transparent")}
                     />
                   ) : (
                     <IconPhoto
@@ -168,11 +168,11 @@ export default function FileSelector({
               <Button
                 size={singleImageMode ? "sm" : "icon"}
                 variant="ghost"
-                className={cn("-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer", singleImageMode && "self-end")}
+                className={cn("-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer", singleImageMode && "mt-1 h-10 self-end gap-2 px-3 text-sm")}
                 onClick={() => removeFile(file.id)}
                 aria-label="Remove file"
               >
-                <IconTrash className="size-4 text-red-400" aria-hidden="true" />
+                <IconTrash className={cn("size-4", singleImageMode ? "size-5 text-red-500" : "text-red-400")} aria-hidden="true" />
                 {singleImageMode && <span>更换图片</span>}
               </Button>
             </div>

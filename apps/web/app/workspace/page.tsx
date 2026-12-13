@@ -575,7 +575,6 @@ export default function App() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">上传图片</label>
                     <FileSelector
                       filesListRef={filesListRef}
                       setState={setState}

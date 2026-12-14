@@ -24,6 +24,7 @@ export function localizedValue(
   field: string,
   locale: ContentLocale,
 ): string {
+  if (locale === "zh") return fallback;
   const translated = translations[field]?.[locale];
   return typeof translated === "string" && translated.trim() ? translated : fallback;
 }

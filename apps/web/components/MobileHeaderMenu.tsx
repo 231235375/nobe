@@ -25,16 +25,16 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
   const menuRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     let active = true;
-    fetch(`/api/navigation?surface=${surface}&mobile=true`, { cache: "no-store" })
+    fetch(`/api/navigation?surface=${surface}&mobile=true&lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { items: [] })
       .then((data) => { if (active) setItems(Array.isArray(data.items) ? data.items : []); })
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
-  }, [surface]);
+  }, [surface, language]);
 
   useEffect(() => {
     if (!open) return;
@@ -62,13 +62,13 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
         <>
           <div ref={menuRef} id="mobile-header-menu" onClick={(event) => { if (event.target === event.currentTarget) close(); }} className="absolute right-0 top-full z-[90] mt-3 max-h-[min(78vh,620px)] w-[min(88vw,350px)] overflow-y-auto rounded-2xl border border-border/70 bg-background p-3 shadow-2xl shadow-black/15">
             {roots.length > 0 && (
-              <nav aria-label="手机版网站导航" className="space-y-1 border-b pb-3">
+              <nav aria-label={({ zh: "手机版网站导航", en: "Mobile site navigation", ja: "モバイルサイトナビゲーション", ko: "모바일 사이트 탐색", fr: "Navigation mobile du site", de: "Mobile Seitennavigation" })[language]} className="space-y-1 border-b pb-3">
                 {roots.map((root) => {
                   const children = visibleItems.filter((item) => item.parentId === root.id);
                   return <div key={root.id}>
                     <div className="flex items-center gap-1">
                       <Link href={root.url} onClick={close} className={menuLink + " min-w-0 flex-1"}>{root.label}</Link>
-                      {children.length > 0 && <button type="button" aria-label={`展开${root.label}子菜单`} aria-expanded={expanded === root.id} onClick={() => setExpanded(expanded === root.id ? null : root.id)} className="flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted"><IconChevronDown className={`size-4 transition-transform ${expanded === root.id ? "rotate-180" : ""}`} /></button>}
+                      {children.length > 0 && <button type="button" aria-label={({ zh: `展开${root.label}子菜单`, en: `Expand ${root.label} submenu`, ja: `${root.label}のサブメニューを展開`, ko: `${root.label} 하위 메뉴 펼치기`, fr: `Développer le sous-menu ${root.label}`, de: `Untermenü ${root.label} erweitern` })[language]} aria-expanded={expanded === root.id} onClick={() => setExpanded(expanded === root.id ? null : root.id)} className="flex size-10 items-center justify-center rounded-xl text-muted-foreground hover:bg-muted"><IconChevronDown className={`size-4 transition-transform ${expanded === root.id ? "rotate-180" : ""}`} /></button>}
                     </div>
                     {children.length > 0 && expanded === root.id && <div className="ml-3 mt-1 space-y-1 border-l pl-3">{children.map((child) => <Link key={child.id} href={child.url} onClick={close} className={menuLink + " min-h-10 text-muted-foreground"}>{child.label}</Link>)}</div>}
                   </div>;

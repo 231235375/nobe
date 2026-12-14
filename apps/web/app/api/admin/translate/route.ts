@@ -14,7 +14,7 @@ async function requireAdmin() {
 }
 
 async function translateText(text: string, target: string) {
-  const chunks = text.match(/[\\s\\S]{1,700}/g) || [text];
+  const chunks = text.match(/[\s\S]{1,700}/g) || [text];
   const translatedChunks: string[] = [];
   for (const chunk of chunks) {
     const params = new URLSearchParams({ client: "gtx", sl: "auto", tl: target, dt: "t", q: chunk });

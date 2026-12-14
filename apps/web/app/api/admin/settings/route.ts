@@ -49,6 +49,6 @@ export async function PUT(request: Request) {
     where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, translationsJson },
     update: { siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, translationsJson },
   });
-  const { translationsJson: _storedTranslations, ...rest } = settings;
-  return NextResponse.json({ ...rest, translations: sanitizeLocalizedFields(body.translations) });
+  const { translationsJson: storedTranslations, ...updatedSettings } = settings;
+  return NextResponse.json({ ...updatedSettings, translations: parseLocalizedFields(storedTranslations) });
 }

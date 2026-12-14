@@ -14,7 +14,8 @@ import { IconArrowLeft, IconArrowUpRight, IconCompass, IconHome, IconSparkles } 
 
 export default function NotFound() {
   const { data: session, isPending } = authClient.useSession();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const badge = ({ zh: "NOBE · AI 图像工作室", en: "NOBE · AI IMAGE WORKSPACE", ja: "NOBE · AI画像ワークスペース", ko: "NOBE · AI 이미지 작업 공간", fr: "NOBE · ESPACE DE TRAVAIL IA", de: "NOBE · KI-ARBEITSBEREICH" })[language];
 
   return (
     <div className="flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
@@ -64,7 +65,7 @@ export default function NotFound() {
         <section className="relative z-10 mx-auto w-full max-w-3xl text-center">
           <div className="mx-auto mb-8 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.06] px-4 py-2 text-xs font-semibold tracking-[0.18em] text-primary sm:text-sm">
             <IconSparkles size={16} stroke={1.8} />
-            NOBE · AI IMAGE WORKSPACE
+            {badge}
           </div>
           <div className="relative mx-auto mb-2 w-fit">
             <span className="select-none font-heading text-[clamp(8rem,25vw,17rem)] font-bold leading-[0.78] tracking-[-0.09em] text-foreground/[0.055]">404</span>

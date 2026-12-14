@@ -14,7 +14,7 @@ export default function AnnouncementDisplay() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    if (pathname !== "/" && pathname !== "/app") return;
+    if (pathname !== "/" && pathname !== "/app" && pathname !== "/workspace") return;
     let cancelled = false;
     fetch(`/api/announcements?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
@@ -36,7 +36,7 @@ export default function AnnouncementDisplay() {
     setDismissed(true);
   }
 
-  if (!item || dismissed || (pathname !== "/" && pathname !== "/app")) return null;
+  if (!item || dismissed || (pathname !== "/" && pathname !== "/app" && pathname !== "/workspace")) return null;
 
   if (item.style === "banner") return (
     <div role="status" className="relative z-40 flex w-full items-center justify-center gap-3 bg-[#111111] px-10 py-3 text-center text-sm text-white shadow-sm">

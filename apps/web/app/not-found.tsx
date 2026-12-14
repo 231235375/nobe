@@ -75,7 +75,7 @@ export default function NotFound() {
             </div>
           </div>
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Page not found</p>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">这个页面暂时找不到</h1>
+          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{t("notFoundTitle")}</h1>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
             你访问的链接可能已失效、地址输入有误，或页面已经迁移。别担心，返回首页或前往工作台继续使用 Nobe。
           </p>

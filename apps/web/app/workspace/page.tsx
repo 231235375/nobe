@@ -282,7 +282,7 @@ export default function App() {
         const expiresAt = image.expiresAt || new Date(new Date(image.createdAt).getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
         if (selectedEngine === "nano" && nanoMode === "layers" && Array.isArray(image.layers) && image.layers.length > 0) {
           image.layers.forEach((layer: { url: string; label?: string }, index: number) => {
-            completed.push({ src: layer.url, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt, label: layer.label || `图层 ${index + 1}` });
+            completed.push({ src: layer.url, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt, label: layer.label || `${t("history")} ${index + 1}` });
           });
         } else {
           completed.push({ src: image.resultUrl, originalSrc: image.sourceUrl, originalName: image.originalName || file.name, expiresAt });
@@ -473,7 +473,7 @@ export default function App() {
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
                 <CheckinRewardButton authenticated />
                 <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm font-semibold tabular-nums text-slate-700 whitespace-nowrap dark:text-slate-200">{t("points")}: {pointsBalance}</span>
-                <Link href="/recharge" className="inline-flex items-center rounded-full border border-primary/20 bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground whitespace-nowrap transition hover:opacity-90">充值</Link>
+                <Link href="/recharge" className="inline-flex items-center rounded-full border border-primary/20 bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground whitespace-nowrap transition hover:opacity-90">{t("recharge")}</Link>
                 {isAdmin && (
                   <Link href="/admin" className="inline-flex items-center rounded-lg border border-[#292929] bg-[#111111] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:border-[#444444] hover:bg-[#242424] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#777777] focus-visible:ring-offset-2">
                     {t("adminTitle")}
@@ -490,13 +490,13 @@ export default function App() {
 
       <main className="flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
         <aside className="fixed inset-x-0 bottom-0 z-[110] flex h-[68px] w-full shrink-0 flex-row items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:top-[68px] xl:z-40 xl:h-[calc(100vh-68px)] xl:w-[224px] xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
-          <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">工作空间</p>
+          <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
           <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
-            <IconSparkles size={19}/><span className="leading-none xl:text-sm">工作台</span>
+            <IconSparkles size={19}/><span className="leading-none xl:text-sm">{t("workspaceTitle")}</span>
           </button>
-          <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">AI 工具</p>
+          <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
           {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
-            <IconCpu size={19}/><span className="leading-none xl:text-sm">智能抠图</span>
+            <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
           </button>}
           {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "nano" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "nano" ? "bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconPhoto size={19}/><span className="leading-none xl:text-sm">Nano Banana</span>
@@ -504,7 +504,7 @@ export default function App() {
           {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeWorkspaceView ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">智能抠图</span></button>}
           <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
             <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
-              <IconHistory size={19}/><span className="leading-none xl:text-sm">处理历史</span>
+              <IconHistory size={19}/><span className="leading-none xl:text-sm">{t("history")}</span>
             </button>
           </div>
         </aside>
@@ -518,13 +518,13 @@ export default function App() {
                 <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                   <div className="max-w-2xl">
                     <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1.5 text-[10px] font-bold tracking-[.2em] text-sky-100"><IconSparkles size={13}/> NOBE CREATIVE STUDIO</span>
-                    <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">让每一张图片，<span className="text-sky-300">都更出色。</span></h1>
+                    <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{t("welcomeHeadline")}</h1>
                     <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">{workspaceIntroText}</p>
-                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> 开始创作 <IconChevronRight size={16}/></button>
+                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> {t("startCreating")} <IconChevronRight size={16}/></button>
                   </div>
                   <div className="grid grid-cols-2 gap-3 lg:min-w-[310px]">
-                    <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">可用积分</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pointsBalance.toLocaleString()}</p><Link href="/recharge" className="mt-3 inline-flex rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-400/25">充值积分</Link></div>
-                    <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">历史作品</p><p className="mt-2 text-3xl font-semibold tabular-nums">{history.length}</p><p className="mt-3 text-xs text-slate-400">已保存的处理记录</p></div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">{t("availablePoints")}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pointsBalance.toLocaleString()}</p><Link href="/recharge" className="mt-3 inline-flex rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-400/25">{t("topUpPoints")}</Link></div>
+                    <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">{t("pastWorks")}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{history.length}</p><p className="mt-3 text-xs text-slate-400">{t("savedHistory")}</p></div>
                   </div>
                 </div>
               </div>

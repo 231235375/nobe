@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { normalizeContentLocale, parseLocalizedFields, localizedValue } from "@/lib/content-i18n";
 
-export async function GET(request: Request) {\n  const { searchParams } = new URL(request.url);\n  const locale = normalizeContentLocale(searchParams.get("lang"));
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const locale = normalizeContentLocale(searchParams.get("lang"));
   const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { paymentPackagesJson: true } });
   let packages: any[] = [];
   try {

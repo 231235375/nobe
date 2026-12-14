@@ -49,7 +49,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (type === "signup" && !legalAccepted) {
-      setError("请先阅读并同意服务与条款及隐私政策。");
+      setError(t("legalRequired"));
       return;
     }
     setLoading(true);
@@ -152,10 +152,10 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
                   className="mt-1 size-4 shrink-0 accent-foreground"
                 />
                 <span>
-                  我已阅读并同意
-                  {termsOfServiceUrl ? <Link href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">服务与条款</Link> : <span className="mx-1 font-medium text-foreground">服务与条款</span>}
-                  和
-                  {privacyPolicyUrl ? <Link href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">隐私政策</Link> : <span className="ml-1 font-medium text-foreground">隐私政策</span>}
+                  {t("legalAgree")}
+                  {termsOfServiceUrl ? <Link href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">{t("legalTerms")}</Link> : <span className="mx-1 font-medium text-foreground">{t("legalTerms")}</span>}
+                  {t("legalAnd")}
+                  {privacyPolicyUrl ? <Link href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">{t("privacyPolicy")}</Link> : <span className="ml-1 font-medium text-foreground">{t("privacyPolicy")}</span>}
                 </span>
               </label>
             )}

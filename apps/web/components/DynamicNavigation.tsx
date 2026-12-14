@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";\nimport { useLanguage } from "@/components/language-provider";
+import Link from "next/link";
+import { useLanguage } from "@/components/language-provider";
 
 type Item = { id: string; label: string; url: string; parentId: string | null };
 export default function DynamicNavigation({ surface }: { surface: "home" | "app" }) {
-  const { language } = useLanguage();\n  const [items, setItems] = useState<Item[]>([]);
+  const { language } = useLanguage();
+  const [items, setItems] = useState<Item[]>([]);
   useEffect(() => {
     let active = true;
     fetch(`/api/navigation?surface=${surface}&lang=${language}`, { cache: "no-store" })

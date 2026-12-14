@@ -127,7 +127,7 @@ export default function App() {
         if (active) document.title = "工作台 - Nobe";
       });
     return () => { active = false; };
-  }, []);
+  }, [language]);
 
   const fetchPoints = async () => {
     try {
@@ -398,7 +398,7 @@ export default function App() {
     const handlePointsUpdated = () => { void fetchPoints(); };
     window.addEventListener("nobe:points-updated", handlePointsUpdated);
     return () => window.removeEventListener("nobe:points-updated", handlePointsUpdated);
-  }, [session]);
+  }, [session, language]);
 
   useEffect(() => {
     if (!session) {

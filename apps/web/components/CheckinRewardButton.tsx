@@ -30,8 +30,8 @@ const fallbackRules: Rules = {
   checkin30DayBonusPoints: 100,
 };
 
-export default function CheckinRewardButton({
-  const { t } = useLanguage(); variant = "desktop", authenticated = false }: { variant?: "desktop" | "mobile"; authenticated?: boolean }) {
+export default function CheckinRewardButton({ variant = "desktop", authenticated = false }: { variant?: "desktop" | "mobile"; authenticated?: boolean }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

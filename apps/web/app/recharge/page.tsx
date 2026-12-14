@@ -14,14 +14,14 @@ type RechargePackage = { id: string; name: string; priceCents: number; points: n
 
 export default function RechargePage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { data: session, isPending } = authClient.useSession();
   const [packages, setPackages] = useState<RechargePackage[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/site-settings", { cache: "no-store" })
+    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
         if (active) document.title = `购买套餐 - ${settings.siteName?.trim() || "Nobe"}`;
@@ -30,7 +30,7 @@ export default function RechargePage() {
         if (active) document.title = "购买套餐 - Nobe";
       });
     return () => { active = false; };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (!isPending && !session) router.replace("/signin?callbackURL=%2Frecharge");
@@ -38,13 +38,13 @@ export default function RechargePage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/recharge/packages", { cache: "no-store" })
+    fetch(`/api/recharge/packages?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { packages: [] })
       .then((result) => { if (active) setPackages(Array.isArray(result.packages) ? result.packages : []); })
       .catch(() => { if (active) setPackages([]); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [language]);
 
   if (isPending || !session) return <main className="grid min-h-screen place-items-center text-sm text-muted-foreground">{t("loading")}</main>;
 

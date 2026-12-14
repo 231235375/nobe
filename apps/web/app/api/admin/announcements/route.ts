@@ -48,7 +48,7 @@ export async function PATCH(request: Request) {
   if (!existing) return NextResponse.json({ error: "公告不存在。" }, { status: 404 });
   const { startsAt, endsAt } = dates(body);
   if (startsAt && endsAt && endsAt <= startsAt) return NextResponse.json({ error: "结束时间必须晚于开始时间。" }, { status: 400 });
-  const item = await prisma.announcement.update({ where: { id: body.id }, data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt } });
+  const item = await prisma.announcement.update({ where: { id: body.id }, data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt, translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)) } });
   return NextResponse.json({ item });
 }
 export async function DELETE(request: Request) {

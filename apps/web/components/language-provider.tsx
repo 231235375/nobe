@@ -36,7 +36,8 @@ const messages = {
     adminAdjustPoints: "调整用户积分", userId: "用户 ID", adjustPoints: "调整用户积分", targetUserId: "目标用户 ID", submitAdjustment: "提交调整", amount: "积分变动（可为负数）",
     reason: "调整原因", applyAdjustment: "提交调整", adjustmentSuccess: "积分调整成功",
     adjustmentError: "积分调整失败", useUser: "选择此用户", recentInvitations: "最新邀请记录",
-    inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态", pointHistory: "积分记录", signupBonus: "注册赠送", processingCost: "抠图扣除", processingRefund: "失败退款", referralReward: "邀请奖励", referralBonus: "受邀奖励", adminAdjustment: "管理员调整", editImage: "编辑图片", close: "关闭", opacity: "透明度", background: "背景颜色", transparentBackground: "透明背景", rotation: "旋转", scale: "缩放", crop: "裁剪", edgeAdjust: "边缘扩张 / 收缩", edgeAdjustHint: "正值扩张主体边缘，负值收缩边缘。", edgeFeather: "边缘羽化", compareOriginal: "对比原图", showResult: "查看抠图结果", whiteBackground: "白色", blackBackground: "黑色", grayBackground: "灰色", exportPng: "导出 PNG", reset: "重置", editorLoadError: "图片加载失败，请重试。", editorRenderError: "图片编辑预览失败，请尝试减少边缘调整或羽化数值。", editorExportError: "无法导出图片，请重试。"
+    inviter: "邀请人", invitee: "受邀人", invitationStatus: "状态", pointHistory: "积分记录", signupBonus: "注册赠送", processingCost: "抠图扣除", processingRefund: "失败退款", referralReward: "邀请奖励", referralBonus: "受邀奖励", adminAdjustment: "管理员调整", editImage: "编辑图片", close: "关闭", opacity: "透明度", background: "背景颜色", transparentBackground: "透明背景", rotation: "旋转", scale: "缩放", crop: "裁剪", edgeAdjust: "边缘扩张 / 收缩", edgeAdjustHint: "正值扩张主体边缘，负值收缩边缘。", edgeFeather: "边缘羽化", compareOriginal: "对比原图", showResult: "查看抠图结果", whiteBackground: "白色", blackBackground: "黑色", grayBackground: "灰色", exportPng: "导出 PNG", reset: "重置", editorLoadError: "图片加载失败，请重试。", editorRenderError: "图片编辑预览失败，请尝试减少边缘调整或羽化数值。", editorExportError: "无法导出图片，请重试。",
+    rechargeTitle:"积分充值", rechargeDesc:"选择适合你的积分套餐，解锁更多 AI 图像处理次数。", backWorkspace:"返回工作台", packageLoading:"正在加载套餐…", noPackages:"暂时没有可购买的套餐", packagesPreparing:"充值套餐正在准备中，请稍后再来。", paymentPending:"支付通道准备中", paymentNotice:"当前仅展示充值套餐，支付通道接入并完成验证后才会开放实际付款和积分到账功能。", pointsAvailable:"可获得积分", settingsDesc:"管理工作台的显示偏好。", languageLabel:"语言", languageDesc:"选择界面显示语言。", appearance:"外观主题", appearanceDesc:"切换浅色或深色模式。", legalAgree:"我已阅读并同意", legalTerms:"服务与条款", legalAnd:"和", privacyPolicy:"隐私政策", legalRequired:"请先阅读并同意服务与条款及隐私政策。"
   },
   en: {
     features: "Features", howItWorks: "How It Works", goToApp: "Go to App", signUp: "Sign Up", signIn: "Sign In",
@@ -100,7 +101,8 @@ const localeOverrides: Record<Exclude<Language, "zh" | "en">, Partial<Record<key
     passwordHint:"パスワードは8文字以上", points:"ポイント残高", inviteFriends:"友達を招待", copyLink:"招待リンクをコピー",
     copied:"コピーしました", friendsInvited:"招待した友達", adminTitle:"管理画面", editImage:"画像を編集", close:"閉じる",
     opacity:"不透明度", background:"背景色", transparentBackground:"透明な背景", rotation:"回転", scale:"拡大・縮小",
-    crop:"トリミング", edgeAdjust:"エッジの拡張 / 縮小", edgeFeather:"エッジをぼかす", exportPng:"PNGを書き出す", reset:"リセット"
+    crop:"トリミング", edgeAdjust:"エッジの拡張 / 縮小", edgeFeather:"エッジをぼかす", exportPng:"PNGを書き出す", reset:"リセット",
+    rechargeTitle:"Top Up Points", rechargeDesc:"Choose a points package to unlock more AI image processing.", backWorkspace:"Back to Workspace", packageLoading:"Loading packages…", noPackages:"No packages available", packagesPreparing:"Recharge packages are being prepared. Please check back later.", paymentPending:"Payment coming soon", paymentNotice:"Packages are currently displayed for reference only. Payments and point credits will be enabled after payment integration is completed and verified.", pointsAvailable:"Points included", settingsDesc:"Manage your workspace preferences.", languageLabel:"Language", languageDesc:"Choose the language used across the interface.", appearance:"Appearance", appearanceDesc:"Switch between light and dark mode.", legalAgree:"I have read and agree to the", legalTerms:"Terms of Service", legalAnd:"and", privacyPolicy:"Privacy Policy", legalRequired:"Please read and accept the Terms of Service and Privacy Policy first."
   },
   ko: {
     features:"기능", howItWorks:"사용 방법", goToApp:"작업 공간으로", signUp:"회원가입", signIn:"로그인",
@@ -122,7 +124,8 @@ const localeOverrides: Record<Exclude<Language, "zh" | "en">, Partial<Record<key
     points:"포인트 잔액", inviteFriends:"친구 초대", copyLink:"초대 링크 복사", copied:"복사됨", friendsInvited:"초대한 친구",
     adminTitle:"관리자 대시보드", editImage:"이미지 편집", close:"닫기", opacity:"불투명도", background:"배경색",
     transparentBackground:"투명 배경", rotation:"회전", scale:"크기 조정", crop:"자르기", edgeAdjust:"가장자리 확장 / 축소",
-    edgeFeather:"가장자리 페더링", exportPng:"PNG 내보내기", reset:"초기화"
+    edgeFeather:"가장자리 페더링", exportPng:"PNG 내보내기", reset:"초기화",
+    rechargeTitle:"포인트 충전", rechargeDesc:"포인트 패키지를 선택하고 더 많은 AI 이미지 처리를 이용하세요.", backWorkspace:"작업 공간으로 돌아가기", packageLoading:"패키지 불러오는 중…", noPackages:"구매 가능한 패키지가 없습니다", packagesPreparing:"충전 패키지를 준비 중입니다. 잠시 후 다시 확인해 주세요.", paymentPending:"결제 준비 중", paymentNotice:"현재는 충전 패키지만 표시됩니다. 결제 연동 및 검증이 완료되면 실제 결제와 포인트 지급이 활성화됩니다.", pointsAvailable:"획득 포인트", settingsDesc:"작업 공간 표시 환경을 관리합니다.", languageLabel:"언어", languageDesc:"인터페이스에 표시할 언어를 선택하세요.", appearance:"화면 테마", appearanceDesc:"라이트 모드와 다크 모드를 전환합니다.", legalAgree:"다음 내용을 읽고 동의합니다:", legalTerms:"서비스 약관", legalAnd:"및", privacyPolicy:"개인정보 처리방침", legalRequired:"서비스 약관과 개인정보 처리방침을 읽고 동의해 주세요."
   },
   fr: {
     features:"Fonctionnalités", howItWorks:"Comment ça marche", goToApp:"Ouvrir l’espace de travail", signUp:"S’inscrire", signIn:"Se connecter",
@@ -148,7 +151,8 @@ const localeOverrides: Record<Exclude<Language, "zh" | "en">, Partial<Record<key
     points:"Solde de points", inviteFriends:"Inviter des amis", copyLink:"Copier le lien d’invitation", copied:"Copié",
     friendsInvited:"Amis invités", adminTitle:"Administration", editImage:"Modifier l’image", close:"Fermer", opacity:"Opacité",
     background:"Couleur d’arrière-plan", transparentBackground:"Arrière-plan transparent", rotation:"Rotation", scale:"Échelle",
-    crop:"Recadrer", edgeAdjust:"Étendre / réduire les contours", edgeFeather:"Adoucir les contours", exportPng:"Exporter en PNG", reset:"Réinitialiser"
+    crop:"Recadrer", edgeAdjust:"Étendre / réduire les contours", edgeFeather:"Adoucir les contours", exportPng:"Exporter en PNG", reset:"Réinitialiser",
+    rechargeTitle:"Recharger des points", rechargeDesc:"Choisissez un forfait de points pour profiter de davantage de traitements d’images par IA.", backWorkspace:"Retour à l’espace de travail", packageLoading:"Chargement des forfaits…", noPackages:"Aucun forfait disponible", packagesPreparing:"Les forfaits de recharge sont en préparation. Veuillez revenir plus tard.", paymentPending:"Paiement bientôt disponible", paymentNotice:"Les forfaits sont affichés à titre informatif. Le paiement et le crédit des points seront activés après l’intégration et la vérification du paiement.", pointsAvailable:"Points inclus", settingsDesc:"Gérez les préférences d’affichage de votre espace de travail.", languageLabel:"Langue", languageDesc:"Choisissez la langue de l’interface.", appearance:"Apparence", appearanceDesc:"Passez du thème clair au thème sombre.", legalAgree:"J’ai lu et j’accepte les", legalTerms:"Conditions d’utilisation", legalAnd:"et la", privacyPolicy:"Politique de confidentialité", legalRequired:"Veuillez lire et accepter les conditions d’utilisation et la politique de confidentialité."
   },
   de: {
     features:"Funktionen", howItWorks:"So funktioniert’s", goToApp:"Zum Arbeitsbereich", signUp:"Registrieren", signIn:"Anmelden",
@@ -192,7 +196,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguage] = useState<Language>("zh");
   useEffect(() => {
     const saved = localStorage.getItem("nobe-language");
-    if (saved === "zh" || saved === "en" || saved === "ja" || saved === "ko" || saved === "fr" || saved === "de") setLanguage(saved);
+    if (saved === "zh" || saved === "en" || saved === "ja" || saved === "ko" || saved === "fr" || saved === "de") setLanguage(saved);,
+    rechargeTitle:"Punkte aufladen", rechargeDesc:"Wähle ein Punktepaket und nutze weitere KI-Bildverarbeitungen.", backWorkspace:"Zurück zum Arbeitsbereich", packageLoading:"Pakete werden geladen…", noPackages:"Keine Pakete verfügbar", packagesPreparing:"Aufladepakete werden vorbereitet. Bitte schau später wieder vorbei.", paymentPending:"Zahlung in Vorbereitung", paymentNotice:"Die Pakete werden derzeit nur angezeigt. Zahlungen und die Gutschrift von Punkten werden nach Integration und Prüfung der Zahlungsanbieter freigeschaltet.", pointsAvailable:"Enthaltene Punkte", settingsDesc:"Verwalte die Anzeigeeinstellungen deines Arbeitsbereichs.", languageLabel:"Sprache", languageDesc:"Wähle die Sprache der Benutzeroberfläche.", appearance:"Darstellung", appearanceDesc:"Zwischen hellem und dunklem Modus wechseln.", legalAgree:"Ich habe Folgendes gelesen und stimme zu:", legalTerms:"Nutzungsbedingungen", legalAnd:"und der", privacyPolicy:"Datenschutzerklärung", legalRequired:"Bitte lies die Nutzungsbedingungen und Datenschutzerklärung und stimme ihnen zu."
   }, []);
   useEffect(() => {
     document.documentElement.lang = language;

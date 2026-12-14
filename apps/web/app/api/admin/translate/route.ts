@@ -52,7 +52,7 @@ export async function POST(request: Request) {
     const current = existing[field]?.[locale]?.trim();
     let metadata: Record<string, string> = {};
     try { metadata = JSON.parse(existing.__auto?.[locale] || "{}"); } catch { metadata = {}; }
-    if (current && metadata[field] !== sourceHash(text)) return [];
+    if (current && (!metadata[field] || metadata[field] === sourceHash(text))) return [];
     return [{ field, text, locale }];
   }));
   let cursor = 0;

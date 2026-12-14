@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   const parentId = typeof body.parentId === "string" && body.parentId ? body.parentId : null;
   if (!await validateParent(parentId)) return NextResponse.json({ error: "二级导航只能挂在一级导航下" }, { status: 400 });
   const item = await prisma.navigationItem.create({ data: {
-    label: body.label.trim(), url: body.url.trim(), parentId,
+    label: body.label.trim(), translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)), url: body.url.trim(), parentId,
     sortOrder: Number.isFinite(Number(body.sortOrder)) ? Math.trunc(Number(body.sortOrder)) : 0,
     showOnHome: body.showOnHome !== false, showInApp: body.showInApp === true, active: body.active !== false,
   } });

@@ -47,6 +47,7 @@ export async function POST(request: Request) {
   const workers = Array.from({ length: Math.min(4, jobs.length) }, async () => {
     while (cursor < jobs.length) {
       const job = jobs[cursor++];
+      if (!job) return;
       try {
         const translated = await translateText(job.text, job.locale);
         output[job.field] = { ...(output[job.field] || {}), [job.locale]: translated };

@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { sanitizeLocalizedFields, parseLocalizedFields } from "@/lib/content-i18n";
+import { sanitizeLocalizedFields, parseLocalizedFields, mergeLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -107,7 +107,7 @@ export async function PUT(request: NextRequest) {
   const nanoDescription = typeof body?.nanoDescription === "string" ? body.nanoDescription.trim() : current.nanoDescription;
   const workspaceUploadHint = typeof body?.workspaceUploadHint === "string" ? body.workspaceUploadHint.trim() : current.workspaceUploadHint;
   const workspaceIntroText = typeof body?.workspaceIntroText === "string" ? body.workspaceIntroText.trim() : current.workspaceIntroText;
-  const translationsJson = body?.translations ? JSON.stringify(sanitizeLocalizedFields(body.translations)) : current.translationsJson;
+  const translationsJson = body?.translations ? JSON.stringify(mergeLocalizedFields(parseLocalizedFields(current.translationsJson), body.translations, ["briaDisplayName", "briaDescription", "nanoDisplayName", "nanoDescription", "workspaceUploadHint", "workspaceIntroText"])) : current.translationsJson;
   const briaApiEnabled = typeof body?.briaApiEnabled === "boolean" ? body.briaApiEnabled : current.briaApiEnabled;
   const nanoApiEnabled = typeof body?.nanoApiEnabled === "boolean" ? body.nanoApiEnabled : current.nanoApiEnabled;
   const inviterRewardPoints = Number(body?.inviterRewardPoints ?? current.inviterRewardPoints);

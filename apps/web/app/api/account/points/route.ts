@@ -4,7 +4,9 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeContentLocale, parseLocalizedFields, localizedValue } from "@/lib/content-i18n";
 
-export async function GET(request: Request) {\n  const { searchParams } = new URL(request.url);\n  const locale = normalizeContentLocale(searchParams.get("lang"));
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const locale = normalizeContentLocale(searchParams.get("lang"));
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -22,7 +24,9 @@ export async function GET(request: Request) {\n  const { searchParams } = new UR
     prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, pointsPerImage: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true, briaApiEnabled: true, nanoApiEnabled: true, nanoProvider: true } }),
   ]);
 
-  const translations = parseLocalizedFields(settings?.translationsJson);\n  const localize = (field: string, fallback: string) => localizedValue(fallback, translations, field, locale);\n  return NextResponse.json({ balance: account?.balance ?? 0, transactions, briaPointsCost: settings?.briaPointsCost ?? settings?.pointsPerImage ?? 1, nanoPointsCost: settings?.nanoPointsCost ?? 1,
+  const translations = parseLocalizedFields(settings?.translationsJson);
+  const localize = (field: string, fallback: string) => localizedValue(fallback, translations, field, locale);
+  return NextResponse.json({ balance: account?.balance ?? 0, transactions, briaPointsCost: settings?.briaPointsCost ?? settings?.pointsPerImage ?? 1, nanoPointsCost: settings?.nanoPointsCost ?? 1,
     nanoSizePointsCosts: { "1K": settings?.nano1KPointsCost ?? settings?.nanoPointsCost ?? 1, "2K": settings?.nano2KPointsCost ?? settings?.nanoPointsCost ?? 1, "4K": settings?.nano4KPointsCost ?? settings?.nanoPointsCost ?? 1, "8K": settings?.nano8KPointsCost ?? settings?.nanoPointsCost ?? 1 },
     briaDisplayName: localize("briaDisplayName", settings?.briaDisplayName ?? "Bria RMBG 3.0"),
     briaDescription: localize("briaDescription", settings?.briaDescription ?? "快速一键智能抠图，精准识别主体并保留边缘细节。"),

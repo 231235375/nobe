@@ -20,7 +20,7 @@ import { useLanguage } from "@/components/language-provider";
 
 export default function Auth({ type }: { type: "signin" | "signup" }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { data: session } = authClient.useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -34,6 +34,27 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   useEffect(() => {
     if (session) router.push("/workspace");
   }, [session, router]);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(settings => {
+        if (!active) return;
+        const siteName = settings?.siteName?.trim() || "Nobe";
+        const page = {
+          zh: type === "signin" ? "登录" : "注册",
+          en: type === "signin" ? "Sign in" : "Sign up",
+          ja: type === "signin" ? "ログイン" : "新規登録",
+          ko: type === "signin" ? "로그인" : "회원가입",
+          fr: type === "signin" ? "Connexion" : "Inscription",
+          de: type === "signin" ? "Anmelden" : "Registrieren",
+        }[language];
+        document.title = `${page} - ${siteName}`;
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [language, type]);
 
   useEffect(() => {
     fetch("/api/site-settings", { cache: "no-store" })

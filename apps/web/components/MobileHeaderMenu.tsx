@@ -89,7 +89,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
             {surface === "app" && typeof pointsBalance === "number" && (
               <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
                 <span className="font-medium text-muted-foreground">积分余额</span>
-                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">充值</Link></span>
+                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t("recharge")}</Link></span>
               </div>
             )}
             {surface === "app" && authMode === "authenticated" && (
@@ -119,7 +119,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 <LanguageToggle />
               </div>
               <div className="flex shrink-0 items-center gap-2 rounded-xl px-1 py-1">
-                <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium"><IconSunMoon className="size-4 text-muted-foreground" />{t("settings") === "设置" ? "外观主题" : "Appearance"}</span>
+                <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium"><IconSunMoon className="size-4 text-muted-foreground" />{t("appearanceLabel")}</span>
                 <AnimatedThemeToggler className="flex h-10 w-10 items-center justify-center rounded-xl border hover:bg-muted" />
               </div>
             </div>

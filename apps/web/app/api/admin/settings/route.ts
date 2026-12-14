@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields } from "@/lib/content-i18n";
 
 async function isAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });

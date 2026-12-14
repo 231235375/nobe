@@ -42,7 +42,7 @@ export default function AnnouncementDisplay() {
     <div role="status" className="relative z-40 flex w-full items-center justify-center gap-3 bg-[#111111] px-10 py-3 text-center text-sm text-white shadow-sm">
       <span className="font-semibold text-[#f59e0b]">{item.title}</span>
       <span className="whitespace-pre-wrap">{item.content}</span>
-      <button type="button" onClick={close} aria-label="关闭公告" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-2 py-1 text-lg leading-none text-white/75 transition hover:bg-white/10 hover:text-white">×</button>
+      <button type="button" onClick={close} aria-label={t("close")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full px-2 py-1 text-lg leading-none text-white/75 transition hover:bg-white/10 hover:text-white">×</button>
     </div>
   );
 

@@ -8,20 +8,20 @@ type FriendLink = { id: string; name: string; url: string };
 type SiteSettings = { footerText?: string; siteName?: string };
 
 export default function Footer({ showFriendLinks = true, alwaysShow = false, showOnMobile = false }: { showFriendLinks?: boolean; alwaysShow?: boolean; showOnMobile?: boolean }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [items, setItems] = useState<FriendLink[]>([]);
   const [footerText, setFooterText] = useState("");
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/friend-links", { cache: "no-store" }).then((response) => response.ok ? response.json() : null),
-      fetch("/api/site-settings", { cache: "no-store" }).then((response) => response.ok ? response.json() : null),
+      fetch(`/api/friend-links?lang=${language}`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null),
+      fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null),
     ]).then(([links, settings]: [{ items?: FriendLink[] } | null, SiteSettings | null]) => {
       setItems(Array.isArray(links?.items) ? links.items : []);
       const text = settings?.footerText?.trim() || "";
       setFooterText(text === "Powered by Nobe" ? "" : text);
     }).catch(() => { setItems([]); setFooterText(""); });
-  }, []);
+  }, [language]);
 
   if (!alwaysShow && items.length === 0 && !footerText) return null;
 

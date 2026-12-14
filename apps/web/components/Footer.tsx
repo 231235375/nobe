@@ -13,14 +13,17 @@ export default function Footer({ showFriendLinks = true, alwaysShow = false, sho
   const [footerText, setFooterText] = useState("");
 
   useEffect(() => {
+    let active = true;
     Promise.all([
       fetch(`/api/friend-links?lang=${language}`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null),
       fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" }).then((response) => response.ok ? response.json() : null),
     ]).then(([links, settings]: [{ items?: FriendLink[] } | null, SiteSettings | null]) => {
+      if (!active) return;
       setItems(Array.isArray(links?.items) ? links.items : []);
       const text = settings?.footerText?.trim() || "";
       setFooterText(text === "Powered by Nobe" ? "" : text);
-    }).catch(() => { setItems([]); setFooterText(""); });
+    }).catch(() => { if (active) { setItems([]); setFooterText(""); } });
+    return () => { active = false; };
   }, [language]);
 
   if (!alwaysShow && items.length === 0 && !footerText) return null;
@@ -34,7 +37,7 @@ export default function Footer({ showFriendLinks = true, alwaysShow = false, sho
               <span className="grid size-7 place-items-center rounded-lg border border-border/70 bg-muted/40"><IconLink className="size-3.5" /></span>
               <span>{t("friendLinks")}</span><span className="h-px w-10 bg-border" />
             </div>
-            <nav aria-label="友情链接" className="flex flex-wrap items-center justify-start gap-2.5">
+            <nav aria-label={({ zh: "友情链接", en: "Friend links", ja: "関連リンク", ko: "관련 링크", fr: "Liens partenaires", de: "Partnerlinks" })[language]} className="flex flex-wrap items-center justify-start gap-2.5">
               {items.map((item) => <a key={item.id} href={item.url} target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-muted/20 px-3.5 py-2 text-sm font-medium tracking-wide text-muted-foreground transition-all hover:-translate-y-0.5 hover:border-foreground/30 hover:bg-muted hover:text-foreground">{item.name}<IconArrowUpRight className="size-3.5 opacity-50 transition-opacity group-hover:opacity-100" /></a>)}
             </nav>
           </div>

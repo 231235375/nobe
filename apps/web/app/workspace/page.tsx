@@ -125,7 +125,7 @@ export default function App() {
         if (active) document.title = `${tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - ${settings.siteName?.trim() || "Nobe"}`;
       })
       .catch(() => {
-        if (active) document.title = `${tr("{tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")}","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - Nobe`;
+        if (active) document.title = `${tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - Nobe`;
       });
     return () => { active = false; };
   }, [language]);
@@ -145,7 +145,7 @@ export default function App() {
       setNanoApiEnabled(nanoEnabled);
       setSelectedEngine((current) => current === "bria" && !briaEnabled && nanoEnabled ? "nano" : current === "nano" && !nanoEnabled && briaEnabled ? "bria" : current);
       setBriaDisplayName(typeof res.data.briaDisplayName === "string" ? res.data.briaDisplayName : "Bria RMBG 3.0");
-      setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}，精准识别主体并保留边缘细节。");
+      setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
       setNanoDescription(typeof res.data.nanoDescription === "string" ? res.data.nanoDescription : "AI 精细抠图，支持自定义描述词与透明背景。");
       setNanoProvider(res.data.nanoProvider === "bananaapi" ? "bananaapi" : "grsai");

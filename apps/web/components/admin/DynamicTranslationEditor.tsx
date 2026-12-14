@@ -26,23 +26,23 @@ export default function DynamicTranslationEditor({
   const { language } = useLanguage();
   const labels: Record<string, Record<string, string>> = {
     en: {
-      "多语言内容":"Multilingual content","导航名称翻译":"Navigation translations","友情链接名称翻译":"Friend link translations","公告多语言版本":"Announcement translations","API 卡片与工作台文案多语言版本":"API cards and workspace copy translations","网站动态内容多语言版本":"Website content translations",
+      "多语言内容":"Multilingual content","导航名称翻译":"Navigation translations","友情链接名称翻译":"Friend link translations","套餐多语言版本":"Package translations","公告多语言版本":"Announcement translations","API 卡片与工作台文案多语言版本":"API cards and workspace copy translations","网站动态内容多语言版本":"Website content translations",
       "导航名称":"Navigation label","友情链接名称":"Friend link name","公告标题":"Announcement title","公告正文":"Announcement content","按钮文字":"Button text","套餐名称":"Package name","套餐说明":"Package description","Bria API 名称":"Bria API name","Bria 功能描述":"Bria description","Nano Banana API 名称":"Nano Banana API name","Nano Banana 功能描述":"Nano Banana description","工作台上传提示":"Workspace upload hint","工作台介绍":"Workspace introduction","网站名称":"Website name","网站介绍":"Website description","SEO 关键词":"SEO keywords","页脚内容":"Footer content"
     },
     ja: {
-      "多语言内容":"多言語コンテンツ","导航名称翻译":"ナビゲーションの翻訳","友情链接名称翻译":"リンク名の翻訳","公告多语言版本":"お知らせの翻訳","API 卡片与工作台文案多语言版本":"APIカードとワークスペース文言の翻訳","网站动态内容多语言版本":"サイトコンテンツの翻訳",
+      "多语言内容":"多言語コンテンツ","导航名称翻译":"ナビゲーションの翻訳","友情链接名称翻译":"リンク名の翻訳","套餐多语言版本":"パッケージの翻訳","公告多语言版本":"お知らせの翻訳","API 卡片与工作台文案多语言版本":"APIカードとワークスペース文言の翻訳","网站动态内容多语言版本":"サイトコンテンツの翻訳",
       "导航名称":"ナビゲーション名","友情链接名称":"リンク名","公告标题":"お知らせのタイトル","公告正文":"お知らせ本文","按钮文字":"ボタンの文字","套餐名称":"パッケージ名","套餐说明":"パッケージ説明","Bria API 名称":"Bria API名","Bria 功能描述":"Briaの説明","Nano Banana API 名称":"Nano Banana API名","Nano Banana 功能描述":"Nano Bananaの説明","工作台上传提示":"ワークスペースのアップロード案内","工作台介绍":"ワークスペース紹介","网站名称":"サイト名","网站介绍":"サイト紹介","SEO 关键词":"SEOキーワード","页脚内容":"フッター内容"
     },
     ko: {
-      "多语言内容":"다국어 콘텐츠","导航名称翻译":"내비게이션 번역","友情链接名称翻译":"친구 링크 번역","公告多语言版本":"공지 번역","API 卡片与工作台文案多语言版本":"API 카드 및 작업 공간 문구 번역","网站动态内容多语言版本":"웹사이트 콘텐츠 번역",
+      "多语言内容":"다국어 콘텐츠","导航名称翻译":"내비게이션 번역","友情链接名称翻译":"친구 링크 번역","套餐多语言版本":"패키지 번역","公告多语言版本":"공지 번역","API 卡片与工作台文案多语言版本":"API 카드 및 작업 공간 문구 번역","网站动态内容多语言版本":"웹사이트 콘텐츠 번역",
       "导航名称":"내비게이션 이름","友情链接名称":"친구 링크 이름","公告标题":"공지 제목","公告正文":"공지 내용","按钮文字":"버튼 텍스트","套餐名称":"패키지 이름","套餐说明":"패키지 설명","Bria API 名称":"Bria API 이름","Bria 功能描述":"Bria 설명","Nano Banana API 名称":"Nano Banana API 이름","Nano Banana 功能描述":"Nano Banana 설명","工作台上传提示":"작업 공간 업로드 안내","工作台介绍":"작업 공간 소개","网站名称":"웹사이트 이름","网站介绍":"웹사이트 소개","SEO 关键词":"SEO 키워드","页脚内容":"푸터 내용"
     },
     fr: {
-      "多语言内容":"Contenu multilingue","导航名称翻译":"Traductions de navigation","友情链接名称翻译":"Traductions des liens partenaires","公告多语言版本":"Traductions des annonces","API 卡片与工作台文案多语言版本":"Traductions des cartes API et de l’espace de travail","网站动态内容多语言版本":"Traductions du contenu du site",
+      "多语言内容":"Contenu multilingue","导航名称翻译":"Traductions de navigation","友情链接名称翻译":"Traductions des liens partenaires","套餐多语言版本":"Traductions des forfaits","公告多语言版本":"Traductions des annonces","API 卡片与工作台文案多语言版本":"Traductions des cartes API et de l’espace de travail","网站动态内容多语言版本":"Traductions du contenu du site",
       "导航名称":"Libellé de navigation","友情链接名称":"Nom du lien partenaire","公告标题":"Titre de l’annonce","公告正文":"Contenu de l’annonce","按钮文字":"Texte du bouton","套餐名称":"Nom du forfait","套餐说明":"Description du forfait","Bria API 名称":"Nom de l’API Bria","Bria 功能描述":"Description de Bria","Nano Banana API 名称":"Nom de l’API Nano Banana","Nano Banana 功能描述":"Description de Nano Banana","工作台上传提示":"Aide au téléversement","工作台介绍":"Présentation de l’espace de travail","网站名称":"Nom du site","网站介绍":"Présentation du site","SEO 关键词":"Mots-clés SEO","页脚内容":"Contenu du pied de page"
     },
     de: {
-      "多语言内容":"Mehrsprachige Inhalte","导航名称翻译":"Navigation übersetzen","友情链接名称翻译":"Partnerlinks übersetzen","公告多语言版本":"Ankündigungen übersetzen","API 卡片与工作台文案多语言版本":"API-Karten und Arbeitsbereichstexte übersetzen","网站动态内容多语言版本":"Website-Inhalte übersetzen",
+      "多语言内容":"Mehrsprachige Inhalte","导航名称翻译":"Navigation übersetzen","友情链接名称翻译":"Partnerlinks übersetzen","套餐多语言版本":"Paketübersetzungen","公告多语言版本":"Ankündigungen übersetzen","API 卡片与工作台文案多语言版本":"API-Karten und Arbeitsbereichstexte übersetzen","网站动态内容多语言版本":"Website-Inhalte übersetzen",
       "导航名称":"Navigationsname","友情链接名称":"Partnerlink-Name","公告标题":"Ankündigungstitel","公告正文":"Ankündigungstext","按钮文字":"Schaltflächentext","套餐名称":"Paketname","套餐说明":"Paketbeschreibung","Bria API 名称":"Bria-API-Name","Bria 功能描述":"Bria-Beschreibung","Nano Banana API 名称":"Nano-Banana-API-Name","Nano Banana 功能描述":"Nano-Banana-Beschreibung","工作台上传提示":"Upload-Hinweis für den Arbeitsbereich","工作台介绍":"Einführung in den Arbeitsbereich","网站名称":"Website-Name","网站介绍":"Website-Beschreibung","SEO 关键词":"SEO-Keywords","页脚内容":"Footer-Inhalt"
     }
   };

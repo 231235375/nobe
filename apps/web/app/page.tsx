@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 import { Button } from "@workspace/ui/components/button";
@@ -14,8 +15,24 @@ import { IconArrowUpRight, IconCheck, IconSparkles, IconWand, IconLayersIntersec
 
 export default function Landing() {
   const { data: session, isPending } = authClient.useSession();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const actionHref = session ? "/workspace" : "/signup";
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(settings => {
+        if (!active || !settings) return;
+        document.title = settings.siteName?.trim() || "Nobe";
+        const description = document.querySelector('meta[name="description"]');
+        if (description && typeof settings.description === "string") description.setAttribute("content", settings.description);
+        const keywords = document.querySelector('meta[name="keywords"]');
+        if (keywords && typeof settings.keywords === "string") keywords.setAttribute("content", settings.keywords);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [language]);
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#f7fbff] text-slate-950 dark:bg-[#071321] dark:text-white">

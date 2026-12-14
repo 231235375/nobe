@@ -15,8 +15,10 @@ async function requireAdmin() {
 
 async function translateText(text: string, target: string) {
   const params = new URLSearchParams({ client: "gtx", sl: "auto", tl: target, dt: "t", q: text });
-  const response = await fetch(`https://translate.googleapis.com/translate_a/single?${params.toString()}`, {
-    headers: { "User-Agent": "Mozilla/5.0 Nobe/1.0" },
+  const response = await fetch("https://translate.googleapis.com/translate_a/single", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 Nobe/1.0" },
+    body: params.toString(),
     signal: AbortSignal.timeout(20000),
     cache: "no-store",
   });

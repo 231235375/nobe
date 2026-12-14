@@ -66,7 +66,7 @@ export default function ProcessedImageCard({
             <span className="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
               {label}
             </span>
-            <span className="text-[11px] font-medium text-muted-foreground">分层文件</span>
+            <span className="text-[11px] font-medium text-muted-foreground">{t("layerFiles")}</span>
           </div>
         )}
         <div className="relative mb-3 flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-border/60 bg-[linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%),linear-gradient(45deg,hsl(var(--muted))_25%,transparent_25%,transparent_75%,hsl(var(--muted))_75%)] [background-position:0_0,9px_9px] [background-size:18px_18px]">

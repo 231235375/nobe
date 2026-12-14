@@ -57,7 +57,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "请先移动该一级导航下的二级导航" }, { status: 400 });
   }
   const item = await prisma.navigationItem.update({ where: { id: body.id }, data: {
-    label: body.label.trim(), url: body.url.trim(), parentId,
+    label: body.label.trim(), translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)), url: body.url.trim(), parentId,
     sortOrder: Number.isFinite(Number(body.sortOrder)) ? Math.trunc(Number(body.sortOrder)) : 0,
     showOnHome: body.showOnHome === true, showInApp: body.showInApp === true, active: body.active === true,
   } });

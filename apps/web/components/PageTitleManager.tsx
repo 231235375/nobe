@@ -15,7 +15,7 @@ const pageTitles = {
 
 export default function PageTitleManager() {
   const pathname = usePathname();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [siteName, setSiteName] = useState("Nobe");
 
   useEffect(() => {
@@ -32,7 +32,8 @@ export default function PageTitleManager() {
   }, [language]);
 
   useEffect(() => {
-    if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/workspace" || pathname.startsWith("/workspace/") || pathname === "/recharge" || pathname.startsWith("/recharge/")) return;
+    if (pathname === "/admin" || pathname.startsWith("/admin/")) { document.title = `${t("adminTitle")} - ${siteName}`; return; }
+    if (pathname === "/workspace" || pathname.startsWith("/workspace/") || pathname === "/recharge" || pathname.startsWith("/recharge/")) return;
     if (pathname === "/") {
       document.title = siteName;
       return;
@@ -46,7 +47,7 @@ export default function PageTitleManager() {
     else if (pathname.includes("/signin")) page = titles.signin;
     else if (pathname.includes("/signup")) page = titles.signup;
     document.title = `${page} - ${siteName}`;
-  }, [pathname, language, siteName]);
+  }, [pathname, language, siteName, t]);
 
   return null;
 }

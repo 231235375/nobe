@@ -74,24 +74,24 @@ export default function NotFound() {
               </div>
             </div>
           </div>
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Page not found</p>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">{t("notFoundEyebrow")}</p>
           <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{t("notFoundTitle")}</h1>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-            你访问的链接可能已失效、地址输入有误，或页面已经迁移。别担心，返回首页或前往工作台继续使用 Nobe。
+            {t("notFoundDesc")}
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button render={<Link href="/" />} nativeButton={false} className="h-12 min-w-40 cursor-pointer rounded-full px-6">
               <IconHome className="mr-2 h-4 w-4" />
-              返回首页
+              {t("backHome")}
             </Button>
             <Button variant="outline" render={<Link href={session ? "/workspace" : "/signin"} />} nativeButton={false} className="h-12 min-w-40 cursor-pointer rounded-full px-6">
-              {session ? "进入工作台" : "登录后进入工作台"}
+              {session ? t("goWorkspace") : t("loginWorkspace")}
               <IconArrowUpRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
           <Link href="/" className="mt-8 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
             <IconArrowLeft size={14} />
-            回到 Nobe 首页
+            {t("backNobeHome")}
           </Link>
         </section>
       </main>

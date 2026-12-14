@@ -43,3 +43,35 @@ export function sanitizeLocalizedFields(value: unknown): LocalizedFields {
   }
   return output;
 }
+export function mergeLocalizedFields(existing: unknown, incoming: unknown, fields: readonly string[]): LocalizedFields {
+  const output = sanitizeLocalizedFields(existing);
+  const next = sanitizeLocalizedFields(incoming);
+  for (const field of fields) {
+    if (Object.prototype.hasOwnProperty.call(next, field)) output[field] = next[field];
+    else delete output[field];
+  }
+
+  const parseAuto = (value: string | undefined): Record<string, string> => {
+    if (!value) return {};
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed as Record<string, string> : {};
+    } catch {
+      return {};
+    }
+  };
+  for (const locale of supportedContentLocales) {
+    const currentAuto = parseAuto(output.__auto?.[locale]);
+    const incomingAuto = parseAuto(next.__auto?.[locale]);
+    for (const field of fields) {
+      if (typeof incomingAuto[field] === "string") currentAuto[field] = incomingAuto[field];
+      else delete currentAuto[field];
+    }
+    const auto = { ...(output.__auto || {}) };
+    if (Object.keys(currentAuto).length) auto[locale] = JSON.stringify(currentAuto);
+    else delete auto[locale];
+    if (Object.keys(auto).length) output.__auto = auto;
+    else delete output.__auto;
+  }
+  return output;
+}

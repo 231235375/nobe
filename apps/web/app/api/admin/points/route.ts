@@ -85,7 +85,8 @@ export async function GET() {
     update: {},
     select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
-  const { translationsJson, ...rest } = settings;\n  return NextResponse.json({ ...rest, translations: parseLocalizedFields(translationsJson) });
+  const { translationsJson, ...rest } = settings;
+  return NextResponse.json({ ...rest, translations: parseLocalizedFields(translationsJson) });
 }
 
 export async function PUT(request: NextRequest) {
@@ -105,7 +106,8 @@ export async function PUT(request: NextRequest) {
   const nanoDisplayName = typeof body?.nanoDisplayName === "string" ? body.nanoDisplayName.trim() : current.nanoDisplayName;
   const nanoDescription = typeof body?.nanoDescription === "string" ? body.nanoDescription.trim() : current.nanoDescription;
   const workspaceUploadHint = typeof body?.workspaceUploadHint === "string" ? body.workspaceUploadHint.trim() : current.workspaceUploadHint;
-  const workspaceIntroText = typeof body?.workspaceIntroText === "string" ? body.workspaceIntroText.trim() : current.workspaceIntroText;\n  const translationsJson = body?.translations ? JSON.stringify(sanitizeLocalizedFields(body.translations)) : current.translationsJson;
+  const workspaceIntroText = typeof body?.workspaceIntroText === "string" ? body.workspaceIntroText.trim() : current.workspaceIntroText;
+  const translationsJson = body?.translations ? JSON.stringify(sanitizeLocalizedFields(body.translations)) : current.translationsJson;
   const briaApiEnabled = typeof body?.briaApiEnabled === "boolean" ? body.briaApiEnabled : current.briaApiEnabled;
   const nanoApiEnabled = typeof body?.nanoApiEnabled === "boolean" ? body.nanoApiEnabled : current.nanoApiEnabled;
   const inviterRewardPoints = Number(body?.inviterRewardPoints ?? current.inviterRewardPoints);

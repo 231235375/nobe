@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 
 export type DynamicTranslations = Record<string, Partial<Record<"zh" | "en" | "ja" | "ko" | "fr" | "de", string>>>;
@@ -51,12 +51,12 @@ export default function DynamicTranslationEditor({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const copy = {
-    zh: { hint: "自动翻译使用 Google 翻译，原文会发送至该服务。中文原文请在上方主表单编辑。自动生成空白语言版本；手动修改过的译文不会覆盖。修改原文后，再次点击自动翻译即可更新系统生成的译文。", translate: "自动翻译缺失内容", working: "正在翻译…", done: "自动翻译完成", none: "没有需要生成的空白译文", failed: "部分内容翻译失败，可稍后重试。", error: "自动翻译暂时不可用，请稍后重试。" },
-    en: { hint: "Uses Google Translate; source text is sent to that service. Edit the Chinese source in the main form above. Missing translations are generated; manual translations are preserved. Run auto-translate again after changing the source to refresh generated translations.", translate: "Auto-translate missing", working: "Translating…", done: "Automatic translation completed", none: "There are no empty translations to generate", failed: "Some fields could not be translated. Try again later.", error: "Automatic translation is temporarily unavailable." },
-    ja: { hint: "Google 翻訳を使用し、原文を同サービスに送信します。中国語の原文は上のメインフォームで編集してください。未入力の言語を自動翻訳し、手動編集した訳文は保持されます。原文を変更した後、再度自動翻訳を実行すると自動生成された訳文が更新されます。", translate: "未翻訳分を自動翻訳", working: "翻訳中…", done: "自動翻訳が完了しました", none: "生成が必要な空欄はありません", failed: "一部を翻訳できませんでした。後でもう一度お試しください。", error: "自動翻訳は一時的に利用できません。" },
-    ko: { hint: "Google 번역을 사용하며 원문이 해당 서비스로 전송됩니다. 중국어 원문은 위의 기본 양식에서 편집하세요. 비어 있는 언어를 자동 번역하며 직접 수정한 번역은 유지됩니다. 원문을 변경한 후 자동 번역을 다시 실행하면 자동 생성된 번역이 갱신됩니다.", translate: "누락된 내용 자동 번역", working: "번역 중…", done: "자동 번역이 완료되었습니다", none: "생성할 빈 번역이 없습니다", failed: "일부 항목을 번역하지 못했습니다. 나중에 다시 시도하세요.", error: "자동 번역을 일시적으로 사용할 수 없습니다." },
-    fr: { hint: "Utilise Google Traduction ; le texte source est transmis à ce service. Modifiez le texte chinois dans le formulaire principal ci-dessus. Les langues manquantes sont générées automatiquement ; les traductions manuelles sont conservées. Relancez la traduction après modification de la source pour actualiser les traductions générées.", translate: "Traduire automatiquement les champs vides", working: "Traduction…", done: "Traduction automatique terminée", none: "Aucune traduction vide à générer", failed: "Certains champs n’ont pas pu être traduits. Réessayez plus tard.", error: "La traduction automatique est temporairement indisponible." },
-    de: { hint: "Verwendet Google Übersetzer; der Quelltext wird an diesen Dienst gesendet. Bearbeiten Sie den chinesischen Originaltext im Hauptformular oben. Fehlende Sprachen werden automatisch übersetzt; manuelle Übersetzungen bleiben erhalten. Starten Sie die automatische Übersetzung nach einer Quelltextänderung erneut.", translate: "Fehlende Inhalte automatisch übersetzen", working: "Übersetzung läuft…", done: "Automatische Übersetzung abgeschlossen", none: "Keine leeren Übersetzungen vorhanden", failed: "Einige Inhalte konnten nicht übersetzt werden. Bitte später erneut versuchen.", error: "Die automatische Übersetzung ist vorübergehend nicht verfügbar." },
+    zh: { hint: "自动翻译使用 Google 翻译，原文会发送至该服务。中文原文请在上方主表单编辑。停止输入后会自动生成缺失译文；手动修改过的译文不会覆盖。也可点击按钮重新尝试。", translate: "自动翻译缺失内容", working: "正在翻译…", done: "自动翻译完成", none: "没有需要生成的空白译文", failed: "部分内容翻译失败，可稍后重试。", error: "自动翻译暂时不可用，请稍后重试。" },
+    en: { hint: "Uses Google Translate; source text is sent to that service. Edit the Chinese source in the main form above. Missing translations are generated automatically after you stop typing; manual translations are preserved. Use the button to retry if needed.", translate: "Auto-translate missing", working: "Translating…", done: "Automatic translation completed", none: "There are no empty translations to generate", failed: "Some fields could not be translated. Try again later.", error: "Automatic translation is temporarily unavailable." },
+    ja: { hint: "Google 翻訳を使用し、原文を同サービスに送信します。中国語の原文は上のメインフォームで編集してください。入力を止めると不足している訳文が自動生成され、手動編集した訳文は保持されます。必要に応じてボタンから再試行できます。", translate: "未翻訳分を自動翻訳", working: "翻訳中…", done: "自動翻訳が完了しました", none: "生成が必要な空欄はありません", failed: "一部を翻訳できませんでした。後でもう一度お試しください。", error: "自動翻訳は一時的に利用できません。" },
+    ko: { hint: "Google 번역을 사용하며 원문이 해당 서비스로 전송됩니다. 중국어 원문은 위의 기본 양식에서 편집하세요. 입력을 멈추면 누락된 번역이 자동 생성되며 직접 수정한 번역은 유지됩니다. 필요하면 버튼을 눌러 다시 시도할 수 있습니다.", translate: "누락된 내용 자동 번역", working: "번역 중…", done: "자동 번역이 완료되었습니다", none: "생성할 빈 번역이 없습니다", failed: "일부 항목을 번역하지 못했습니다. 나중에 다시 시도하세요.", error: "자동 번역을 일시적으로 사용할 수 없습니다." },
+    fr: { hint: "Utilise Google Traduction ; le texte source est transmis à ce service. Modifiez le texte chinois dans le formulaire principal ci-dessus. Les traductions manquantes sont générées automatiquement après la saisie ; les traductions manuelles sont conservées. Utilisez le bouton pour réessayer si nécessaire.", translate: "Traduire automatiquement les champs vides", working: "Traduction…", done: "Traduction automatique terminée", none: "Aucune traduction vide à générer", failed: "Certains champs n’ont pas pu être traduits. Réessayez plus tard.", error: "La traduction automatique est temporairement indisponible." },
+    de: { hint: "Verwendet Google Übersetzer; der Quelltext wird an diesen Dienst gesendet. Bearbeiten Sie den chinesischen Originaltext im Hauptformular oben. Fehlende Übersetzungen werden nach einer kurzen Eingabepause automatisch erstellt; manuelle Übersetzungen bleiben erhalten. Bei Bedarf können Sie die Schaltfläche erneut verwenden.", translate: "Fehlende Inhalte automatisch übersetzen", working: "Übersetzung läuft…", done: "Automatische Übersetzung abgeschlossen", none: "Keine leeren Übersetzungen vorhanden", failed: "Einige Inhalte konnten nicht übersetzt werden. Bitte später erneut versuchen.", error: "Die automatische Übersetzung ist vorübergehend nicht verfügbar." },
   }[language];
   function update(field: string, text: string) {
     const next: DynamicTranslations = { ...value, [field]: { ...(value[field] || {}), [locale]: text } };
@@ -89,6 +89,18 @@ export default function DynamicTranslationEditor({
       setBusy(false);
     }
   }
+  const sourceSignature = JSON.stringify(source);
+  const autoTranslateRef = useRef(autoTranslate);
+  const autoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  autoTranslateRef.current = autoTranslate;
+
+  useEffect(() => {
+    if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
+    if (!Object.values(source).some(text => typeof text === "string" && text.trim())) return;
+    autoTimerRef.current = setTimeout(() => { void autoTranslateRef.current(); }, 900);
+    return () => { if (autoTimerRef.current) clearTimeout(autoTimerRef.current); };
+  }, [sourceSignature]);
+
   return (
     <section className="md:col-span-2 rounded-xl border border-border/70 bg-muted/20 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -100,7 +112,7 @@ export default function DynamicTranslationEditor({
           <select value={locale} onChange={event => setLocale(event.target.value as typeof locale)} className="h-9 rounded-lg border bg-background px-3 text-sm">
             {locales.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
           </select>
-          <button type="button" disabled={busy} onClick={() => void autoTranslate()} className="h-9 rounded-lg bg-sky-600 px-3 text-sm font-medium text-white disabled:opacity-50">
+          <button type="button" disabled={busy} onClick={() => { if (autoTimerRef.current) clearTimeout(autoTimerRef.current); void autoTranslate(); }} className="h-9 rounded-lg bg-sky-600 px-3 text-sm font-medium text-white disabled:opacity-50">
             {busy ? copy.working : copy.translate}
           </button>
         </div>

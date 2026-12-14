@@ -130,6 +130,7 @@ function CheckinPanel({ status, rules, loading, message, submitting, authenticat
   submitting: boolean;
   onClaim: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <>
       <div className="relative overflow-hidden bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-transparent p-5">

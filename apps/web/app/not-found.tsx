@@ -21,7 +21,7 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/85 px-3 py-2 backdrop-blur-xl sm:px-6 md:px-10 md:py-4">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-          <Link href="/" aria-label="Nobe 首页" className="flex shrink-0 items-center hover:opacity-90">
+          <Link href="/" aria-label={({ zh: "Nobe 首页", en: "Nobe home", ja: "Nobe ホーム", ko: "Nobe 홈", fr: "Accueil Nobe", de: "Nobe-Startseite" })[language]} className="flex shrink-0 items-center hover:opacity-90">
             <SiteLogo />
           </Link>
           <nav className="hidden min-w-0 items-center gap-5 text-sm font-medium text-muted-foreground md:flex lg:gap-8">

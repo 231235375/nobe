@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Sign In | NoBG",
+  title: "Nobe",
 };
 
 export default function RootLayout({

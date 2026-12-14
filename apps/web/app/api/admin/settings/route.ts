@@ -24,7 +24,8 @@ const defaults = {
 export async function GET() {
   if (!await isAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const settings = await prisma.siteSetting.upsert({ where: { id: "global" }, create: defaults, update: {} });
-  return NextResponse.json(settings);
+  const { translationsJson, ...rest } = settings;
+  return NextResponse.json({ ...rest, translations: parseLocalizedFields(translationsJson) });
 }
 
 export async function PUT(request: Request) {
@@ -43,9 +44,11 @@ export async function PUT(request: Request) {
   if (!siteName || !description || !footerText || siteName.length > 80 || description.length > 320 || keywords.length > 1000 || footerText.length > 500 || !isValidPolicyUrl(termsOfServiceUrl) || !isValidPolicyUrl(privacyPolicyUrl)) {
     return NextResponse.json({ error: "Settings are empty or exceed the allowed length" }, { status: 400 });
   }
+  const translationsJson = JSON.stringify(sanitizeLocalizedFields(body.translations));
   const settings = await prisma.siteSetting.upsert({
-    where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl },
-    update: { siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl },
+    where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, translationsJson },
+    update: { siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, translationsJson },
   });
-  return NextResponse.json(settings);
+  const { translationsJson: _storedTranslations, ...rest } = settings;
+  return NextResponse.json({ ...rest, translations: sanitizeLocalizedFields(body.translations) });
 }

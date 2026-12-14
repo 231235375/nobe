@@ -50,6 +50,7 @@ export default function DynamicTranslationEditor({
   const [locale, setLocale] = useState<(typeof locales)[number][0]>("en");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [manualRevision, setManualRevision] = useState(0);
   const requestVersionRef = useRef(0);
   const copy = {
     zh: { hint: "自动翻译使用 Google 翻译，原文会发送至该服务。中文原文请在上方主表单编辑。停止输入后会自动生成缺失译文；手动修改过的译文不会覆盖。也可点击按钮重新尝试。", translate: "自动翻译缺失内容", working: "正在翻译…", done: "自动翻译完成", none: "没有需要生成的空白译文", failed: "部分内容翻译失败，可稍后重试。", error: "自动翻译暂时不可用，请稍后重试。" },
@@ -70,6 +71,7 @@ export default function DynamicTranslationEditor({
     if (Object.keys(auto).length) next.__auto = auto;
     else delete next.__auto;
     onChange(next);
+    setManualRevision(revision => revision + 1);
   }
   async function autoTranslate() {
     const requestVersion = ++requestVersionRef.current;
@@ -103,7 +105,7 @@ export default function DynamicTranslationEditor({
     if (!Object.values(source).some(text => typeof text === "string" && text.trim())) { setBusy(false); return; }
     autoTimerRef.current = setTimeout(() => { void autoTranslateRef.current(); }, 900);
     return () => { requestVersionRef.current += 1; if (autoTimerRef.current) clearTimeout(autoTimerRef.current); };
-  }, [sourceSignature]);
+  }, [sourceSignature, manualRevision]);
 
   return (
     <section className="md:col-span-2 rounded-xl border border-border/70 bg-muted/20 p-4">

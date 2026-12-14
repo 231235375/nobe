@@ -138,10 +138,10 @@ export default function AccountPage() {
     <div className="mx-auto max-w-3xl p-5 md:p-10">
       <Button size="sm" className="mb-1 rounded-full px-5 shadow-sm" render={<Link href="/workspace" />} nativeButton={false}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="mr-2 h-4 w-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>{t("goToApp")}</Button>
       <h1 className="mt-5 text-2xl font-bold">{t("account")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">管理你的个人资料、头像和账户安全。</p>
+      <p className="mt-1 text-sm text-muted-foreground">{t("accountDesc")}</p>
 
       <section className="mt-7 rounded-2xl border bg-background p-6">
-        <h2 className="mb-5 text-lg font-semibold">个人资料</h2>
+        <h2 className="mb-5 text-lg font-semibold">{t("profileTitle")}</h2>
         <div className="mb-6 flex flex-wrap items-center gap-4">
           <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[#111] text-xl font-semibold text-white">
             {profile?.image ? <Image src={profile.image} alt="用户头像" fill unoptimized className="object-cover" /> : initials}
@@ -151,23 +151,23 @@ export default function AccountPage() {
             {avatarBusy ? "上传中…" : "上传 / 更换头像"}
             <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" disabled={avatarBusy} onChange={uploadAvatar} />
           </label>
-          <p className="w-full text-xs text-muted-foreground">支持 PNG、JPG、WEBP，最大 3MB。</p>
+          <p className="w-full text-xs text-muted-foreground">{t("avatarHint")}</p>
         </div>
-        <div className="mb-5 rounded-xl bg-muted/60 px-4 py-3"><p className="text-xs text-muted-foreground">用户 UID</p><p className="mt-1 font-mono text-xl font-semibold">{profile ? profile.uid : "—"}</p><p className="mt-1 text-xs text-muted-foreground">你的数字用户编号，注册后固定不变。</p></div>
+        <div className="mb-5 rounded-xl bg-muted/60 px-4 py-3"><p className="text-xs text-muted-foreground">{t("uidLabel")}</p><p className="mt-1 font-mono text-xl font-semibold">{profile ? profile.uid : "—"}</p><p className="mt-1 text-xs text-muted-foreground">{t("uidHint")}</p></div>
         <form onSubmit={save} className="grid gap-4">
-          <label className="text-sm font-medium">昵称<input value={name} onChange={e => setName(e.target.value)} maxLength={40} required className="mt-2 w-full rounded-lg border bg-background px-3 py-2.5" /></label>
-          <label className="text-sm font-medium">邮箱地址<input value={profile?.email || session.user.email} readOnly className="mt-2 w-full rounded-lg border bg-muted px-3 py-2.5 text-muted-foreground" /><span className="mt-1 block text-xs text-muted-foreground">邮箱暂不支持在此修改。</span></label>
-          <div className="text-xs text-muted-foreground">注册时间：{profile ? new Date(profile.createdAt).toLocaleString() : "—"}</div>
-          <Button type="submit" disabled={busy || name.trim() === profile?.name}>{busy ? "保存中…" : "保存资料"}</Button>
+          <label className="text-sm font-medium">{t("nickname")}<input value={name} onChange={e => setName(e.target.value)} maxLength={40} required className="mt-2 w-full rounded-lg border bg-background px-3 py-2.5" /></label>
+          <label className="text-sm font-medium">{t("emailLabel")}<input value={profile?.email || session.user.email} readOnly className="mt-2 w-full rounded-lg border bg-muted px-3 py-2.5 text-muted-foreground" /><span className="mt-1 block text-xs text-muted-foreground">{t("emailEditHint")}</span></label>
+          <div className="text-xs text-muted-foreground">{t("createdLabel")}：{profile ? new Date(profile.createdAt).toLocaleString() : "—"}</div>
+          <Button type="submit" disabled={busy || name.trim() === profile?.name}>{busy ? t("saving") : t("saveProfile")}</Button>
           {message && <p role="status" className="text-sm">{message}</p>}
         </form>
       </section>
 
       <section className="mt-6 rounded-2xl border bg-background p-6">
-        <h2 className="text-lg font-semibold">积分卡券兑换</h2>
-        <p className="mt-1 text-sm text-muted-foreground">输入兑换码即可将卡券积分充值到当前账户。每张卡券只能使用一次。</p>
+        <h2 className="text-lg font-semibold">{t("couponTitle")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t("couponDesc")}</p>
         <form onSubmit={redeemCoupon} className="mt-4 flex flex-col gap-3 sm:flex-row">
-          <input value={couponCode} onChange={e=>setCouponCode(e.target.value.toUpperCase())} maxLength={50} required autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder="请输入 NOBE 兑换码" className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2.5 font-mono text-sm tracking-wide"/>
+          <input value={couponCode} onChange={e=>setCouponCode(e.target.value.toUpperCase())} maxLength={50} required autoCapitalize="characters" autoCorrect="off" spellCheck={false} placeholder={t("couponPlaceholder")} className="min-w-0 flex-1 rounded-lg border bg-background px-3 py-2.5 font-mono text-sm tracking-wide"/>
           <Button type="submit" disabled={couponBusy || !couponCode.trim()}>{couponBusy?"核销中…":"立即兑换"}</Button>
         </form>
         {couponMessage&&<p role="status" className="mt-3 text-sm">{couponMessage}</p>}

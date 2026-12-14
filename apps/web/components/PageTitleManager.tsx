@@ -5,12 +5,12 @@ import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/language-provider";
 
 const pageTitles = {
-  zh: { workspace: "工作台", account: "账户", settings: "设置", referrals: "邀请好友", signin: "登录", signup: "注册", fallback: "页面" },
-  en: { workspace: "Workspace", account: "Account", settings: "Settings", referrals: "Invite Friends", signin: "Sign In", signup: "Sign Up", fallback: "Page" },
-  ja: { workspace: "ワークスペース", account: "アカウント", settings: "設定", referrals: "友達を招待", signin: "ログイン", signup: "新規登録", fallback: "ページ" },
-  ko: { workspace: "작업 공간", account: "계정", settings: "설정", referrals: "친구 초대", signin: "로그인", signup: "회원가입", fallback: "페이지" },
-  fr: { workspace: "Espace de travail", account: "Compte", settings: "Paramètres", referrals: "Inviter des amis", signin: "Connexion", signup: "Inscription", fallback: "Page" },
-  de: { workspace: "Arbeitsbereich", account: "Konto", settings: "Einstellungen", referrals: "Freunde einladen", signin: "Anmelden", signup: "Registrieren", fallback: "Seite" },
+  zh: { workspace: "工作台", account: "账户", settings: "设置", referrals: "邀请好友", signin: "登录", signup: "注册", fallback: "页面未找到" },
+  en: { workspace: "Workspace", account: "Account", settings: "Settings", referrals: "Invite Friends", signin: "Sign In", signup: "Sign Up", fallback: "Page not found" },
+  ja: { workspace: "ワークスペース", account: "アカウント", settings: "設定", referrals: "友達を招待", signin: "ログイン", signup: "新規登録", fallback: "ページが見つかりません" },
+  ko: { workspace: "작업 공간", account: "계정", settings: "설정", referrals: "친구 초대", signin: "로그인", signup: "회원가입", fallback: "페이지를 찾을 수 없습니다" },
+  fr: { workspace: "Espace de travail", account: "Compte", settings: "Paramètres", referrals: "Inviter des amis", signin: "Connexion", signup: "Inscription", fallback: "Page introuvable" },
+  de: { workspace: "Arbeitsbereich", account: "Konto", settings: "Einstellungen", referrals: "Freunde einladen", signin: "Anmelden", signup: "Registrieren", fallback: "Seite nicht gefunden" },
 } as const;
 
 export default function PageTitleManager() {

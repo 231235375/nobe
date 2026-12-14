@@ -20,7 +20,7 @@ export default function PageTitleManager() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/site-settings", { cache: "no-store" })
+    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((settings) => {
         if (active && typeof settings?.siteName === "string" && settings.siteName.trim()) {
@@ -29,17 +29,17 @@ export default function PageTitleManager() {
       })
       .catch(() => undefined);
     return () => { active = false; };
-  }, []);
+  }, [language]);
 
   useEffect(() => {
-    if (pathname === "/admin" || pathname.startsWith("/admin/")) return;
+    if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/workspace" || pathname.startsWith("/workspace/") || pathname === "/recharge" || pathname.startsWith("/recharge/")) return;
     if (pathname === "/") {
       document.title = siteName;
       return;
     }
     const titles = pageTitles[language] || pageTitles.zh;
     let page: string = titles.fallback;
-    if (pathname === "/app" || pathname.startsWith("/app/")) page = titles.workspace;
+    if (pathname === "/workspace" || pathname.startsWith("/workspace/") || pathname === "/app" || pathname.startsWith("/app/")) page = titles.workspace;
     else if (pathname === "/account" || pathname.startsWith("/account/")) page = titles.account;
     else if (pathname === "/settings" || pathname.startsWith("/settings/")) page = titles.settings;
     else if (pathname === "/referrals" || pathname.startsWith("/referrals/")) page = titles.referrals;

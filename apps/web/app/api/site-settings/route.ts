@@ -1,9 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { normalizeContentLocale, parseLocalizedFields, localizedValue } from "@/lib/content-i18n";
 
-export async function GET() {
-  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, footerText: true, logoUrl: true, termsOfServiceUrl: true, privacyPolicyUrl: true } }).catch(() => null);
-  return NextResponse.json({ siteName: settings?.siteName || "Nobe", footerText: settings?.footerText || "Powered by Nobe", logoUrl: settings?.logoUrl || null, termsOfServiceUrl: settings?.termsOfServiceUrl || "", privacyPolicyUrl: settings?.privacyPolicyUrl || "" }, {
-    headers: { "Cache-Control": "no-store" },
-  });
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const locale = normalizeContentLocale(searchParams.get("lang"));
+  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, footerText: true, logoUrl: true, termsOfServiceUrl: true, privacyPolicyUrl: true, translationsJson: true } }).catch(() => null);
+  const translations = parseLocalizedFields(settings?.translationsJson);
+  return NextResponse.json({
+    siteName: localizedValue(settings?.siteName || "Nobe", translations, "siteName", locale),
+    footerText: localizedValue(settings?.footerText || "Powered by Nobe", translations, "footerText", locale),
+    logoUrl: settings?.logoUrl || null,
+    termsOfServiceUrl: settings?.termsOfServiceUrl || "",
+    privacyPolicyUrl: settings?.privacyPolicyUrl || "",
+  }, { headers: { "Cache-Control": "no-store" } });
 }

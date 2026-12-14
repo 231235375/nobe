@@ -45,6 +45,7 @@ export function sanitizeLocalizedFields(value: unknown): LocalizedFields {
 }
 export function mergeLocalizedFields(existing: unknown, incoming: unknown, fields: readonly string[]): LocalizedFields {
   const output = sanitizeLocalizedFields(existing);
+  if (incoming === null || incoming === undefined) return output;
   const next = sanitizeLocalizedFields(incoming);
   for (const field of fields) {
     if (next[field]) output[field] = next[field]!;

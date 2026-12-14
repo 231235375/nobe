@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/language-provider";
+
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -28,7 +30,8 @@ const fallbackRules: Rules = {
   checkin30DayBonusPoints: 100,
 };
 
-export default function CheckinRewardButton({ variant = "desktop", authenticated = false }: { variant?: "desktop" | "mobile"; authenticated?: boolean }) {
+export default function CheckinRewardButton({
+  const { t } = useLanguage(); variant = "desktop", authenticated = false }: { variant?: "desktop" | "mobile"; authenticated?: boolean }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -133,8 +136,8 @@ function CheckinPanel({ status, rules, loading, message, submitting, authenticat
         <div className="pointer-events-none absolute -right-6 -top-8 size-32 rounded-full bg-amber-400/15 blur-2xl" />
         <div className="relative flex items-center justify-between">
           <div>
-            <p className="text-lg font-bold">每日签到奖励</p>
-            <p className="mt-1 text-xs text-muted-foreground">每天签到，连续签到还能领取额外积分</p>
+            <p className="text-lg font-bold">{t("checkinTitle")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("checkinDesc")}</p>
           </div>
           <span className="flex size-11 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-300"><IconGift className="size-6" /></span>
         </div>
@@ -143,7 +146,7 @@ function CheckinPanel({ status, rules, loading, message, submitting, authenticat
             <p className="text-xs text-muted-foreground">当前连续签到</p>
             <p className="mt-1 flex items-center gap-1.5 text-3xl font-bold tabular-nums"><IconFlame className="size-6 text-orange-500" />{status?.streakDays ?? 0}<span className="text-sm font-medium text-muted-foreground">天</span></p>
           </div>
-          <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">{status?.checkedInToday ? "今日已签到" : "今日待签到"}</span>
+          <span className="rounded-full bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">{status?.checkedInToday ? t("todayChecked") : t("todayPending")}</span>
         </div>}
       </div>
       <div className="space-y-3 p-4">

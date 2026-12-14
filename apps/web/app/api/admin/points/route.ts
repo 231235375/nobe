@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { sanitizeLocalizedFields, parseLocalizedFields, mergeLocalizedFields } from "@/lib/content-i18n";
+import { parseLocalizedFields, mergeLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });

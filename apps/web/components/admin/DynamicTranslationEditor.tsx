@@ -36,7 +36,16 @@ export default function DynamicTranslationEditor({
     de: { hint: "Fehlende Sprachen automatisch übersetzen. Vorhandene Übersetzungen bleiben erhalten. Zum Neuerstellen ein Feld leeren.", translate: "Fehlende Inhalte automatisch übersetzen", working: "Übersetzung läuft…", done: "Automatische Übersetzung abgeschlossen", none: "Keine leeren Übersetzungen vorhanden", failed: "Einige Inhalte konnten nicht übersetzt werden. Bitte später erneut versuchen.", error: "Die automatische Übersetzung ist vorübergehend nicht verfügbar." },
   }[language];
   function update(field: string, text: string) {
-    onChange({ ...value, [field]: { ...(value[field] || {}), [locale]: text } });
+    const next: DynamicTranslations = { ...value, [field]: { ...(value[field] || {}), [locale]: text } };
+    let metadata: Record<string, string> = {};
+    try { metadata = JSON.parse(value.__auto?.[locale] || "{}"); } catch { metadata = {}; }
+    delete metadata[field];
+    const auto = { ...(value.__auto || {}) };
+    if (Object.keys(metadata).length) auto[locale] = JSON.stringify(metadata);
+    else delete auto[locale];
+    if (Object.keys(auto).length) next.__auto = auto;
+    else delete next.__auto;
+    onChange(next);
   }
   async function autoTranslate() {
     setBusy(true);

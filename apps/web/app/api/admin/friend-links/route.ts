@@ -39,7 +39,7 @@ export async function PATCH(request: Request) {
   if (!body || typeof body.id !== "string" || !body.id || typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 80 || !validUrl(body.url) || !Number.isInteger(Number(body.sortOrder ?? 0)) || typeof body.active !== "boolean") {
     return NextResponse.json({ error: "请填写有效的友情链接信息。" }, { status: 400 });
   }
-  const item = await prisma.friendLink.update({ where: { id: body.id }, data: { name: body.name.trim(), url: body.url.trim(), sortOrder: Number(body.sortOrder ?? 0), active: body.active } });
+  const item = await prisma.friendLink.update({ where: { id: body.id }, data: { name: body.name.trim(), translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)), url: body.url.trim(), sortOrder: Number(body.sortOrder ?? 0), active: body.active } });
   return NextResponse.json({ item });
 }
 

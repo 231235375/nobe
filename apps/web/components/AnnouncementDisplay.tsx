@@ -8,7 +8,7 @@ import { usePathname } from "next/navigation";
 type Announcement = { id: string; title: string; content: string; style: "banner" | "modal"; buttonText: string };
 
 export default function AnnouncementDisplay() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const pathname = usePathname();
   const [item, setItem] = useState<Announcement | null>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -16,7 +16,7 @@ export default function AnnouncementDisplay() {
   useEffect(() => {
     if (pathname !== "/" && pathname !== "/app") return;
     let cancelled = false;
-    fetch("/api/announcements", { cache: "no-store" })
+    fetch(`/api/announcements?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((result) => {
         if (cancelled || !result?.item) return;
@@ -27,7 +27,7 @@ export default function AnnouncementDisplay() {
       })
       .catch(() => undefined);
     return () => { cancelled = true; };
-  }, [pathname]);
+  }, [pathname, language]);
 
   function close() {
     if (item) {

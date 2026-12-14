@@ -47,7 +47,7 @@ export function mergeLocalizedFields(existing: unknown, incoming: unknown, field
   const output = sanitizeLocalizedFields(existing);
   const next = sanitizeLocalizedFields(incoming);
   for (const field of fields) {
-    if (Object.prototype.hasOwnProperty.call(next, field)) output[field] = next[field];
+    if (next[field]) output[field] = next[field]!;
     else delete output[field];
   }
 

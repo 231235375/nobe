@@ -14,15 +14,15 @@ import CheckinRewardButton from "@/components/CheckinRewardButton";
 
 export default function SiteHeader() {
   const { data: session, isPending } = authClient.useSession();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   return (
     <header className="sticky top-0 z-[100] w-full border-b bg-background/85 px-3 py-2 backdrop-blur-md sm:px-6 md:px-10 md:py-3">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-        <Link href="/" aria-label="Nobe 首页" className="flex shrink-0 items-center gap-2 hover:opacity-90">
+        <Link href="/" aria-label={({ zh: "Nobe 首页", en: "Nobe home", ja: "Nobe ホーム", ko: "Nobe 홈", fr: "Accueil Nobe", de: "Nobe-Startseite" })[language]} className="flex shrink-0 items-center gap-2 hover:opacity-90">
           <SiteLogo />
         </Link>
-        <nav className="hidden min-w-0 flex-1 justify-center md:flex" aria-label="网站导航">
+        <nav className="hidden min-w-0 flex-1 justify-center md:flex" aria-label={({ zh: "网站导航", en: "Site navigation", ja: "サイトナビゲーション", ko: "사이트 탐색", fr: "Navigation du site", de: "Seitennavigation" })[language]}>
           <DynamicNavigation surface="home" />
         </nav>
         <div className="flex shrink-0 items-center gap-2">

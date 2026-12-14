@@ -154,7 +154,7 @@ export default function AdminPage() {
       if (overviewResponse.status === 401 || overviewResponse.status === 403) { setForbidden(true); return; }
       if (!overviewResponse.ok) throw new Error("Unable to load dashboard");
       setData(await overviewResponse.json());
-      if (settingsResponse.ok) { const loaded = await settingsResponse.json(); const { translations: _translations, ...plainSettings } = loaded; setSettings({ ...defaults, ...plainSettings }); }
+      if (settingsResponse.ok) { const loaded = await settingsResponse.json(); const plainSettings = Object.fromEntries(Object.entries(loaded).filter(([key]) => key !== "translations")); setSettings({ ...defaults, ...plainSettings }); }
     }).catch((error) => console.error("Admin dashboard error:", error)).finally(() => setLoading(false));
   }, []);
 
@@ -640,10 +640,10 @@ export default function AdminPage() {
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setMessage("");
     try {
-      const response = await fetch("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify((({ translations: _translations, ...plainSettings }) => plainSettings)(settings as Settings & { translations?: unknown })) });
+      const response = await fetch("/api/admin/settings", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(Object.entries(settings).filter(([key]) => key !== "translations"))) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to save settings");
-      const { translations: _translations, ...plainResult } = result; setSettings({ ...defaults, ...plainResult }); setMessage("网站设置已保存。");
+      const plainResult = Object.fromEntries(Object.entries(result).filter(([key]) => key !== "translations")); setSettings({ ...defaults, ...plainResult }); setMessage("网站设置已保存。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setSaving(false); }
   }

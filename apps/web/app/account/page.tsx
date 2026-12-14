@@ -38,13 +38,13 @@ export default function AccountPage() {
   async function loadPoints() {
     try {
       const response = await fetch("/api/account/points", { cache: "no-store" });
-      if (!response.ok) throw new Error("无法加载积分记录");
+      if (!response.ok) throw new Error(tr("无法加载积分记录","Unable to load point history","ポイント履歴を読み込めません","포인트 내역을 불러올 수 없습니다","Impossible de charger l’historique des points","Punkteverlauf konnte nicht geladen werden"));
       const data = await response.json();
       setPointsBalance(Number(data.balance) || 0);
       setPointsHistory(Array.isArray(data.transactions) ? data.transactions : []);
       setPointsError("");
     } catch (error) {
-      showErrorDialog(error instanceof Error ? error.message : "无法加载积分记录");
+      showErrorDialog(error instanceof Error ? error.message : tr("无法加载积分记录","Unable to load point history","ポイント履歴を読み込めません","포인트 내역을 불러올 수 없습니다","Impossible de charger l’historique des points","Punkteverlauf konnte nicht geladen werden"));
     }
   }
 
@@ -58,18 +58,18 @@ export default function AccountPage() {
         body: JSON.stringify({ code: couponCode }),
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "卡券兑换失败");
+      if (!response.ok) throw new Error(result.error || tr("卡券兑换失败","Coupon redemption failed","クーポン交換に失敗しました","쿠폰 교환에 실패했습니다","Échec de l’échange du coupon","Gutschein konnte nicht eingelöst werden"));
       setCouponCode("");
       setCouponMessage(tr(`兑换成功，已增加 ${result.points} 积分。`,`Redeemed successfully. ${result.points} points added.`,`交換が完了しました。${result.points}ポイントを追加しました。`,`교환이 완료되었습니다. ${result.points}포인트가 추가되었습니다.`,`Échange réussi. ${result.points} points ajoutés.`,`Erfolgreich eingelöst. ${result.points} Punkte hinzugefügt.`));
       await loadPoints();
     } catch (error) {
-      showErrorDialog(error instanceof Error ? error.message : "卡券兑换失败");
+      showErrorDialog(error instanceof Error ? error.message : tr("卡券兑换失败","Coupon redemption failed","クーポン交換に失敗しました","쿠폰 교환에 실패했습니다","Échec de l’échange du coupon","Gutschein konnte nicht eingelöst werden"));
     } finally { setCouponBusy(false); }
   }
 
   async function loadProfile() {
     const response = await fetch("/api/account/profile", { cache: "no-store" });
-    if (!response.ok) throw new Error("无法加载账户信息");
+    if (!response.ok) throw new Error(tr("无法加载账户信息","Unable to load account information","アカウント情報を読み込めません","계정 정보를 불러올 수 없습니다","Impossible de charger les informations du compte","Kontoinformationen konnten nicht geladen werden"));
     const data = await response.json() as Profile;
     setProfile(data);
     setName(data.name);
@@ -78,7 +78,7 @@ export default function AccountPage() {
   useEffect(() => {
     if (!isPending && !session) router.replace("/signin");
     if (session) {
-      loadProfile().catch((error: unknown) => setMessage(error instanceof Error ? error.message : "无法加载账户信息"));
+      loadProfile().catch((error: unknown) => setMessage(error instanceof Error ? error.message : tr("无法加载账户信息","Unable to load account information","アカウント情報を読み込めません","계정 정보를 불러올 수 없습니다","Impossible de charger les informations du compte","Kontoinformationen konnten nicht geladen werden")));
       loadPoints();
     }
   }, [isPending, session, router]);
@@ -88,11 +88,11 @@ export default function AccountPage() {
     try {
       const response = await fetch("/api/account/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "保存失败");
+      if (!response.ok) throw new Error(data.error || tr("保存失败","Save failed","保存に失敗しました","저장에 실패했습니다","Échec de l’enregistrement","Speichern fehlgeschlagen"));
       setProfile(data); setName(data.name); setMessage(tr("昵称已更新","Nickname updated","ニックネームを更新しました","닉네임이 업데이트되었습니다","Pseudonyme mis à jour","Anzeigename aktualisiert"));
       await authClient.getSession({ query: { disableCookieCache: true } });
     } catch (error) {
-      showErrorDialog(error instanceof Error ? error.message : "保存失败");
+      showErrorDialog(error instanceof Error ? error.message : tr("保存失败","Save failed","保存に失敗しました","저장에 실패했습니다","Échec de l’enregistrement","Speichern fehlgeschlagen"));
     } finally { setBusy(false); }
   }
 
@@ -104,12 +104,12 @@ export default function AccountPage() {
       const form = new FormData(); form.append("file", file);
       const response = await fetch("/api/account/avatar", { method: "POST", body: form });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "头像上传失败");
+      if (!response.ok) throw new Error(data.error || tr("头像上传失败","Avatar upload failed","アバターのアップロードに失敗しました","프로필 사진 업로드에 실패했습니다","Échec de l’importation de l’avatar","Avatar-Upload fehlgeschlagen"));
       setProfile(data.profile);
       await authClient.getSession({ query: { disableCookieCache: true } });
       setMessage(tr("头像已更新","Avatar updated","アバターを更新しました","프로필 사진이 업데이트되었습니다","Avatar mis à jour","Avatar aktualisiert"));
     } catch (error) {
-      showErrorDialog(error instanceof Error ? error.message : "头像上传失败");
+      showErrorDialog(error instanceof Error ? error.message : tr("头像上传失败","Avatar upload failed","アバターのアップロードに失敗しました","프로필 사진 업로드에 실패했습니다","Échec de l’importation de l’avatar","Avatar-Upload fehlgeschlagen"));
     } finally {
       setAvatarBusy(false);
       event.target.value = "";
@@ -123,11 +123,11 @@ export default function AccountPage() {
     setPasswordBusy(true);
     try {
       const result = await authClient.changePassword({ currentPassword, newPassword });
-      if (result.error) throw new Error(result.error.message || "密码修改失败，请检查当前密码");
+      if (result.error) throw new Error(result.error.message || tr("密码修改失败，请检查当前密码","Password change failed. Check your current password.","パスワードを変更できませんでした。現在のパスワードを確認してください。","비밀번호 변경에 실패했습니다. 현재 비밀번호를 확인하세요.","Échec de la modification. Vérifiez votre mot de passe actuel.","Passwortänderung fehlgeschlagen. Prüfen Sie Ihr aktuelles Passwort."));
       setCurrentPassword(""); setNewPassword(""); setConfirmPassword("");
       setPasswordMessage(tr("密码修改成功","Password changed successfully","パスワードを変更しました","비밀번호가 변경되었습니다","Mot de passe modifié","Passwort erfolgreich geändert"));
     } catch (error) {
-      showErrorDialog(error instanceof Error ? error.message : "密码修改失败，请检查当前密码");
+      showErrorDialog(error instanceof Error ? error.message : tr("密码修改失败，请检查当前密码","Password change failed. Check your current password.","パスワードを変更できませんでした。現在のパスワードを確認してください。","비밀번호 변경에 실패했습니다. 현재 비밀번호를 확인하세요.","Échec de la modification. Vérifiez votre mot de passe actuel.","Passwortänderung fehlgeschlagen. Prüfen Sie Ihr aktuelles Passwort."));
     } finally { setPasswordBusy(false); }
   }
 

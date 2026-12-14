@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   if (!valid(body)) return NextResponse.json({ error: "请填写有效的公告标题、内容和展示设置。" }, { status: 400 });
   const { startsAt, endsAt } = dates(body);
   if (startsAt && endsAt && endsAt <= startsAt) return NextResponse.json({ error: "结束时间必须晚于开始时间。" }, { status: 400 });
-  const item = await prisma.announcement.create({ data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt } });
+  const item = await prisma.announcement.create({ data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt, translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)) } });
   return NextResponse.json({ item }, { status: 201 });
 }
 export async function PATCH(request: Request) {

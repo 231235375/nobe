@@ -1,11 +1,14 @@
 "use client";
 
+import { useLanguage } from "@/components/language-provider";
+
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 type Announcement = { id: string; title: string; content: string; style: "banner" | "modal"; buttonText: string };
 
 export default function AnnouncementDisplay() {
+  const { t } = useLanguage();
   const pathname = usePathname();
   const [item, setItem] = useState<Announcement | null>(null);
   const [dismissed, setDismissed] = useState(false);
@@ -47,7 +50,7 @@ export default function AnnouncementDisplay() {
     <div role="dialog" aria-modal="true" aria-labelledby="nobe-announcement-title" className="fixed inset-0 z-[100] grid place-items-center bg-black/60 p-5 backdrop-blur-sm">
       <div className="relative w-full max-w-lg rounded-2xl border border-white/10 bg-background p-7 text-foreground shadow-2xl">
         <button type="button" onClick={close} aria-label="关闭公告" className="absolute right-4 top-4 rounded-full px-2 py-1 text-xl leading-none text-muted-foreground transition hover:bg-muted hover:text-foreground">×</button>
-        <div className="mb-4 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold tracking-wide text-amber-600">NOBE · 公告</div>
+        <div className="mb-4 inline-flex rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold tracking-wide text-amber-600">NOBE · {t("announcementLabel")}</div>
         <h2 id="nobe-announcement-title" className="pr-6 text-xl font-semibold">{item.title}</h2>
         <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{item.content}</p>
         <button type="button" onClick={close} className="mt-7 w-full rounded-xl bg-[#111111] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#292929]">{item.buttonText}</button>

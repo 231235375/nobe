@@ -490,10 +490,6 @@ export default function App() {
 
       <main className="flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
         <aside className="fixed inset-x-0 bottom-0 z-[110] flex h-[68px] w-full shrink-0 flex-row items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:top-[68px] xl:z-40 xl:h-[calc(100vh-68px)] xl:w-[224px] xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
-          <div className="mb-6 hidden items-center justify-start gap-2 px-1 xl:flex">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg shadow-sky-500/20"><IconSparkles size={19}/></span>
-            <span className="min-w-0"><span className="block text-xs font-bold tracking-[.16em] text-slate-900 dark:text-white">NOBE STUDIO</span><span className="block text-[10px] text-slate-400">AI IMAGE WORKSPACE</span></span>
-          </div>
           <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">工作空间</p>
           <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconSparkles size={19}/><span className="leading-none xl:text-sm">工作台</span>

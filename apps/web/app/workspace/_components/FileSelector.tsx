@@ -175,10 +175,10 @@ export default function FileSelector({
                   singleImageMode && "mt-2 h-11 min-w-32 self-center rounded-lg border border-primary/20 bg-primary/10 px-5 text-sm font-medium text-primary shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/15 hover:text-primary"
                 )}
                 onClick={() => removeFile(file.id)}
-                aria-label={singleImageMode ? "更换图片" : "Remove file"}
+                aria-label={singleImageMode ? t("replaceImage") : "Remove file"}
               >
                 {!singleImageMode && <IconTrash className="size-4 text-red-400" aria-hidden="true" />}
-                {singleImageMode && <span>更换图片</span>}
+                {singleImageMode && <span>{t("replaceImage")}</span>}
               </Button>
             </div>
           ))}

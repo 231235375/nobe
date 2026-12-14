@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields } from "@/lib/content-i18n";
 
 async function isAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   if (!body || typeof body.name !== "string" || !body.name.trim() || body.name.trim().length > 80 || !validUrl(body.url) || !Number.isInteger(Number(body.sortOrder ?? 0))) {
     return NextResponse.json({ error: "请填写有效的名称、HTTP/HTTPS 链接和排序数字。" }, { status: 400 });
   }
-  const item = await prisma.friendLink.create({ data: { name: body.name.trim(), url: body.url.trim(), sortOrder: Number(body.sortOrder ?? 0), active: body.active !== false } });
+  const item = await prisma.friendLink.create({ data: { name: body.name.trim(), translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)), url: body.url.trim(), sortOrder: Number(body.sortOrder ?? 0), active: body.active !== false } });
   return NextResponse.json({ item }, { status: 201 });
 }
 

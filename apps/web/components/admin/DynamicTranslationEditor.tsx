@@ -100,7 +100,7 @@ export default function DynamicTranslationEditor({
   useEffect(() => {
     requestVersionRef.current += 1;
     if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
-    if (!Object.values(source).some(text => typeof text === "string" && text.trim())) return;
+    if (!Object.values(source).some(text => typeof text === "string" && text.trim())) { setBusy(false); return; }
     autoTimerRef.current = setTimeout(() => { void autoTranslateRef.current(); }, 900);
     return () => { if (autoTimerRef.current) clearTimeout(autoTimerRef.current); };
   }, [sourceSignature]);

@@ -107,6 +107,7 @@ export default function AdminPage() {
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
   const [workspaceUploadHint, setWorkspaceUploadHint] = useState("点击下方区域或拖放图片，开始处理。");
   const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、保留细节与高品质图像处理的创作空间。");
+  const [apiDisplayTranslations, setApiDisplayTranslations] = useState<DynamicTranslations>({});
   const [apiDisplayBusy, setApiDisplayBusy] = useState(false);
   const [apiDisplayMessage, setApiDisplayMessage] = useState("");
   const [briaSource, setBriaSource] = useState<"admin" | "environment" | "none">("none");
@@ -329,6 +330,7 @@ export default function AdminPage() {
       const pointsResponse = await fetch("/api/admin/points", { cache: "no-store" });
       const points = await pointsResponse.json();
       if (!pointsResponse.ok) throw new Error(points.error || "API 显示设置读取失败");
+      setApiDisplayTranslations(points.translations || {});
       setBriaDisplayName(points.briaDisplayName || "Bria RMBG 3.0");
       setBriaDescription(points.briaDescription || "快速一键智能抠图，精准识别主体并保留边缘细节。");
       setNanoDisplayName(points.nanoDisplayName || "Nano Banana 3");
@@ -353,7 +355,7 @@ export default function AdminPage() {
   async function saveApiDisplaySettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setApiDisplayBusy(true); setApiDisplayMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, translations: apiDisplayTranslations }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
       setApiDisplayMessage("API 显示及启用状态已保存，工作台将立即更新。");
@@ -1009,6 +1011,7 @@ export default function AdminPage() {
             <h2 className="font-semibold">{tr("工作台 API 卡片显示设置", "Workspace API card display settings", "ワークスペースAPIカード表示設定", "작업 공간 API 카드 표시 설정", "Paramètres d’affichage des cartes API", "Anzeigeeinstellungen für API-Karten im Arbeitsbereich")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">分别设置每个 API 在工作台卡片中展示的名称和功能描述。保存后对工作台用户生效，无需重新部署。</p>
             <form onSubmit={saveApiDisplaySettings} className="mt-5 grid gap-4 md:grid-cols-2">
+              <DynamicTranslationEditor value={apiDisplayTranslations} onChange={setApiDisplayTranslations} fields={[{key:"briaDisplayName",label:"Bria API 名称"},{key:"briaDescription",label:"Bria 功能描述",multiline:true},{key:"nanoDisplayName",label:"Nano Banana API 名称"},{key:"nanoDescription",label:"Nano Banana 功能描述",multiline:true},{key:"workspaceUploadHint",label:"工作台上传提示"},{key:"workspaceIntroText",label:"工作台介绍",multiline:true}]} title="API 卡片与工作台文案多语言版本" />
               <div className="space-y-3 rounded-xl border p-4">
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="font-medium">Bria RMBG 3.0</h3>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -40,9 +41,15 @@ export async function POST(request: Request) {
   const targets = supportedContentLocales.filter(locale => locale !== "zh");
   const output: LocalizedFields = structuredClone(existing);
   const failures: string[] = [];
-  const jobs = fields.flatMap(([field, raw]) => targets
-    .filter(locale => !existing[field]?.[locale]?.trim())
-    .map(locale => ({ field, text: (raw as string).trim(), locale })));
+  const sourceHash = (text: string) => createHash("sha256").update(text).digest("hex");
+  const jobs = fields.flatMap(([field, raw]) => targets.flatMap(locale => {
+    const text = (raw as string).trim();
+    const current = existing[field]?.[locale]?.trim();
+    let metadata: Record<string, string> = {};
+    try { metadata = JSON.parse(existing.__auto?.[locale] || "{}"); } catch { metadata = {}; }
+    if (current && metadata[field] !== sourceHash(text)) return [];
+    return [{ field, text, locale }];
+  }));
   let cursor = 0;
   const workers = Array.from({ length: Math.min(4, jobs.length) }, async () => {
     while (cursor < jobs.length) {
@@ -51,6 +58,10 @@ export async function POST(request: Request) {
       try {
         const translated = await translateText(job.text, job.locale);
         output[job.field] = { ...(output[job.field] || {}), [job.locale]: translated };
+        let metadata: Record<string, string> = {};
+        try { metadata = JSON.parse(output.__auto?.[job.locale] || "{}"); } catch { metadata = {}; }
+        metadata[job.field] = sourceHash(job.text);
+        output.__auto = { ...(output.__auto || {}), [job.locale]: JSON.stringify(metadata) };
       } catch {
         failures.push(`${job.field}:${job.locale}`);
       }

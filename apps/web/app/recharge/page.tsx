@@ -15,6 +15,7 @@ type RechargePackage = { id: string; name: string; priceCents: number; points: n
 export default function RechargePage() {
   const router = useRouter();
   const { t, language } = useLanguage();
+  const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const { data: session, isPending } = authClient.useSession();
   const [packages, setPackages] = useState<RechargePackage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,10 +25,10 @@ export default function RechargePage() {
     fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
-        if (active) document.title = `购买套餐 - ${settings.siteName?.trim() || "Nobe"}`;
+        if (active) document.title = `${tr("购买套餐","Purchase plan","プランを購入","요금제 구매","Acheter un forfait","Paket kaufen")} - ${settings.siteName?.trim() || "Nobe"}`;
       })
       .catch(() => {
-        if (active) document.title = "购买套餐 - Nobe";
+        if (active) document.title = `${tr("购买套餐","Purchase plan","プランを購入","요금제 구매","Acheter un forfait","Paket kaufen")} - Nobe`;
       });
     return () => { active = false; };
   }, [language]);

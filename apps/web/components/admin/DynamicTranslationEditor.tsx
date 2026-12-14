@@ -50,6 +50,7 @@ export default function DynamicTranslationEditor({
   const [locale, setLocale] = useState<(typeof locales)[number][0]>("en");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const requestVersionRef = useRef(0);
   const copy = {
     zh: { hint: "自动翻译使用 Google 翻译，原文会发送至该服务。中文原文请在上方主表单编辑。停止输入后会自动生成缺失译文；手动修改过的译文不会覆盖。也可点击按钮重新尝试。", translate: "自动翻译缺失内容", working: "正在翻译…", done: "自动翻译完成", none: "没有需要生成的空白译文", failed: "部分内容翻译失败，可稍后重试。", error: "自动翻译暂时不可用，请稍后重试。" },
     en: { hint: "Uses Google Translate; source text is sent to that service. Edit the Chinese source in the main form above. Missing translations are generated automatically after you stop typing; manual translations are preserved. Use the button to retry if needed.", translate: "Auto-translate missing", working: "Translating…", done: "Automatic translation completed", none: "There are no empty translations to generate", failed: "Some fields could not be translated. Try again later.", error: "Automatic translation is temporarily unavailable." },
@@ -71,6 +72,7 @@ export default function DynamicTranslationEditor({
     onChange(next);
   }
   async function autoTranslate() {
+    const requestVersion = ++requestVersionRef.current;
     setBusy(true);
     setMessage("");
     try {
@@ -81,12 +83,13 @@ export default function DynamicTranslationEditor({
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Translation failed");
+      if (requestVersion !== requestVersionRef.current) return;
       onChange(result.translations || value);
       setMessage(result.failed?.length ? copy.failed : result.generated ? copy.done : copy.none);
     } catch {
-      setMessage(copy.error);
+      if (requestVersion === requestVersionRef.current) setMessage(copy.error);
     } finally {
-      setBusy(false);
+      if (requestVersion === requestVersionRef.current) setBusy(false);
     }
   }
   const sourceSignature = JSON.stringify(source);
@@ -95,6 +98,7 @@ export default function DynamicTranslationEditor({
   autoTranslateRef.current = autoTranslate;
 
   useEffect(() => {
+    requestVersionRef.current += 1;
     if (autoTimerRef.current) clearTimeout(autoTimerRef.current);
     if (!Object.values(source).some(text => typeof text === "string" && text.trim())) return;
     autoTimerRef.current = setTimeout(() => { void autoTranslateRef.current(); }, 900);

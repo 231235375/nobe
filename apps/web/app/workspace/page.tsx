@@ -32,7 +32,6 @@ import {
   IconPhoto,
   IconCpu,
   IconShieldCheck,
-  IconChevronLeft,
   IconChevronRight,
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
@@ -59,7 +58,6 @@ export default function App() {
   const { t } = useLanguage();
   const [state, setState] = useState<State>("idle");
   const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
-  const [isMobileToolbarExpanded, setIsMobileToolbarExpanded] = useState(false);
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
   const isProcessing = state === "processing";
   const [processingState, setProcessingState] = useState<
@@ -491,37 +489,30 @@ export default function App() {
       </header>
 
       <main className="flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
-        <aside className={cn(
-          "sticky top-[68px] z-40 flex h-[calc(100vh-68px)] shrink-0 flex-col border-r border-slate-200/80 bg-white/95 py-5 shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl transition-[width,padding] duration-200 dark:border-white/10 dark:bg-[#0b1b2b]/95",
-          isMobileToolbarExpanded ? "w-36 px-2" : "w-[60px] px-1.5",
-          "sm:w-[76px] sm:px-2.5 xl:w-[224px] xl:items-stretch xl:px-3"
-        )}>
-          <div className="mb-6 flex items-center justify-center gap-2 px-1 xl:justify-start">
+        <aside className="fixed inset-x-0 bottom-0 z-[110] flex h-[68px] w-full shrink-0 flex-row items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:top-[68px] xl:z-40 xl:h-[calc(100vh-68px)] xl:w-[224px] xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
+          <div className="mb-6 hidden items-center justify-start gap-2 px-1 xl:flex">
             <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 text-white shadow-lg shadow-sky-500/20"><IconSparkles size={19}/></span>
-            <span className={cn("hidden min-w-0 xl:block", isMobileToolbarExpanded && "block")}><span className="block text-xs font-bold tracking-[.16em] text-slate-900 dark:text-white">NOBE STUDIO</span><span className="block text-[10px] text-slate-400">AI IMAGE WORKSPACE</span></span>
+            <span className="min-w-0"><span className="block text-xs font-bold tracking-[.16em] text-slate-900 dark:text-white">NOBE STUDIO</span><span className="block text-[10px] text-slate-400">AI IMAGE WORKSPACE</span></span>
           </div>
           <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">工作空间</p>
-          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("mb-1 flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold transition xl:justify-start", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white", isMobileToolbarExpanded && "justify-start")}>
-            <IconSparkles size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>工作台首页</span>
+          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+            <IconSparkles size={19}/><span className="leading-none xl:text-sm">工作台</span>
           </button>
           <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">AI 工具</p>
-          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("mb-1 flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-medium transition xl:justify-start", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white", isMobileToolbarExpanded && "justify-start")}>
-            <IconCpu size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>智能抠图</span>
+          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+            <IconCpu size={19}/><span className="leading-none xl:text-sm">智能抠图</span>
           </button>}
-          {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "nano" ? "page" : undefined} className={cn("mb-1 flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-medium transition xl:justify-start", activeWorkspaceView && selectedEngine === "nano" ? "bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white", isMobileToolbarExpanded && "justify-start")}>
-            <IconPhoto size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>Nano Banana</span>
+          {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "nano" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "nano" ? "bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+            <IconPhoto size={19}/><span className="leading-none xl:text-sm">Nano Banana</span>
           </button>}
-          <div className="mt-auto border-t border-slate-100 pt-4 dark:border-white/10">
-            <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className={cn("flex w-full items-center justify-center gap-3 rounded-xl px-2.5 py-3 text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:justify-start", isMobileToolbarExpanded && "justify-start")}>
-              <IconHistory size={19}/><span className={cn("hidden xl:inline", isMobileToolbarExpanded && "inline")}>处理历史</span>
+          <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
+            <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
+              <IconHistory size={19}/><span className="leading-none xl:text-sm">处理历史</span>
             </button>
           </div>
-          <button type="button" onClick={() => setIsMobileToolbarExpanded((expanded) => !expanded)} className="absolute -right-3 top-5 z-50 flex size-6 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:bg-sky-50 hover:text-sky-700 dark:border-white/15 dark:bg-[#13283b] dark:text-slate-200 sm:hidden" aria-label={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"} title={isMobileToolbarExpanded ? "收起工具栏" : "展开工具栏"}>
-            {isMobileToolbarExpanded ? <IconChevronLeft size={15}/> : <IconChevronRight size={15}/>}
-          </button>
         </aside>
 
-        <div className="min-w-0 flex-1 overflow-x-hidden">
+        <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {!activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">
@@ -656,7 +647,7 @@ export default function App() {
         </div>
       )}
 
-      <Footer showFriendLinks={false} alwaysShow showOnMobile />
+      <div className="pb-20 xl:pb-0"><Footer showFriendLinks={false} alwaysShow showOnMobile /></div>
     </>
   );
 }

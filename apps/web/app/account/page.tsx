@@ -16,6 +16,7 @@ export default function AccountPage() {
   const router = useRouter();
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
+  const dateLocale = ({ zh: "zh-CN", en: "en-US", ja: "ja-JP", ko: "ko-KR", fr: "fr-FR", de: "de-DE" })[language];
   const { data: session, isPending } = authClient.useSession();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [pointsBalance, setPointsBalance] = useState(0);
@@ -158,7 +159,7 @@ export default function AccountPage() {
         <form onSubmit={save} className="grid gap-4">
           <label className="text-sm font-medium">{t("nickname")}<input value={name} onChange={e => setName(e.target.value)} maxLength={40} required className="mt-2 w-full rounded-lg border bg-background px-3 py-2.5" /></label>
           <label className="text-sm font-medium">{t("emailLabel")}<input value={profile?.email || session.user.email} readOnly className="mt-2 w-full rounded-lg border bg-muted px-3 py-2.5 text-muted-foreground" /><span className="mt-1 block text-xs text-muted-foreground">{t("emailEditHint")}</span></label>
-          <div className="text-xs text-muted-foreground">{t("createdLabel")}：{profile ? new Date(profile.createdAt).toLocaleString() : "—"}</div>
+          <div className="text-xs text-muted-foreground">{t("createdLabel")}：{profile ? new Date(profile.createdAt).toLocaleString(dateLocale) : "—"}</div>
           <Button type="submit" disabled={busy || name.trim() === profile?.name}>{busy ? t("saving") : t("saveProfile")}</Button>
           {message && <p role="status" className="text-sm">{message}</p>}
         </form>
@@ -206,7 +207,7 @@ export default function AccountPage() {
                     <div className="min-w-0">
                       <p className="font-medium">{label}</p>
                       {entry.description && <p className="text-xs text-muted-foreground">{entry.description}</p>}
-                      <p className="text-xs text-muted-foreground">{new Date(entry.createdAt).toLocaleString()}</p>
+                      <p className="text-xs text-muted-foreground">{new Date(entry.createdAt).toLocaleString(dateLocale)}</p>
                     </div>
                     <span className={entry.amount > 0 ? "shrink-0 font-semibold text-green-600" : "shrink-0 font-semibold"}>
                       {entry.amount > 0 ? "+" : ""}{entry.amount}

@@ -31,7 +31,7 @@ export default function LanguageToggle() {
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Select language"
+        aria-label={({ zh: "切换语言", en: "Select language", ja: "言語を選択", ko: "언어 선택", fr: "Choisir la langue", de: "Sprache auswählen" })[language]}
         onClick={() => setOpen((value) => !value)}
         onFocus={() => setOpen(true)}
         className="inline-flex h-9 items-center gap-2 rounded-xl border border-border/70 bg-background px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-border hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -45,7 +45,7 @@ export default function LanguageToggle() {
       {open && (
         <div
           role="menu"
-          aria-label="Language"
+          aria-label={({ zh: "语言", en: "Language", ja: "言語", ko: "언어", fr: "Langue", de: "Sprache" })[language]}
           className="absolute right-0 top-full z-[100] min-w-36 rounded-xl border bg-background p-1 pt-2 shadow-lg"
         >
           {languages.map((item) => (

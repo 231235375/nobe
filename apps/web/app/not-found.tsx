@@ -14,13 +14,14 @@ import { IconArrowLeft, IconArrowUpRight, IconCompass, IconHome, IconSparkles } 
 
 export default function NotFound() {
   const { data: session, isPending } = authClient.useSession();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const badge = ({ zh: "NOBE · AI 图像工作室", en: "NOBE · AI IMAGE WORKSPACE", ja: "NOBE · AI画像ワークスペース", ko: "NOBE · AI 이미지 작업 공간", fr: "NOBE · ESPACE DE TRAVAIL IA", de: "NOBE · KI-ARBEITSBEREICH" })[language];
 
   return (
     <div className="flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
       <header className="sticky top-0 z-50 w-full border-b bg-background/85 px-3 py-2 backdrop-blur-xl sm:px-6 md:px-10 md:py-4">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-          <Link href="/" aria-label="Nobe 首页" className="flex shrink-0 items-center hover:opacity-90">
+          <Link href="/" aria-label={({ zh: "Nobe 首页", en: "Nobe home", ja: "Nobe ホーム", ko: "Nobe 홈", fr: "Accueil Nobe", de: "Nobe-Startseite" })[language]} className="flex shrink-0 items-center hover:opacity-90">
             <SiteLogo />
           </Link>
           <nav className="hidden min-w-0 items-center gap-5 text-sm font-medium text-muted-foreground md:flex lg:gap-8">
@@ -64,7 +65,7 @@ export default function NotFound() {
         <section className="relative z-10 mx-auto w-full max-w-3xl text-center">
           <div className="mx-auto mb-8 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/[0.06] px-4 py-2 text-xs font-semibold tracking-[0.18em] text-primary sm:text-sm">
             <IconSparkles size={16} stroke={1.8} />
-            NOBE · AI IMAGE WORKSPACE
+            {badge}
           </div>
           <div className="relative mx-auto mb-2 w-fit">
             <span className="select-none font-heading text-[clamp(8rem,25vw,17rem)] font-bold leading-[0.78] tracking-[-0.09em] text-foreground/[0.055]">404</span>
@@ -74,24 +75,24 @@ export default function NotFound() {
               </div>
             </div>
           </div>
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">Page not found</p>
-          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">这个页面暂时找不到</h1>
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.24em] text-primary">{t("notFoundEyebrow")}</p>
+          <h1 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">{t("notFoundTitle")}</h1>
           <p className="mx-auto mt-5 max-w-xl text-pretty text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
-            你访问的链接可能已失效、地址输入有误，或页面已经迁移。别担心，返回首页或前往工作台继续使用 Nobe。
+            {t("notFoundDesc")}
           </p>
           <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button render={<Link href="/" />} nativeButton={false} className="h-12 min-w-40 cursor-pointer rounded-full px-6">
               <IconHome className="mr-2 h-4 w-4" />
-              返回首页
+              {t("backHome")}
             </Button>
             <Button variant="outline" render={<Link href={session ? "/workspace" : "/signin"} />} nativeButton={false} className="h-12 min-w-40 cursor-pointer rounded-full px-6">
-              {session ? "进入工作台" : "登录后进入工作台"}
+              {session ? t("goWorkspace") : t("loginWorkspace")}
               <IconArrowUpRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
           <Link href="/" className="mt-8 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
             <IconArrowLeft size={14} />
-            回到 Nobe 首页
+            {t("backNobeHome")}
           </Link>
         </section>
       </main>

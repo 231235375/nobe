@@ -42,7 +42,7 @@ export default function AvatarDropdown({ session }: { session: NonNullable<Retur
             <DropdownMenuItem render={<Link href="/settings"/>}><IconSettings/>{t("settings")}</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator/>
-          <DropdownMenuItem className="cursor-pointer" disabled={signingOut} onClick={handleSignOut}><IconLogout className="size-4"/>{signingOut ? "退出中…" : t("signOut")}</DropdownMenuItem>
+          <DropdownMenuItem className="cursor-pointer" disabled={signingOut} onClick={handleSignOut}><IconLogout className="size-4"/>{signingOut ? t("signingOut") : t("signOut")}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </div>

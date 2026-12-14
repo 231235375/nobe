@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields, parseLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -27,7 +28,7 @@ async function validateParent(parentId: string | null | undefined) {
 export async function GET() {
   if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const items = await prisma.navigationItem.findMany({ orderBy: [{ parentId: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }] });
-  return NextResponse.json({ items });
+  return NextResponse.json({ items: items.map(({ translationsJson, ...item }) => ({ ...item, translations: parseLocalizedFields(translationsJson) })) });
 }
 
 export async function POST(request: Request) {
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
   const parentId = typeof body.parentId === "string" && body.parentId ? body.parentId : null;
   if (!await validateParent(parentId)) return NextResponse.json({ error: "二级导航只能挂在一级导航下" }, { status: 400 });
   const item = await prisma.navigationItem.create({ data: {
-    label: body.label.trim(), url: body.url.trim(), parentId,
+    label: body.label.trim(), translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)), url: body.url.trim(), parentId,
     sortOrder: Number.isFinite(Number(body.sortOrder)) ? Math.trunc(Number(body.sortOrder)) : 0,
     showOnHome: body.showOnHome !== false, showInApp: body.showInApp === true, active: body.active !== false,
   } });
@@ -56,7 +57,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "请先移动该一级导航下的二级导航" }, { status: 400 });
   }
   const item = await prisma.navigationItem.update({ where: { id: body.id }, data: {
-    label: body.label.trim(), url: body.url.trim(), parentId,
+    label: body.label.trim(), translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)), url: body.url.trim(), parentId,
     sortOrder: Number.isFinite(Number(body.sortOrder)) ? Math.trunc(Number(body.sortOrder)) : 0,
     showOnHome: body.showOnHome === true, showInApp: body.showInApp === true, active: body.active === true,
   } });

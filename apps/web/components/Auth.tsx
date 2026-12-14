@@ -20,7 +20,7 @@ import { useLanguage } from "@/components/language-provider";
 
 export default function Auth({ type }: { type: "signin" | "signup" }) {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { data: session } = authClient.useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -36,6 +36,27 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   }, [session, router]);
 
   useEffect(() => {
+    let active = true;
+    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(settings => {
+        if (!active) return;
+        const siteName = settings?.siteName?.trim() || "Nobe";
+        const page = {
+          zh: type === "signin" ? "登录" : "注册",
+          en: type === "signin" ? "Sign in" : "Sign up",
+          ja: type === "signin" ? "ログイン" : "新規登録",
+          ko: type === "signin" ? "로그인" : "회원가입",
+          fr: type === "signin" ? "Connexion" : "Inscription",
+          de: type === "signin" ? "Anmelden" : "Registrieren",
+        }[language];
+        document.title = `${page} - ${siteName}`;
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [language, type]);
+
+  useEffect(() => {
     fetch("/api/site-settings", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((settings) => {
@@ -49,7 +70,7 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (type === "signup" && !legalAccepted) {
-      setError("请先阅读并同意服务与条款及隐私政策。");
+      setError(t("legalRequired"));
       return;
     }
     setLoading(true);
@@ -152,10 +173,10 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
                   className="mt-1 size-4 shrink-0 accent-foreground"
                 />
                 <span>
-                  我已阅读并同意
-                  {termsOfServiceUrl ? <Link href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">服务与条款</Link> : <span className="mx-1 font-medium text-foreground">服务与条款</span>}
-                  和
-                  {privacyPolicyUrl ? <Link href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">隐私政策</Link> : <span className="ml-1 font-medium text-foreground">隐私政策</span>}
+                  {t("legalAgree")}
+                  {termsOfServiceUrl ? <Link href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">{t("legalTerms")}</Link> : <span className="mx-1 font-medium text-foreground">{t("legalTerms")}</span>}
+                  {t("legalAnd")}
+                  {privacyPolicyUrl ? <Link href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">{t("privacyPolicy")}</Link> : <span className="ml-1 font-medium text-foreground">{t("privacyPolicy")}</span>}
                 </span>
               </label>
             )}

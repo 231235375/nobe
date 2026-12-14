@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields, parseLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -28,7 +29,7 @@ function dates(body: any) {
 export async function GET() {
   if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const items = await prisma.announcement.findMany({ orderBy: [{ createdAt: "desc" }] });
-  return NextResponse.json({ items });
+  return NextResponse.json({ items: items.map(({ translationsJson, ...item }) => ({ ...item, translations: parseLocalizedFields(translationsJson) })) });
 }
 export async function POST(request: Request) {
   if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   if (!valid(body)) return NextResponse.json({ error: "请填写有效的公告标题、内容和展示设置。" }, { status: 400 });
   const { startsAt, endsAt } = dates(body);
   if (startsAt && endsAt && endsAt <= startsAt) return NextResponse.json({ error: "结束时间必须晚于开始时间。" }, { status: 400 });
-  const item = await prisma.announcement.create({ data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt } });
+  const item = await prisma.announcement.create({ data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt, translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)) } });
   return NextResponse.json({ item }, { status: 201 });
 }
 export async function PATCH(request: Request) {
@@ -47,7 +48,7 @@ export async function PATCH(request: Request) {
   if (!existing) return NextResponse.json({ error: "公告不存在。" }, { status: 404 });
   const { startsAt, endsAt } = dates(body);
   if (startsAt && endsAt && endsAt <= startsAt) return NextResponse.json({ error: "结束时间必须晚于开始时间。" }, { status: 400 });
-  const item = await prisma.announcement.update({ where: { id: body.id }, data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt } });
+  const item = await prisma.announcement.update({ where: { id: body.id }, data: { title: body.title.trim(), content: body.content.trim(), style: body.style, buttonText: body.buttonText.trim(), active: body.active, startsAt, endsAt, translationsJson: JSON.stringify(sanitizeLocalizedFields(body.translations)) } });
   return NextResponse.json({ item });
 }
 export async function DELETE(request: Request) {

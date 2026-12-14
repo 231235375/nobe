@@ -164,6 +164,7 @@ model PointsCoupon {
 model SiteSetting {
   id          String   @id @default("global")
   siteName    String   @default("Nobe")
+  translationsJson String @default("{}")
   description String   @default("Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.")
   keywords    String   @default("AI background remover, background removal, transparent PNG, image editing")
   footerText  String   @default("Powered by Nobe")
@@ -222,6 +223,7 @@ model SiteSetting {
 model FriendLink {
   id        String   @id @default(cuid())
   name      String
+  translationsJson String @default("{}")
   url       String
   sortOrder Int      @default(0)
   active    Boolean  @default(true)
@@ -234,6 +236,7 @@ model FriendLink {
 model NavigationItem {
   id          String   @id @default(cuid())
   label       String
+  translationsJson String @default("{}")
   url         String
   parentId    String?
   parent      NavigationItem?  @relation("NavigationTree", fields: [parentId], references: [id], onDelete: Cascade)
@@ -255,6 +258,7 @@ model Announcement {
   id          String   @id @default(cuid())
   title       String
   content     String   @db.Text
+  translationsJson String @default("{}")
   style       String   @default("banner")
   buttonText  String   @default("知道了")
   active      Boolean  @default(false)

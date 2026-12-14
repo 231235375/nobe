@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { randomUUID } from "crypto";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sanitizeLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -34,7 +35,7 @@ function parsePackages(value: unknown) {
       throw new Error("请检查套餐名称、价格、积分和排序，数值必须为有效整数。");
     }
     return {
-      id, name, priceCents, points, bonusPoints,
+      id, name, translations: sanitizeLocalizedFields(item.translations), priceCents, points, bonusPoints,
       description: typeof item.description === "string" ? item.description.trim().slice(0, 200) : "",
       sortOrder, active: item.active !== false,
     };

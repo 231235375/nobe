@@ -33,7 +33,7 @@ export default function ReferralsPage() {
           {t("goToApp")}
         </Button>
         <h1 className="mt-5 text-2xl font-bold">{t("inviteFriends")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">邀请好友加入 Nobe，与好友一起体验高品质 AI 抠图。</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("invitePageDesc")}</p>
         <ReferralPanel />
       </div>
     </main>

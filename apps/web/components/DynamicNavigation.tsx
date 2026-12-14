@@ -2,18 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useLanguage } from "@/components/language-provider";
 
 type Item = { id: string; label: string; url: string; parentId: string | null };
 export default function DynamicNavigation({ surface }: { surface: "home" | "app" }) {
+  const { language } = useLanguage();
+  const navigationLabel = ({ zh: "网站导航", en: "Site navigation", ja: "サイトナビゲーション", ko: "사이트 탐색", fr: "Navigation du site", de: "Seitennavigation" })[language];
   const [items, setItems] = useState<Item[]>([]);
   useEffect(() => {
     let active = true;
-    fetch(`/api/navigation?surface=${surface}`, { cache: "no-store" })
+    fetch(`/api/navigation?surface=${surface}&lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { items: [] })
       .then((data) => { if (active) setItems(Array.isArray(data.items) ? data.items : []); })
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
-  }, [surface]);
+  }, [surface, language]);
 
   const isHomeLink = (url: string) => {
     const trimmed = url.trim().toLowerCase();
@@ -25,7 +28,7 @@ export default function DynamicNavigation({ surface }: { surface: "home" | "app"
   if (!roots.length) return null;
   const linkClass = "whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground";
   return (
-    <nav aria-label="网站导航" className="flex min-w-0 items-center gap-1 overflow-x-auto">
+    <nav aria-label={navigationLabel} className="flex min-w-0 items-center gap-1 overflow-x-auto">
       {roots.map((root) => {
         const children = visibleItems.filter((item) => item.parentId === root.id);
         return children.length ? (

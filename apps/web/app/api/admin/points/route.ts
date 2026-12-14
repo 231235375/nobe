@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseLocalizedFields, mergeLocalizedFields } from "@/lib/content-i18n";
 
 async function requireAdmin() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -82,9 +83,10 @@ export async function GET() {
     where: { id: "global" },
     create: { id: "global", pointsPerImage: 1, inviterRewardPoints: 10, inviteeRewardPoints: 5 },
     update: {},
-    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
+    select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
-  return NextResponse.json(settings);
+  const { translationsJson, ...rest } = settings;
+  return NextResponse.json({ ...rest, translations: parseLocalizedFields(translationsJson) });
 }
 
 export async function PUT(request: NextRequest) {
@@ -105,6 +107,7 @@ export async function PUT(request: NextRequest) {
   const nanoDescription = typeof body?.nanoDescription === "string" ? body.nanoDescription.trim() : current.nanoDescription;
   const workspaceUploadHint = typeof body?.workspaceUploadHint === "string" ? body.workspaceUploadHint.trim() : current.workspaceUploadHint;
   const workspaceIntroText = typeof body?.workspaceIntroText === "string" ? body.workspaceIntroText.trim() : current.workspaceIntroText;
+  const translationsJson = body?.translations ? JSON.stringify(mergeLocalizedFields(parseLocalizedFields(current.translationsJson), body.translations, ["briaDisplayName", "briaDescription", "nanoDisplayName", "nanoDescription", "workspaceUploadHint", "workspaceIntroText"])) : current.translationsJson;
   const briaApiEnabled = typeof body?.briaApiEnabled === "boolean" ? body.briaApiEnabled : current.briaApiEnabled;
   const nanoApiEnabled = typeof body?.nanoApiEnabled === "boolean" ? body.nanoApiEnabled : current.nanoApiEnabled;
   const inviterRewardPoints = Number(body?.inviterRewardPoints ?? current.inviterRewardPoints);
@@ -129,8 +132,8 @@ export async function PUT(request: NextRequest) {
   }
   const settings = await prisma.siteSetting.upsert({
     where: { id: "global" },
-    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
-    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
+    create: { id: "global", pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, translationsJson, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
+    update: { pointsPerImage: briaPointsCost, briaPointsCost, nanoPointsCost, nano1KPointsCost, nano2KPointsCost, nano4KPointsCost, nano8KPointsCost, briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, translationsJson, briaApiEnabled, nanoApiEnabled, inviterRewardPoints, inviteeRewardPoints, dailyCheckinPoints, checkin7DayThreshold, checkin7DayBonusPoints, checkin30DayThreshold, checkin30DayBonusPoints },
     select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
   return NextResponse.json({ success: true, ...settings });

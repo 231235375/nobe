@@ -50,9 +50,9 @@ export default function DynamicTranslationEditor({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Translation failed");
       onChange(result.translations || value);
-      setMessage(result.failed?.length ? hint.failed : result.generated ? hint.done : hint.none);
+      setMessage(result.failed?.length ? copy.failed : result.generated ? copy.done : copy.none);
     } catch {
-      setMessage(hint.error);
+      setMessage(copy.error);
     } finally {
       setBusy(false);
     }
@@ -62,14 +62,14 @@ export default function DynamicTranslationEditor({
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold">{title}</h3>
-          <p className="mt-1 text-xs text-muted-foreground">{hint.hint}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{copy.hint}</p>
         </div>
         <div className="flex items-center gap-2">
           <select value={locale} onChange={event => setLocale(event.target.value as typeof locale)} className="h-9 rounded-lg border bg-background px-3 text-sm">
             {locales.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
           </select>
           <button type="button" disabled={busy} onClick={() => void autoTranslate()} className="h-9 rounded-lg bg-sky-600 px-3 text-sm font-medium text-white disabled:opacity-50">
-            {busy ? hint.working : hint.translate}
+            {busy ? copy.working : copy.translate}
           </button>
         </div>
       </div>

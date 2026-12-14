@@ -24,16 +24,39 @@ export default function DynamicTranslationEditor({
   title?: string;
 }) {
   const { language } = useLanguage();
+  const labels: Record<string, Record<string, string>> = {
+    en: {
+      "多语言内容":"Multilingual content","导航名称翻译":"Navigation translations","友情链接名称翻译":"Friend link translations","公告多语言版本":"Announcement translations","API 卡片与工作台文案多语言版本":"API cards and workspace copy translations","网站动态内容多语言版本":"Website content translations",
+      "导航名称":"Navigation label","友情链接名称":"Friend link name","公告标题":"Announcement title","公告正文":"Announcement content","按钮文字":"Button text","套餐名称":"Package name","套餐说明":"Package description","Bria API 名称":"Bria API name","Bria 功能描述":"Bria description","Nano Banana API 名称":"Nano Banana API name","Nano Banana 功能描述":"Nano Banana description","工作台上传提示":"Workspace upload hint","工作台介绍":"Workspace introduction","网站名称":"Website name","网站介绍":"Website description","SEO 关键词":"SEO keywords","页脚内容":"Footer content"
+    },
+    ja: {
+      "多语言内容":"多言語コンテンツ","导航名称翻译":"ナビゲーションの翻訳","友情链接名称翻译":"リンク名の翻訳","公告多语言版本":"お知らせの翻訳","API 卡片与工作台文案多语言版本":"APIカードとワークスペース文言の翻訳","网站动态内容多语言版本":"サイトコンテンツの翻訳",
+      "导航名称":"ナビゲーション名","友情链接名称":"リンク名","公告标题":"お知らせのタイトル","公告正文":"お知らせ本文","按钮文字":"ボタンの文字","套餐名称":"パッケージ名","套餐说明":"パッケージ説明","Bria API 名称":"Bria API名","Bria 功能描述":"Briaの説明","Nano Banana API 名称":"Nano Banana API名","Nano Banana 功能描述":"Nano Bananaの説明","工作台上传提示":"ワークスペースのアップロード案内","工作台介绍":"ワークスペース紹介","网站名称":"サイト名","网站介绍":"サイト紹介","SEO 关键词":"SEOキーワード","页脚内容":"フッター内容"
+    },
+    ko: {
+      "多语言内容":"다국어 콘텐츠","导航名称翻译":"내비게이션 번역","友情链接名称翻译":"친구 링크 번역","公告多语言版本":"공지 번역","API 卡片与工作台文案多语言版本":"API 카드 및 작업 공간 문구 번역","网站动态内容多语言版本":"웹사이트 콘텐츠 번역",
+      "导航名称":"내비게이션 이름","友情链接名称":"친구 링크 이름","公告标题":"공지 제목","公告正文":"공지 내용","按钮文字":"버튼 텍스트","套餐名称":"패키지 이름","套餐说明":"패키지 설명","Bria API 名称":"Bria API 이름","Bria 功能描述":"Bria 설명","Nano Banana API 名称":"Nano Banana API 이름","Nano Banana 功能描述":"Nano Banana 설명","工作台上传提示":"작업 공간 업로드 안내","工作台介绍":"작업 공간 소개","网站名称":"웹사이트 이름","网站介绍":"웹사이트 소개","SEO 关键词":"SEO 키워드","页脚内容":"푸터 내용"
+    },
+    fr: {
+      "多语言内容":"Contenu multilingue","导航名称翻译":"Traductions de navigation","友情链接名称翻译":"Traductions des liens partenaires","公告多语言版本":"Traductions des annonces","API 卡片与工作台文案多语言版本":"Traductions des cartes API et de l’espace de travail","网站动态内容多语言版本":"Traductions du contenu du site",
+      "导航名称":"Libellé de navigation","友情链接名称":"Nom du lien partenaire","公告标题":"Titre de l’annonce","公告正文":"Contenu de l’annonce","按钮文字":"Texte du bouton","套餐名称":"Nom du forfait","套餐说明":"Description du forfait","Bria API 名称":"Nom de l’API Bria","Bria 功能描述":"Description de Bria","Nano Banana API 名称":"Nom de l’API Nano Banana","Nano Banana 功能描述":"Description de Nano Banana","工作台上传提示":"Aide au téléversement","工作台介绍":"Présentation de l’espace de travail","网站名称":"Nom du site","网站介绍":"Présentation du site","SEO 关键词":"Mots-clés SEO","页脚内容":"Contenu du pied de page"
+    },
+    de: {
+      "多语言内容":"Mehrsprachige Inhalte","导航名称翻译":"Navigation übersetzen","友情链接名称翻译":"Partnerlinks übersetzen","公告多语言版本":"Ankündigungen übersetzen","API 卡片与工作台文案多语言版本":"API-Karten und Arbeitsbereichstexte übersetzen","网站动态内容多语言版本":"Website-Inhalte übersetzen",
+      "导航名称":"Navigationsname","友情链接名称":"Partnerlink-Name","公告标题":"Ankündigungstitel","公告正文":"Ankündigungstext","按钮文字":"Schaltflächentext","套餐名称":"Paketname","套餐说明":"Paketbeschreibung","Bria API 名称":"Bria-API-Name","Bria 功能描述":"Bria-Beschreibung","Nano Banana API 名称":"Nano-Banana-API-Name","Nano Banana 功能描述":"Nano-Banana-Beschreibung","工作台上传提示":"Upload-Hinweis für den Arbeitsbereich","工作台介绍":"Einführung in den Arbeitsbereich","网站名称":"Website-Name","网站介绍":"Website-Beschreibung","SEO 关键词":"SEO-Keywords","页脚内容":"Footer-Inhalt"
+    }
+  };
+  const localizedLabel = (value: string) => language === "zh" ? value : labels[language]?.[value] || value;
   const [locale, setLocale] = useState<(typeof locales)[number][0]>("en");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const copy = {
-    zh: { hint: "自动翻译使用 Google 翻译，原文会发送至该服务。自动生成空白语言版本；手动修改过的译文不会覆盖。原文修改后，系统自动生成的译文会更新。", translate: "自动翻译缺失内容", working: "正在翻译…", done: "自动翻译完成", none: "没有需要生成的空白译文", failed: "部分内容翻译失败，可稍后重试。", error: "自动翻译暂时不可用，请稍后重试。" },
-    en: { hint: "Uses Google Translate; source text is sent to that service. Missing translations are generated; manual translations are preserved, while auto-generated ones refresh when the source changes.", translate: "Auto-translate missing", working: "Translating…", done: "Automatic translation completed", none: "There are no empty translations to generate", failed: "Some fields could not be translated. Try again later.", error: "Automatic translation is temporarily unavailable." },
-    ja: { hint: "Google 翻訳を使用し、原文を同サービスに送信します。未入力の言語を自動翻訳します。手動編集した訳文は保持され、原文を変更すると自動生成された訳文は更新されます。", translate: "未翻訳分を自動翻訳", working: "翻訳中…", done: "自動翻訳が完了しました", none: "生成が必要な空欄はありません", failed: "一部を翻訳できませんでした。後でもう一度お試しください。", error: "自動翻訳は一時的に利用できません。" },
+    zh: { hint: "自动翻译使用 Google 翻译，原文会发送至该服务。自动生成空白语言版本；手动修改过的译文不会覆盖。修改原文后，再次点击自动翻译即可更新系统生成的译文。", translate: "自动翻译缺失内容", working: "正在翻译…", done: "自动翻译完成", none: "没有需要生成的空白译文", failed: "部分内容翻译失败，可稍后重试。", error: "自动翻译暂时不可用，请稍后重试。" },
+    en: { hint: "Uses Google Translate; source text is sent to that service. Missing translations are generated; manual translations are preserved, click auto-translate again after changing the source to refresh generated translations.", translate: "Auto-translate missing", working: "Translating…", done: "Automatic translation completed", none: "There are no empty translations to generate", failed: "Some fields could not be translated. Try again later.", error: "Automatic translation is temporarily unavailable." },
+    ja: { hint: "Google 翻訳を使用し、原文を同サービスに送信します。未入力の言語を自動翻訳します。手動編集した訳文は保持され、原文を変更した後、もう一度自動翻訳を実行すると自動生成された訳文が更新されます。", translate: "未翻訳分を自動翻訳", working: "翻訳中…", done: "自動翻訳が完了しました", none: "生成が必要な空欄はありません", failed: "一部を翻訳できませんでした。後でもう一度お試しください。", error: "自動翻訳は一時的に利用できません。" },
     ko: { hint: "Google 번역을 사용하며 원문이 해당 서비스로 전송됩니다. 비어 있는 언어를 자동 번역합니다. 직접 수정한 번역은 유지하고, 원문을 변경하면 자동 생성된 번역을 갱신합니다.", translate: "누락된 내용 자동 번역", working: "번역 중…", done: "자동 번역이 완료되었습니다", none: "생성할 빈 번역이 없습니다", failed: "일부 항목을 번역하지 못했습니다. 나중에 다시 시도하세요.", error: "자동 번역을 일시적으로 사용할 수 없습니다." },
-    fr: { hint: "Utilise Google Traduction ; le texte source est transmis à ce service. Les traductions manquantes sont générées ; les traductions manuelles sont conservées et les traductions automatiques sont actualisées lorsque la source change.", translate: "Traduire automatiquement les champs vides", working: "Traduction…", done: "Traduction automatique terminée", none: "Aucune traduction vide à générer", failed: "Certains champs n’ont pas pu être traduits. Réessayez plus tard.", error: "La traduction automatique est temporairement indisponible." },
-    de: { hint: "Verwendet Google Übersetzer; der Quelltext wird an diesen Dienst gesendet. Fehlende Übersetzungen werden erstellt; manuelle Übersetzungen bleiben erhalten und automatisch erstellte werden bei Änderungen am Quelltext aktualisiert.", translate: "Fehlende Inhalte automatisch übersetzen", working: "Übersetzung läuft…", done: "Automatische Übersetzung abgeschlossen", none: "Keine leeren Übersetzungen vorhanden", failed: "Einige Inhalte konnten nicht übersetzt werden. Bitte später erneut versuchen.", error: "Die automatische Übersetzung ist vorübergehend nicht verfügbar." },
+    fr: { hint: "Utilise Google Traduction ; le texte source est transmis à ce service. Les traductions manquantes sont générées ; les traductions manuelles sont conservées et relancez la traduction automatique après avoir modifié la source pour actualiser les traductions générées.", translate: "Traduire automatiquement les champs vides", working: "Traduction…", done: "Traduction automatique terminée", none: "Aucune traduction vide à générer", failed: "Certains champs n’ont pas pu être traduits. Réessayez plus tard.", error: "La traduction automatique est temporairement indisponible." },
+    de: { hint: "Verwendet Google Übersetzer; der Quelltext wird an diesen Dienst gesendet. Fehlende Übersetzungen werden erstellt; manuelle Übersetzungen bleiben erhalten und starten Sie die automatische Übersetzung nach einer Änderung des Quelltexts erneut, um generierte Übersetzungen zu aktualisieren.", translate: "Fehlende Inhalte automatisch übersetzen", working: "Übersetzung läuft…", done: "Automatische Übersetzung abgeschlossen", none: "Keine leeren Übersetzungen vorhanden", failed: "Einige Inhalte konnten nicht übersetzt werden. Bitte später erneut versuchen.", error: "Die automatische Übersetzung ist vorübergehend nicht verfügbar." },
   }[language];
   function update(field: string, text: string) {
     const next: DynamicTranslations = { ...value, [field]: { ...(value[field] || {}), [locale]: text } };
@@ -70,7 +93,7 @@ export default function DynamicTranslationEditor({
     <section className="md:col-span-2 rounded-xl border border-border/70 bg-muted/20 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">{title}</h3>
+          <h3 className="text-sm font-semibold">{localizedLabel(title)}</h3>
           <p className="mt-1 text-xs text-muted-foreground">{copy.hint}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -85,7 +108,7 @@ export default function DynamicTranslationEditor({
       <div className="grid gap-3">
         {fields.map(field => (
           <label key={field.key} className="block text-sm">
-            <span className="mb-1 block text-muted-foreground">{field.label}</span>
+            <span className="mb-1 block text-muted-foreground">{localizedLabel(field.label)}</span>
             {field.multiline ? (
               <textarea rows={3} value={value[field.key]?.[locale] || ""} onChange={event => update(field.key, event.target.value)} className="w-full rounded-lg border bg-background px-3 py-2 text-sm" />
             ) : (

@@ -14,19 +14,22 @@ async function requireAdmin() {
 }
 
 async function translateText(text: string, target: string) {
-  const params = new URLSearchParams({ client: "gtx", sl: "auto", tl: target, dt: "t", q: text });
-  const response = await fetch("https://translate.googleapis.com/translate_a/single", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Mozilla/5.0 Nobe/1.0" },
-    body: params.toString(),
-    signal: AbortSignal.timeout(20000),
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error(`Translation provider returned ${response.status}`);
-  const data = await response.json();
-  const translated = Array.isArray(data?.[0]) ? data[0].map((part: unknown[]) => typeof part?.[0] === "string" ? part[0] : "").join("") : "";
-  if (!translated.trim()) throw new Error("Translation provider returned empty text");
-  return translated;
+  const chunks = text.match(/[\\s\\S]{1,700}/g) || [text];
+  const translatedChunks: string[] = [];
+  for (const chunk of chunks) {
+    const params = new URLSearchParams({ client: "gtx", sl: "auto", tl: target, dt: "t", q: chunk });
+    const response = await fetch(`https://translate.googleapis.com/translate_a/single?${params.toString()}`, {
+      headers: { "User-Agent": "Mozilla/5.0 Nobe/1.0" },
+      signal: AbortSignal.timeout(20000),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Translation provider returned ${response.status}`);
+    const data = await response.json();
+    const translated = Array.isArray(data?.[0]) ? data[0].map((part: unknown[]) => typeof part?.[0] === "string" ? part[0] : "").join("") : "";
+    if (!translated.trim()) throw new Error("Translation provider returned empty text");
+    translatedChunks.push(translated);
+  }
+  return translatedChunks.join("");
 }
 
 export async function POST(request: Request) {

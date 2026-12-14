@@ -5,10 +5,12 @@ import { normalizeContentLocale, parseLocalizedFields, localizedValue } from "@/
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const locale = normalizeContentLocale(searchParams.get("lang"));
-  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, footerText: true, logoUrl: true, termsOfServiceUrl: true, privacyPolicyUrl: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true } }).catch(() => null);
+  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, description: true, keywords: true, footerText: true, logoUrl: true, termsOfServiceUrl: true, privacyPolicyUrl: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true } }).catch(() => null);
   const translations = parseLocalizedFields(settings?.translationsJson);
   return NextResponse.json({
     siteName: localizedValue(settings?.siteName || "Nobe", translations, "siteName", locale),
+    description: localizedValue(settings?.description || "", translations, "description", locale),
+    keywords: localizedValue(settings?.keywords || "", translations, "keywords", locale),
     footerText: localizedValue(settings?.footerText || "Powered by Nobe", translations, "footerText", locale),
     briaDisplayName: localizedValue(settings?.briaDisplayName || "Bria RMBG 3.0", translations, "briaDisplayName", locale),
     briaDescription: localizedValue(settings?.briaDescription || "", translations, "briaDescription", locale),

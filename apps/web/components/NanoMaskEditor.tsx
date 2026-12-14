@@ -1,11 +1,14 @@
 "use client";
 
+import { useLanguage } from "@/components/language-provider";
+
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 type Props = { sourceFile: File | null; onMaskChange: (file: File | null) => void };
 type Point = { x: number; y: number };
 
 export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
+  const { t } = useLanguage();
   const imageCanvasRef = useRef<HTMLCanvasElement>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement>(null);
   const maskCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -106,18 +109,18 @@ export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
     onMaskChange(null);
   };
 
-  if (!sourceFile) return <p className="text-xs text-muted-foreground">先上传一张图片，即可绘制局部编辑蒙版。</p>;
+  if (!sourceFile) return <p className="text-xs text-muted-foreground">{t("maskUploadHint")}</p>;
 
   return <div className="space-y-3 rounded-xl border bg-muted/20 p-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <div><p className="text-sm font-medium">蒙版局部编辑</p><p className="text-xs text-muted-foreground">白色笔刷标记需要 AI 修改的区域，黑色区域保持原图。</p></div>
+      <div><p className="text-sm font-medium">{t("maskTitle")}</p><p className="text-xs text-muted-foreground">{t("maskDescription")}</p></div>
       <div className="flex gap-2">
-        <button type="button" onClick={() => setTool("paint")} className={`rounded-lg border px-3 py-1.5 text-xs ${tool === "paint" ? "border-primary bg-primary/10" : "bg-background"}`}>画笔</button>
-        <button type="button" onClick={() => setTool("erase")} className={`rounded-lg border px-3 py-1.5 text-xs ${tool === "erase" ? "border-primary bg-primary/10" : "bg-background"}`}>橡皮擦</button>
-        <button type="button" onClick={() => setConfirmClear(true)} className="rounded-lg border bg-background px-3 py-1.5 text-xs">清空</button>
+        <button type="button" onClick={() => setTool("paint")} className={`rounded-lg border px-3 py-1.5 text-xs ${tool === "paint" ? "border-primary bg-primary/10" : "bg-background"}`}>{t("brush")}</button>
+        <button type="button" onClick={() => setTool("erase")} className={`rounded-lg border px-3 py-1.5 text-xs ${tool === "erase" ? "border-primary bg-primary/10" : "bg-background"}`}>{t("eraser")}</button>
+        <button type="button" onClick={() => setConfirmClear(true)} className="rounded-lg border bg-background px-3 py-1.5 text-xs">{t("clear")}</button>
       </div>
     </div>
-    <label className="flex items-center gap-3 text-xs text-muted-foreground">笔刷大小 <input type="range" min="4" max="180" value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="flex-1" /> <span className="w-8 text-right tabular-nums">{brushSize}</span></label>
+    <label className="flex items-center gap-3 text-xs text-muted-foreground">{t("brushSize")} <input type="range" min="4" max="180" value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="flex-1" /> <span className="w-8 text-right tabular-nums">{brushSize}</span></label>
     <div className="overflow-auto rounded-lg border bg-[linear-gradient(45deg,#ddd_25%,transparent_25%),linear-gradient(-45deg,#ddd_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#ddd_75%),linear-gradient(-45deg,transparent_75%,#ddd_75%)] bg-[length:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0]">
       <div className="relative mx-auto w-fit max-w-full">
         <canvas ref={imageCanvasRef} className="block max-h-[360px] max-w-full object-contain" />
@@ -127,11 +130,11 @@ export default function NanoMaskEditor({ sourceFile, onMaskChange }: Props) {
     <canvas ref={maskCanvasRef} className="hidden" />
     {confirmClear && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4" role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) setConfirmClear(false); }}>
       <div role="alertdialog" aria-modal="true" aria-labelledby="nano-mask-clear-title" aria-describedby="nano-mask-clear-description" className="w-full max-w-sm rounded-2xl border bg-background p-5 shadow-2xl">
-        <h3 id="nano-mask-clear-title" className="text-base font-semibold">确认清空蒙版？</h3>
-        <p id="nano-mask-clear-description" className="mt-2 text-sm text-muted-foreground">清空后将移除当前所有画笔标记，且无法恢复。确定继续吗？</p>
+        <h3 id="nano-mask-clear-title" className="text-base font-semibold">{t("confirmClearMask")}</h3>
+        <p id="nano-mask-clear-description" className="mt-2 text-sm text-muted-foreground">{t("clearMaskWarning")}</p>
         <div className="mt-5 flex justify-end gap-2">
-          <button type="button" onClick={() => setConfirmClear(false)} className="rounded-lg border px-4 py-2 text-sm">取消</button>
-          <button type="button" onClick={() => { reset(); setConfirmClear(false); }} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">确认清空</button>
+          <button type="button" onClick={() => setConfirmClear(false)} className="rounded-lg border px-4 py-2 text-sm">{t("cancel")}</button>
+          <button type="button" onClick={() => { reset(); setConfirmClear(false); }} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">{t("confirm")}</button>
         </div>
       </div>
     </div>}

@@ -55,7 +55,7 @@ export type HistoryItem = {
 
 export default function App() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [state, setState] = useState<State>("idle");
   const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
@@ -118,7 +118,7 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/site-settings", { cache: "no-store" })
+    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
         if (active) document.title = `工作台 - ${settings.siteName?.trim() || "Nobe"}`;
@@ -131,7 +131,7 @@ export default function App() {
 
   const fetchPoints = async () => {
     try {
-      const res = await axios.get("/api/account/points");
+      const res = await axios.get(`/api/account/points?lang=${language}`);
       const balance = Number(res.data.balance) || 0;
       setPointsBalance(balance);
       setBriaPointsCost(Math.max(0, Number(res.data.briaPointsCost ?? res.data.pointsPerImage ?? 1)));

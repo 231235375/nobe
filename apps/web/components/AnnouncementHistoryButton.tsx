@@ -40,10 +40,7 @@ export default function AnnouncementHistoryButton() {
     };
   }, [open]);
 
-  async function toggle() {
-    const next = !open;
-    setOpen(next);
-    if (!next || loaded) return;
+  async function loadHistory() {
     setLoading(true);
     try {
       const response = await fetch(`/api/announcements?history=1&lang=${language}`, { cache: "no-store" });
@@ -53,9 +50,16 @@ export default function AnnouncementHistoryButton() {
       setLoaded(true);
     } catch {
       setItems([]);
+      setLoaded(false);
     } finally {
       setLoading(false);
     }
+  }
+
+  async function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (next && !loaded && !loading) await loadHistory();
   }
 
   const labels = {
@@ -107,7 +111,7 @@ export default function AnnouncementHistoryButton() {
                 ))}
               </div>
             )}
-            {!loading && !loaded && <button type="button" onClick={() => { setLoaded(false); void toggle(); }} className="mt-2 w-full rounded-lg border px-3 py-2 text-xs font-medium hover:bg-muted">{labels.retry}</button>}
+            {!loading && !loaded && <button type="button" onClick={() => { void loadHistory(); }} className="mt-2 w-full rounded-lg border px-3 py-2 text-xs font-medium hover:bg-muted">{labels.retry}</button>}
           </div>
         </section>
       )}

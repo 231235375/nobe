@@ -21,7 +21,7 @@ export async function GET(request: Request) {
       take: 20,
       select: { id: true, amount: true, type: true, description: true, createdAt: true },
     }),
-    prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, pointsPerImage: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true, briaApiEnabled: true, nanoApiEnabled: true, nanoProvider: true } }),
+    prisma.siteSetting.findUnique({ where: { id: "global" }, select: { briaPointsCost: true, nanoPointsCost: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, pointsPerImage: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true, briaApiEnabled: true, nanoApiEnabled: true, nanoProvider: true, videoApiEnabled: true, videoPointsPerSecond: true } }),
   ]);
 
   const translations = parseLocalizedFields(settings?.translationsJson);
@@ -33,5 +33,5 @@ export async function GET(request: Request) {
     nanoDisplayName: localize("nanoDisplayName", settings?.nanoDisplayName ?? "Nano Banana 3"),
     nanoDescription: localize("nanoDescription", settings?.nanoDescription ?? "AI 精细抠图，支持自定义描述词与透明背景。"),
     workspaceUploadHint: localize("workspaceUploadHint", settings?.workspaceUploadHint ?? "点击下方区域或拖放图片，开始处理。"),
-    workspaceIntroText: localize("workspaceIntroText", settings?.workspaceIntroText ?? "专注于精准抠图、保留细节与高品质图像处理的创作空间。"), briaApiEnabled: settings?.briaApiEnabled ?? true, nanoApiEnabled: settings?.nanoApiEnabled ?? true, nanoProvider: settings?.nanoProvider === "bananaapi" ? "bananaapi" : "grsai" });
+    workspaceIntroText: localize("workspaceIntroText", settings?.workspaceIntroText ?? "专注于精准抠图、保留细节与高品质图像处理的创作空间。"), briaApiEnabled: settings?.briaApiEnabled ?? true, nanoApiEnabled: settings?.nanoApiEnabled ?? true, nanoProvider: settings?.nanoProvider === "bananaapi" ? "bananaapi" : "grsai", videoApiEnabled: settings?.videoApiEnabled ?? false, videoPointsPerSecond: settings?.videoPointsPerSecond ?? 1 });
 }

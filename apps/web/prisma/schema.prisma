@@ -20,6 +20,7 @@ model User {
   accounts      Account[]
   processedImages ProcessedImage[]
   nanoProcessingTasks NanoProcessingTask[]
+  videoGenerations VideoGenerationTask[]
   role          String    @default("user")
   banned        Boolean   @default(false)
   banReason     String?
@@ -174,6 +175,9 @@ model SiteSetting {
   photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?
   grsaiApiKeyEncrypted String?
+  minimaxH3ApiKeyEncrypted String?
+  videoApiEnabled Boolean @default(false)
+  videoPointsPerSecond Int @default(1)
   bananaApiKeyEncrypted String?
   nanoProvider String @default("grsai")
   ossEnabled Boolean @default(false)
@@ -303,4 +307,27 @@ model DailyCheckin {
   @@unique([userId, dateKey])
   @@index([userId, dateKey])
   @@map("daily_checkin")
+}
+
+
+model VideoGenerationTask {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerTaskId String   @unique
+  status         String   @default("processing")
+  prompt         String   @db.Text
+  originalName   String
+  fileName       String?
+  resolution     String
+  duration       Int
+  aspectRatio    String
+  pointsCost     Int      @default(0)
+  error          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+  @@map("video_generation_task")
 }

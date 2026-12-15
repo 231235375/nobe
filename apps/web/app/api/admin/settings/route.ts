@@ -24,7 +24,8 @@ const defaults = {
 export async function GET() {
   if (!await isAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const settings = await prisma.siteSetting.upsert({ where: { id: "global" }, create: defaults, update: {} });
-  const { translationsJson, ...rest } = settings;
+  const { translationsJson, minimaxH3ApiKeyEncrypted, ...rest } = settings;
+  void minimaxH3ApiKeyEncrypted;
   return NextResponse.json({ ...rest, translations: parseLocalizedFields(translationsJson) });
 }
 

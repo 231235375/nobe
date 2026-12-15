@@ -92,6 +92,13 @@ export default function AdminPage() {
   const [grsaiSource, setGrsaiSource] = useState<"admin" | "environment" | "none">("none");
   const [grsaiBusy, setGrsaiBusy] = useState(false);
   const [grsaiMessage, setGrsaiMessage] = useState("");
+  const [videoApiKey, setVideoApiKey] = useState("");
+  const [videoApiConfigured, setVideoApiConfigured] = useState(false);
+  const [videoApiSource, setVideoApiSource] = useState<"admin" | "environment" | "none">("none");
+  const [videoApiEnabled, setVideoApiEnabled] = useState(false);
+  const [videoPointsPerSecond, setVideoPointsPerSecond] = useState("1");
+  const [videoApiBusy, setVideoApiBusy] = useState(false);
+  const [videoApiMessage, setVideoApiMessage] = useState("");
   const [bananaApiKey, setBananaApiKey] = useState("");
   const [bananaApiConfigured, setBananaApiConfigured] = useState(false);
   const [nanoProvider, setNanoProvider] = useState<"grsai" | "bananaapi">("grsai");
@@ -321,6 +328,13 @@ export default function AdminPage() {
       if (!grsaiResponse.ok) throw new Error(grsaiResult.error || "GrsAI 配置读取失败");
       setGrsaiConfigured(!!grsaiResult.configured);
       setGrsaiSource(grsaiResult.source || "none");
+      const videoResponse = await fetch("/api/admin/video", { cache: "no-store" });
+      const videoResult = await videoResponse.json();
+      if (!videoResponse.ok) throw new Error(videoResult.error || "图生视频配置读取失败");
+      setVideoApiConfigured(!!videoResult.configured);
+      setVideoApiSource(videoResult.source || "none");
+      setVideoApiEnabled(videoResult.enabled === true);
+      setVideoPointsPerSecond(String(videoResult.pointsPerSecond ?? 1));
       const pointsResponse = await fetch("/api/admin/points", { cache: "no-store" });
       const points = await pointsResponse.json();
       if (!pointsResponse.ok) throw new Error(points.error || "API 显示设置读取失败");
@@ -390,6 +404,44 @@ export default function AdminPage() {
       setBananaApiMessage("BananaAPI Key 已加密保存。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败"); }
     finally { setBananaApiBusy(false); }
+  }
+
+  async function saveVideoSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setVideoApiBusy(true); setVideoApiMessage("");
+    try {
+      const response = await fetch("/api/admin/video", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ apiKey: videoApiKey, enabled: videoApiEnabled, pointsPerSecond: Number(videoPointsPerSecond) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "图生视频设置保存失败");
+      setVideoApiKey("");
+      setVideoApiConfigured(!!result.configured);
+      setVideoApiSource(result.source || "none");
+      setVideoApiEnabled(result.enabled === true);
+      setVideoPointsPerSecond(String(result.pointsPerSecond ?? 1));
+      setVideoApiMessage("图生视频配置已安全保存。");
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "图生视频设置保存失败"); }
+    finally { setVideoApiBusy(false); }
+  }
+
+  async function clearVideoApiKey() {
+    if (!window.confirm("确定清除后台保存的图生视频 API Key 吗？")) return;
+    setVideoApiBusy(true); setVideoApiMessage("");
+    try {
+      const response = await fetch("/api/admin/video", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "clear", enabled: false, pointsPerSecond: Number(videoPointsPerSecond) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "清除 API Key 失败");
+      setVideoApiConfigured(!!result.configured);
+      setVideoApiSource(result.source || "none");
+      setVideoApiEnabled(false);
+      setVideoApiMessage("后台密钥已清除，图生视频功能已关闭。");
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "清除 API Key 失败"); }
+    finally { setVideoApiBusy(false); }
   }
 
   async function saveGrsaiKey(event: FormEvent<HTMLFormElement>) {
@@ -1097,6 +1149,33 @@ export default function AdminPage() {
               </div>
             </form>
             {grsaiMessage && <p role="status" className="mt-4 text-sm">{grsaiMessage}</p>}
+          </div>
+          <div className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">图生视频 API 配置</h2>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">配置视频生成 API Key、前台功能开关和每秒积分消耗。密钥会在服务器端加密保存，不会返回给浏览器。</p>
+              </div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${videoApiConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{videoApiConfigured ? "已配置" : "尚未配置"}</span>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">{videoApiSource === "admin" ? "当前密钥来源：后台加密存储" : videoApiSource === "environment" ? "当前密钥来源：服务器环境变量 MINIMAX_H3_API_KEY" : "尚未检测到可用的 API Key"}</p>
+            <form onSubmit={saveVideoSettings} className="mt-5 grid max-w-2xl gap-4">
+              <label className="block text-sm font-medium">API Key
+                <input type="password" autoComplete="new-password" value={videoApiKey} onChange={e=>setVideoApiKey(e.target.value)} placeholder={videoApiConfigured ? "已配置。如需更换，请输入新的 API Key" : "请输入图生视频 API Key"} maxLength={500} className={field}/>
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={videoApiEnabled} onChange={e=>setVideoApiEnabled(e.target.checked)} className="size-4"/>前台启用图生视频</label>
+                <label className="block text-sm">每秒消耗积分
+                  <input type="number" min="0" max="10000" step="1" required value={videoPointsPerSecond} onChange={e=>setVideoPointsPerSecond(e.target.value)} className={field}/>
+                </label>
+              </div>
+              <p className="text-xs text-muted-foreground">预计消耗积分 = 视频时长（秒） × 每秒积分。1080p 最长 10 秒，其他分辨率最长 15 秒。</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="submit" disabled={videoApiBusy} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{videoApiBusy ? "保存中…" : "保存图生视频设置"}</button>
+                {videoApiConfigured && <button type="button" disabled={videoApiBusy} onClick={clearVideoApiKey} className="rounded-lg border px-5 py-2.5 text-sm hover:bg-muted disabled:opacity-50">清除后台密钥</button>}
+              </div>
+            </form>
+            {videoApiMessage && <p role="status" className="mt-4 text-sm">{videoApiMessage}</p>}
           </div>
           <div className={panel}>
             <h3 className="font-semibold">{tr("配置说明","Configuration guide","設定ガイド","구성 안내","Guide de configuration","Konfigurationshinweise")}</h3>

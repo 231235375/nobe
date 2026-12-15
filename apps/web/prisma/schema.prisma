@@ -171,6 +171,8 @@ model SiteSetting {
   footerText  String   @default("Powered by Nobe")
   termsOfServiceUrl String @default("")
   privacyPolicyUrl  String @default("")
+  termsOfServiceContent String @default("") @db.Text
+  privacyPolicyContent String @default("") @db.Text
   logoUrl     String?
   photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?

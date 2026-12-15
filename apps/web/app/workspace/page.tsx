@@ -533,7 +533,7 @@ export default function App() {
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {pathname === "/workspace/video" ? (
-            <ImageToVideoTool embedded points={pointsBalance} enabled={videoApiEnabled} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
+            <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
           ) : !activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">

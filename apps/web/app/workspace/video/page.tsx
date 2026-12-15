@@ -26,6 +26,7 @@ export default function ImageToVideoPage() {
   const [points, setPoints] = useState(0);
   const [pointsPerSecond, setPointsPerSecond] = useState(1);
   const [enabled, setEnabled] = useState(false);
+  const [settingsLoading, setSettingsLoading] = useState(true);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -67,7 +68,10 @@ export default function ImageToVideoPage() {
         setEnabled(data.videoApiEnabled === true);
         setPointsPerSecond(Math.max(0, Number(data.videoPointsPerSecond ?? 1)));
       })
-      .catch((error) => console.error("Video settings load failed:", error));
+      .catch((error) => console.error("Video settings load failed:", error))
+      .finally(() => {
+        if (active) setSettingsLoading(false);
+      });
     return () => { active = false; };
   }, [session]);
 
@@ -173,6 +177,21 @@ export default function ImageToVideoPage() {
 
   useEffect(() => () => { cancelPolling.current = true; }, []);
 
+  if (isPending) {
+    return (
+      <main className="min-h-screen bg-[#f4f7fb] px-4 py-6 dark:bg-[#071321]">
+        <div className="mx-auto max-w-6xl animate-pulse">
+          <div className="h-12 rounded-xl bg-slate-200/70 dark:bg-white/10" />
+          <div className="mt-8 h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10" />
+          <div className="mt-3 h-4 w-72 max-w-full rounded bg-slate-200/70 dark:bg-white/10" />
+          <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
+            <div className="h-[360px] rounded-3xl bg-white dark:bg-[#0d2032]" />
+            <div className="h-[360px] rounded-3xl bg-white dark:bg-[#0d2032]" />
+          </div>
+        </div>
+      </main>
+    );
+  }
   if (!session) return null;
 
   const navClass = "flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[10px] font-semibold transition xl:w-full xl:justify-start xl:gap-3 xl:px-3 xl:text-sm";
@@ -219,7 +238,12 @@ export default function ImageToVideoPage() {
               <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2 text-sm"><IconCoins size={17} className="text-primary"/><span className="text-muted-foreground">{t("points")}</span><strong className="tabular-nums">{points}</strong></div>
             </div>
 
-            {!enabled ? (
+            {settingsLoading ? (
+              <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
+                <div className="h-[360px] animate-pulse rounded-3xl bg-white dark:bg-[#0d2032]" />
+                <div className="h-[360px] animate-pulse rounded-3xl bg-white dark:bg-[#0d2032]" />
+              </div>
+            ) : !enabled ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-[#102235]">{tr("图生视频功能暂未开放，请稍后再试。","Image-to-video is not currently available. Please try again later.","画像から動画への機能は現在利用できません。後でもう一度お試しください。","이미지 동영상 기능은 현재 사용할 수 없습니다. 나중에 다시 시도하세요.","La fonction image en vidéo n’est pas disponible actuellement. Réessayez plus tard.","Die Bild-zu-Video-Funktion ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.")}</div>
             ) : (
               <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">

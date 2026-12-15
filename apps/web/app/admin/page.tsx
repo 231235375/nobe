@@ -392,6 +392,7 @@ export default function AdminPage() {
   }
 
   async function saveNanoProvider(provider: "grsai" | "bananaapi") {
+    if (provider === "bananaapi" && hybridCleanupEnabled) { setBananaApiMessage("请先关闭 Nano Banana 3 + GPT Image 智能精修，再切换到 BananaAPI。"); return; }
     setBananaApiBusy(true); setBananaApiMessage("");
     try {
       const response = await fetch("/api/admin/bananaapi", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider }) });

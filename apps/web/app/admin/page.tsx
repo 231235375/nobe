@@ -1182,7 +1182,7 @@ export default function AdminPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-semibold">Nano Banana 3 + GPT Image 2.6 智能精修</h2>
-                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">先由 GrsAI Nano Banana 3 完成透明背景抠图，再调用 GrsAI gpt-image-2.6-sunburst 自动清理主体周围的孤立像素、背景碎片和杂边。复用上方 GrsAI API Key，无需额外配置密钥；仅应用于 Nano Banana 3 的普通抠图，不影响图层拆分。</p>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">先由 GrsAI Nano Banana 3 完成透明背景抠图，再调用 GrsAI gpt-image-2.6-sunburst 自动清理主体周围的孤立像素、背景碎片和杂边。复用上方 GrsAI API Key，无需额外配置密钥；需要将 Nano Banana 3 服务商切换为 GrsAI。仅应用于普通抠图，不影响图层拆分。</p>
               </div>
               <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${hybridCleanupGrsaiConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{hybridCleanupGrsaiConfigured ? "GrsAI 已配置" : "请先配置 GrsAI Key"}</span>
             </div>

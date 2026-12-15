@@ -19,6 +19,7 @@ import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
+import ImageToVideoTool from "@/app/workspace/_components/ImageToVideoTool";
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
@@ -124,10 +125,13 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    const isVideoPage = window.location.pathname === "/workspace/video";
     const isCutoutPage = window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout";
-    const pageTitle = isCutoutPage
-      ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
-      : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
+    const pageTitle = isVideoPage
+      ? tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")
+      : isCutoutPage
+        ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
+        : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
     fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
@@ -403,14 +407,6 @@ export default function App() {
     }
   }, [isPending, session, router]);
 
-  // Warm the video route once the authenticated workspace confirms that video is enabled.
-  // Deferring slightly keeps the initial workspace render and its critical requests responsive.
-  useEffect(() => {
-    if (!session || !videoApiEnabled) return;
-    const timer = window.setTimeout(() => router.prefetch("/workspace/video"), 120);
-    return () => window.clearTimeout(timer);
-  }, [session, videoApiEnabled, router]);
-
   useEffect(() => {
     if (session) {
       fetchHistory();
@@ -531,7 +527,9 @@ export default function App() {
         </aside>
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
-          {!activeWorkspaceView ? (
+          {pathname === "/workspace/video" ? (
+            <ImageToVideoTool embedded />
+          ) : !activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">
                 <div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full border-[42px] border-sky-300/10"/>

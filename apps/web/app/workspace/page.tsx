@@ -613,7 +613,7 @@ export default function App() {
                     <div className="min-h-[300px] bg-[radial-gradient(circle_at_1px_1px,rgba(148,163,184,.18)_1px,transparent_0)] [background-size:18px_18px] p-3 sm:min-h-[430px] sm:p-5">
                       {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
                         selectedEngine === "bria" ? (
-                          <FileSelector filesListRef={filesListRef} setState={setState} className="mx-auto w-full max-w-3xl rounded-2xl border border-dashed border-sky-300/70 bg-white/90 p-3 dark:border-sky-400/20 dark:bg-[#102235]/90 sm:p-5"/>
+                          <FileSelector filesListRef={filesListRef} setState={setState} dropAreaClassName="min-h-[360px] sm:min-h-40" className="mx-auto w-full max-w-3xl rounded-2xl border border-dashed border-sky-300/70 bg-white/90 p-3 dark:border-sky-400/20 dark:bg-[#102235]/90 sm:p-5"/>
                         ) : (
                           <FileSelector filesListRef={filesListRef} setState={setState} showContinue={false} onFilesChange={setNanoFileCount} singleImageMode className="mx-auto w-full max-w-4xl rounded-2xl border border-dashed border-violet-300/70 bg-white/90 p-3 dark:border-violet-400/20 dark:bg-[#102235]/90 sm:p-5"/>
                         )

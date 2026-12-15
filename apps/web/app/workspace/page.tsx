@@ -124,13 +124,17 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    const isCutoutPage = window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout";
+    const pageTitle = isCutoutPage
+      ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
+      : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
     fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
-        if (active) document.title = `${tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - ${settings.siteName?.trim() || "Nobe"}`;
+        if (active) document.title = `${pageTitle} - ${settings.siteName?.trim() || "Nobe"}`;
       })
       .catch(() => {
-        if (active) document.title = `${tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - Nobe`;
+        if (active) document.title = `${pageTitle} - Nobe`;
       });
     return () => { active = false; };
   }, [language]);

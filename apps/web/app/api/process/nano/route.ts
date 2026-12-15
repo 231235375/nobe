@@ -129,13 +129,15 @@ async function refundPoints(userId: string, taskId: string, amount: number, apiM
   });
 }
 
-async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string) {
+async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string, level: "standard" | "detailed", customPrompt: string) {
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (imageBytes.length < 8 || !imageBytes.subarray(0, 8).equals(pngSignature)) {
     throw new Error("Nano Banana 3 result is not a PNG; skip cleanup to preserve transparency.");
   }
   const imageData = `data:image/png;base64,${imageBytes.toString("base64")}`;
-  const prompt = "你正在精修一张已经完成透明背景抠图的 PNG 图片。请只检查并清理主体轮廓以外、透明区域中的多余孤立像素、背景残留碎片、漂浮色块和明显杂边。必须保留原图主体的身份、形状、比例、颜色、纹理、文字、Logo、发丝、透明/半透明材质、镂空和所有细节；不得重新绘制、重设计、裁剪、缩放或改变主体。主体内部及边缘真实细节不得删除。保持原画布尺寸和主体位置，背景必须保持完全透明，输出 PNG。若没有明显瑕疵，则原样保留图片，不要做任何美化或改动。";
+  const intensityInstruction = level === "detailed" ? "请进行更细致的边缘检查，重点识别孤立像素、细小背景碎片和不自然的边缘色块；仍然不得误删真实主体细节。" : "采用标准强度，仅清理明显的背景残留、孤立像素和杂边，优先保留自然边缘与细小细节。";
+  const extraInstruction = customPrompt ? ` 用户补充修图要求：${customPrompt}` : "";
+  const prompt = `你正在精修一张已经完成透明背景抠图的 PNG 图片。请只检查并清理主体轮廓以外、透明区域中的多余孤立像素、背景残留碎片、漂浮色块和明显杂边。必须保留原图主体的身份、形状、比例、颜色、纹理、文字、Logo、发丝、透明/半透明材质、镂空和所有细节；不得重新绘制、重设计、裁剪、缩放或改变主体。主体内部及边缘真实细节不得删除。保持原画布尺寸和主体位置，背景必须保持完全透明，输出 PNG。若没有明显瑕疵，则原样保留图片，不要做任何美化或改动。${intensityInstruction}${extraInstruction}`;
   const submitResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
@@ -284,6 +286,12 @@ export async function POST(request: NextRequest) {
     const customPrompt = typeof submittedPrompt === "string" ? submittedPrompt.trim() : "";
     if (customPrompt.length > 4000) throw new ProcessError("描述词不能超过 4000 个字符。", 400);
     const mode = form.get("mode") === "layers" ? "layers" : "background";
+    const hybridCleanupRequested = form.get("hybridCleanup") === "true";
+    const submittedCleanupLevel = form.get("hybridCleanupLevel");
+    const hybridCleanupLevel: "standard" | "detailed" = submittedCleanupLevel === "detailed" ? "detailed" : "standard";
+    const submittedCleanupPrompt = form.get("hybridCleanupPrompt");
+    const hybridCleanupPrompt = typeof submittedCleanupPrompt === "string" ? submittedCleanupPrompt.trim() : "";
+    if (hybridCleanupPrompt.length > 1000) throw new ProcessError("混合修图补充要求不能超过 1000 个字符。", 400);
     const systemPrompt = mode === "layers"
       ? "请将图片中的主要视觉元素进行专业图层拆分。识别并分离每一个独立的前景对象、人物、物品、文字、装饰元素及可独立编辑的部分，每个元素分别输出为一张独立的 PNG 透明背景图层。保持每个图层在原图中的位置、尺寸、比例、颜色、纹理和细节，不要重新设计、裁剪或改变元素。不同元素不要合并到同一图层，背景不需要单独输出，图层之间应便于在图像编辑软件中按原位置叠加还原原图。"
       : "请只移除图片背景，完整保留前景主体，不得改变主体的形状、身份、颜色、比例和任何细节。请精确保留发丝、透明及半透明材质、原始颜色与纹理、文字、标志、镂空区域和所有复杂边缘。不要裁剪、重绘、修饰、添加、删除或改变主体的任何部分。输出为具有自然、干净透明 Alpha 边缘的透明背景图片。";
@@ -522,7 +530,7 @@ export async function POST(request: NextRequest) {
 
     let cleanupApplied = false;
     const cleanupCost = Math.max(0, pointSettings?.nanoHybridCleanupPointsCost ?? 1);
-    if (provider === "grsai" && mode === "background" && pointSettings?.nanoHybridCleanupEnabled && resultUrls[0]) {
+    if (provider === "grsai" && mode === "background" && hybridCleanupRequested && pointSettings?.nanoHybridCleanupEnabled && resultUrls[0]) {
       const cleanupTaskId = taskId + "_cleanup";
       let cleanupCharged = false;
       try {
@@ -533,7 +541,7 @@ export async function POST(request: NextRequest) {
         const firstPassResponse = await fetch(resultUrls[0], { signal: AbortSignal.timeout(30000), cache: "no-store" });
         if (!firstPassResponse.ok) throw new Error("无法下载 Nano Banana 3 的初次抠图结果。");
         const firstPassBytes = Buffer.from(await firstPassResponse.arrayBuffer());
-        const cleanedUrl = await runGrsaiHybridCleanup(firstPassBytes, apiKey);
+        const cleanedUrl = await runGrsaiHybridCleanup(firstPassBytes, apiKey, hybridCleanupLevel, hybridCleanupPrompt);
         resultUrls[0] = cleanedUrl;
         cleanupApplied = true;
       } catch (cleanupError) {

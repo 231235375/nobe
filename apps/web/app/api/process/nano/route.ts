@@ -145,6 +145,7 @@ async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string) {
       images: [imageData],
       aspectRatio: "auto",
       quality: "high",
+      background: "transparent",
       outputFormat: "png",
       replyType: "json",
     }),

@@ -697,7 +697,7 @@ export default function App() {
         </div>
       )}
 
-      <div className="pb-20 xl:pb-0"><Footer showFriendLinks={false} alwaysShow showOnMobile /></div>
+      <div className="hidden md:block pb-20 xl:pb-0"><Footer showFriendLinks={false} alwaysShow /></div>
     </>
   );
 }

@@ -21,6 +21,7 @@ export default function FileSelector({
   showContinue = true,
   onFilesChange,
   singleImageMode = false,
+  dropAreaClassName,
 }: {
   className?: string;
   filesListRef: {
@@ -30,6 +31,7 @@ export default function FileSelector({
   showContinue?: boolean;
   onFilesChange?: (count: number) => void;
   singleImageMode?: boolean;
+  dropAreaClassName?: string;
 }) {
   const { t } = useLanguage();
   const [
@@ -74,7 +76,7 @@ export default function FileSelector({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         data-dragging={isDragging || undefined}
-        className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-input p-4 transition-colors hover:cursor-cell hover:bg-accent/50 has-disabled:pointer-events-none has-disabled:opacity-50 has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50"
+        className={cn("flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-input p-4 transition-colors hover:cursor-cell hover:bg-accent/50 has-disabled:pointer-events-none has-disabled:opacity-50 has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50", dropAreaClassName)}
       >
         <input
           {...getInputProps()}

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import SiteHeader from "@/components/SiteHeader";
-import Footer from "@/components/Footer";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +10,28 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PrivacyPolicyPage() {
-  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, privacyPolicyContent: true } }).catch(() => null);
+  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { privacyPolicyContent: true } }).catch(() => null);
   const content = settings?.privacyPolicyContent || "";
-  return <main className="min-h-screen bg-background text-foreground"><SiteHeader /><article className="mx-auto min-h-[65vh] w-full max-w-4xl px-5 py-12 md:px-8 md:py-16"><h1 className="text-3xl font-semibold tracking-tight md:text-4xl">隐私政策</h1><div className="mt-8 whitespace-pre-wrap break-words text-sm leading-8 text-muted-foreground md:text-base">{content || "本页面内容尚未设置，请联系网站管理员。"}</div></article><Footer showFriendLinks={false} alwaysShow /></main>;
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-slate-950/55 px-4 py-8 text-foreground backdrop-blur-sm">
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="legal-title"
+        className="relative flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-border/70 bg-background shadow-2xl shadow-black/25"
+      >
+        <header className="flex shrink-0 items-center justify-between border-b border-border px-6 py-5 sm:px-8">
+          <h1 id="legal-title" className="text-xl font-semibold tracking-tight sm:text-2xl">隐私政策</h1>
+          <Link href="/" aria-label="关闭" className="flex h-9 w-9 items-center justify-center rounded-full text-2xl leading-none text-muted-foreground transition hover:bg-muted hover:text-foreground">×</Link>
+        </header>
+        <div className="overflow-y-auto px-6 py-6 sm:px-8 sm:py-8">
+          <div className="whitespace-pre-wrap break-words text-sm leading-8 text-muted-foreground sm:text-base">{content || "本页面内容尚未设置，请联系网站管理员。"}</div>
+        </div>
+        <footer className="flex shrink-0 justify-end border-t border-border px-6 py-4 sm:px-8">
+          <Link href="/" className="rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90">我知道了</Link>
+        </footer>
+      </section>
+    </main>
+  );
 }

@@ -90,6 +90,7 @@ export default function App() {
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
   const [videoApiEnabled, setVideoApiEnabled] = useState(false);
+  const [videoPointsPerSecond, setVideoPointsPerSecond] = useState(1);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
@@ -157,6 +158,7 @@ export default function App() {
       setBriaApiEnabled(briaEnabled);
       setNanoApiEnabled(nanoEnabled);
       setVideoApiEnabled(res.data.videoApiEnabled === true);
+      setVideoPointsPerSecond(Math.max(0, Number(res.data.videoPointsPerSecond ?? 1)));
       setSelectedEngine((current) => current === "bria" && !briaEnabled && nanoEnabled ? "nano" : current === "nano" && !nanoEnabled && briaEnabled ? "bria" : current);
       setBriaDisplayName(typeof res.data.briaDisplayName === "string" ? res.data.briaDisplayName : "Bria RMBG 3.0");
       setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
@@ -467,6 +469,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, isUploading, processingState]);
 
+  if (isPending) {
+    return <main className="min-h-screen animate-pulse bg-[#f4f7fb] p-6 dark:bg-[#071321]"><div className="mx-auto max-w-6xl"><div className="h-12 rounded-xl bg-slate-200/70 dark:bg-white/10"/><div className="mt-8 h-80 rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></main>;
+  }
   if (!session) {
     return null;
   }
@@ -528,7 +533,7 @@ export default function App() {
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {pathname === "/workspace/video" ? (
-            <ImageToVideoTool embedded />
+            <ImageToVideoTool embedded points={pointsBalance} enabled={videoApiEnabled} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
           ) : !activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">

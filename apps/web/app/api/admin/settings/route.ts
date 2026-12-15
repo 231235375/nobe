@@ -19,6 +19,8 @@ const defaults = {
   footerText: "Powered by Nobe",
   termsOfServiceUrl: "",
   privacyPolicyUrl: "",
+  termsOfServiceContent: "",
+  privacyPolicyContent: "",
 };
 
 export async function GET() {
@@ -41,15 +43,17 @@ export async function PUT(request: Request) {
   const footerText = body.footerText.trim();
   const termsOfServiceUrl = typeof body.termsOfServiceUrl === "string" ? body.termsOfServiceUrl.trim() : "";
   const privacyPolicyUrl = typeof body.privacyPolicyUrl === "string" ? body.privacyPolicyUrl.trim() : "";
+  const termsOfServiceContent = typeof body.termsOfServiceContent === "string" ? body.termsOfServiceContent : "";
+  const privacyPolicyContent = typeof body.privacyPolicyContent === "string" ? body.privacyPolicyContent : "";
   const isValidPolicyUrl = (value: string) => !value || (value.length <= 2048 && (value.startsWith("https://") || value.startsWith("http://") || (value.startsWith("/") && !value.startsWith("//"))));
-  if (!siteName || !description || !footerText || siteName.length > 80 || description.length > 320 || keywords.length > 1000 || footerText.length > 500 || !isValidPolicyUrl(termsOfServiceUrl) || !isValidPolicyUrl(privacyPolicyUrl)) {
+  if (!siteName || !description || !footerText || siteName.length > 80 || description.length > 320 || keywords.length > 1000 || footerText.length > 500 || !isValidPolicyUrl(termsOfServiceUrl) || !isValidPolicyUrl(privacyPolicyUrl) || termsOfServiceContent.length > 50000 || privacyPolicyContent.length > 50000) {
     return NextResponse.json({ error: "Settings are empty or exceed the allowed length" }, { status: 400 });
   }
   const current = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { translationsJson: true } });
   const translationsJson = JSON.stringify(mergeLocalizedFields(parseLocalizedFields(current?.translationsJson), body.translations, ["siteName", "description", "keywords", "footerText"]));
   const settings = await prisma.siteSetting.upsert({
-    where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, translationsJson },
-    update: { siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, translationsJson },
+    where: { id: "global" }, create: { ...defaults, siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, termsOfServiceContent, privacyPolicyContent, translationsJson },
+    update: { siteName, description, keywords, footerText, termsOfServiceUrl, privacyPolicyUrl, termsOfServiceContent, privacyPolicyContent, translationsJson },
   });
   const { translationsJson: storedTranslations, ...updatedSettings } = settings;
   return NextResponse.json({ ...updatedSettings, translations: parseLocalizedFields(storedTranslations) });

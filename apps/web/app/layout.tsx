@@ -6,6 +6,9 @@ import { prisma } from "@/lib/prisma";
 import { unstable_cache } from "next/cache";
 import "@workspace/ui/globals.css";
 
+// Keep database-backed metadata out of the build-time static prerender phase.
+export const dynamic = "force-dynamic";
+
 const oxaniumHeading = Oxanium({
   subsets: ["latin"],
   variable: "--font-heading",

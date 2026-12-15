@@ -44,6 +44,19 @@ export default function ImageToVideoPage() {
   }, [isPending, session, router]);
 
   useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
+      .then((settings: { siteName?: string }) => {
+        if (active) document.title = `图生视频 - ${settings.siteName?.trim() || "Nobe"}`;
+      })
+      .catch(() => {
+        if (active) document.title = "图生视频 - Nobe";
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     if (!session) return;
     let active = true;
     fetch("/api/account/points", { cache: "no-store" })
@@ -190,7 +203,7 @@ export default function ImageToVideoPage() {
           <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
           <Link href="/workspace" className={cn(navClass, idleClass)}><IconSparkles size={19}/><span>{t("workspaceTitle")}</span></Link>
           <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
-          <Link href="/workspace?view=cutout" className={cn(navClass, idleClass)}><IconScissors size={19}/><span>{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></Link>
+          <Link href="/workspace/cutout" className={cn(navClass, idleClass)}><IconScissors size={19}/><span>{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></Link>
           <Link href="/workspace/video" aria-current="page" className={cn(navClass, activeClass)}><IconVideo size={19}/><span>{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span></Link>
           <Link href="/workspace?view=cutout#workspace-history" className={cn(navClass, idleClass + " xl:mt-auto")}><IconHistory size={19}/><span>{t("history")}</span></Link>
         </aside>

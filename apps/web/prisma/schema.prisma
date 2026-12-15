@@ -180,6 +180,8 @@ model SiteSetting {
   videoPointsPerSecond Int @default(1)
   bananaApiKeyEncrypted String?
   nanoProvider String @default("grsai")
+  nanoHybridCleanupEnabled Boolean @default(false)
+  nanoHybridCleanupPointsCost Int @default(1)
   ossEnabled Boolean @default(false)
   ossRegion String?
   ossEndpoint String?

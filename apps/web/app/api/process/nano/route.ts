@@ -129,6 +129,71 @@ async function refundPoints(userId: string, taskId: string, amount: number, apiM
   });
 }
 
+async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string) {
+  const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (imageBytes.length < 8 || !imageBytes.subarray(0, 8).equals(pngSignature)) {
+    throw new Error("Nano Banana 3 result is not a PNG; skip cleanup to preserve transparency.");
+  }
+  const imageData = `data:image/png;base64,${imageBytes.toString("base64")}`;
+  const prompt = "你正在精修一张已经完成透明背景抠图的 PNG 图片。请只检查并清理主体轮廓以外、透明区域中的多余孤立像素、背景残留碎片、漂浮色块和明显杂边。必须保留原图主体的身份、形状、比例、颜色、纹理、文字、Logo、发丝、透明/半透明材质、镂空和所有细节；不得重新绘制、重设计、裁剪、缩放或改变主体。主体内部及边缘真实细节不得删除。保持原画布尺寸和主体位置，背景必须保持完全透明，输出 PNG。若没有明显瑕疵，则原样保留图片，不要做任何美化或改动。";
+  const submitResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "gpt-image-2.6-sunburst",
+      prompt,
+      images: [imageData],
+      aspectRatio: "auto",
+      quality: "high",
+      background: "transparent",
+      outputFormat: "png",
+      replyType: "json",
+    }),
+    signal: AbortSignal.timeout(120000),
+    cache: "no-store",
+  });
+  if (!submitResponse.ok) {
+    const detail = await submitResponse.text().catch(() => "");
+    throw new Error(`GrsAI GPT Image submission failed (${submitResponse.status}): ${detail.slice(0, 300)}`);
+  }
+  const submission = await submitResponse.json().catch(() => null) as {
+    id?: string; status?: string; results?: ({ url?: string } | string)[];
+    error?: string | { message?: string };
+  } | null;
+  const extractUrls = (value: typeof submission) => (value?.results || [])
+    .map((item) => typeof item === "string" ? item : item?.url)
+    .filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
+  let resultUrls = extractUrls(submission);
+  if (submission && (submission.status === "failed" || submission.status === "error")) {
+    const detail = typeof submission.error === "string" ? submission.error : submission.error?.message;
+    throw new Error(detail || "GPT Image 智能精修失败。");
+  }
+  if (resultUrls.length === 0 && submission?.id) {
+    const deadline = Date.now() + 150000;
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const statusResponse = await fetch(`https://grsaiapi.com/v1/api/result?id=${encodeURIComponent(submission.id)}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(15000),
+        cache: "no-store",
+      });
+      if (!statusResponse.ok) throw new Error("无法查询 GPT Image 智能精修任务状态。");
+      const status = await statusResponse.json().catch(() => null) as typeof submission;
+      if (status?.status === "succeeded") {
+        resultUrls = extractUrls(status);
+        break;
+      }
+      if (status && ["failed", "error", "cancelled"].includes((status.status || "").toLowerCase())) {
+        const detail = typeof status.error === "string" ? status.error : status.error?.message;
+        throw new Error(detail || "GPT Image 智能精修任务失败。");
+      }
+    }
+  }
+  if (!resultUrls[0]) throw new Error("GPT Image 没有返回有效的精修图片。");
+  return resultUrls[0];
+}
+
 export async function POST(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -208,7 +273,7 @@ export async function POST(request: NextRequest) {
       }
       return NextResponse.json({ image: { id: previousImage.id, originalName: previousImage.originalName, sourceUrl: previousImage.sourceUrl, resultUrl: previousImage.resultUrl, createdAt: previousImage.createdAt, expiresAt: getImageExpiresAt(previousImage.createdAt).toISOString(), layers: existingLayers } });
     }
-    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoPointsCost: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true } });
+    const pointSettings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoPointsCost: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, nanoHybridCleanupEnabled: true, nanoHybridCleanupPointsCost: true } });
     const submittedImageSize = form.get("imageSize");
     const imageSize = submittedImageSize === "1K" || submittedImageSize === "2K" || submittedImageSize === "4K" || (provider === "bananaapi" && submittedImageSize === "8K") ? submittedImageSize : "2K";
     const pointsCost = imageSize === "1K" ? (pointSettings?.nano1KPointsCost ?? pointSettings?.nanoPointsCost ?? 1)
@@ -455,6 +520,34 @@ export async function POST(request: NextRequest) {
       throw new ProcessError(provider === "bananaapi" ? "BananaAPI returned an invalid or empty image result." : "GrsAI returned an invalid or empty image result.", 502);
     }
 
+    let cleanupApplied = false;
+    const cleanupCost = Math.max(0, pointSettings?.nanoHybridCleanupPointsCost ?? 1);
+    if (provider === "grsai" && mode === "background" && pointSettings?.nanoHybridCleanupEnabled && resultUrls[0]) {
+      const cleanupTaskId = taskId + "_cleanup";
+      let cleanupCharged = false;
+      try {
+        if (cleanupCost > 0) {
+          await chargePoints(session.user.id, cleanupTaskId, cleanupCost, "gpt_image_2_6_sunburst");
+          cleanupCharged = true;
+        }
+        const firstPassResponse = await fetch(resultUrls[0], { signal: AbortSignal.timeout(30000), cache: "no-store" });
+        if (!firstPassResponse.ok) throw new Error("无法下载 Nano Banana 3 的初次抠图结果。");
+        const firstPassBytes = Buffer.from(await firstPassResponse.arrayBuffer());
+        const cleanedUrl = await runGrsaiHybridCleanup(firstPassBytes, apiKey);
+        resultUrls[0] = cleanedUrl;
+        cleanupApplied = true;
+      } catch (cleanupError) {
+        console.warn("Hybrid cutout cleanup failed; keeping Nano Banana 3 result:", cleanupError);
+        if (cleanupCharged) {
+          try {
+            await refundPoints(session.user.id, cleanupTaskId, cleanupCost, "gpt_image_2_6_sunburst");
+          } catch (refundError) {
+            console.error("Failed to refund hybrid cleanup points:", refundError);
+          }
+        }
+      }
+    }
+
     for (let index = 0; index < resultUrls.length; index++) {
       const resultUrl = resultUrls[index];
       if (!resultUrl) throw new ProcessError("GrsAI returned an invalid image URL.", 502);
@@ -528,6 +621,7 @@ export async function POST(request: NextRequest) {
         createdAt: image.createdAt,
         expiresAt: getImageExpiresAt(image.createdAt).toISOString(),
         mode,
+        cleanupApplied,
         layers: resultUrls.map((_, index) => ({ url: index === 0 ? `/api/images/${imageId}?variant=result` : `/api/images/${imageId}?variant=layer&index=${index}`, label: provider === "bananaapi" && mode === "layers" && index === 0 ? "背景层" : `图层 ${index + 1}` })),
       },
     });

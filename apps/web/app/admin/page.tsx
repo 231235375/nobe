@@ -92,6 +92,11 @@ export default function AdminPage() {
   const [grsaiSource, setGrsaiSource] = useState<"admin" | "environment" | "none">("none");
   const [grsaiBusy, setGrsaiBusy] = useState(false);
   const [grsaiMessage, setGrsaiMessage] = useState("");
+  const [hybridCleanupEnabled, setHybridCleanupEnabled] = useState(false);
+  const [hybridCleanupPointsCost, setHybridCleanupPointsCost] = useState("1");
+  const [hybridCleanupBusy, setHybridCleanupBusy] = useState(false);
+  const [hybridCleanupMessage, setHybridCleanupMessage] = useState("");
+  const [hybridCleanupGrsaiConfigured, setHybridCleanupGrsaiConfigured] = useState(false);
   const [videoApiKey, setVideoApiKey] = useState("");
   const [videoApiConfigured, setVideoApiConfigured] = useState(false);
   const [videoApiSource, setVideoApiSource] = useState<"admin" | "environment" | "none">("none");
@@ -328,6 +333,12 @@ export default function AdminPage() {
       if (!grsaiResponse.ok) throw new Error(grsaiResult.error || "GrsAI 配置读取失败");
       setGrsaiConfigured(!!grsaiResult.configured);
       setGrsaiSource(grsaiResult.source || "none");
+      const cleanupResponse = await fetch("/api/admin/hybrid-cleanup", { cache: "no-store" });
+      const cleanupResult = await cleanupResponse.json();
+      if (!cleanupResponse.ok) throw new Error(cleanupResult.error || "智能精修配置读取失败");
+      setHybridCleanupEnabled(cleanupResult.enabled === true);
+      setHybridCleanupPointsCost(String(cleanupResult.pointsCost ?? 1));
+      setHybridCleanupGrsaiConfigured(cleanupResult.grsaiConfigured === true);
       const videoResponse = await fetch("/api/admin/video", { cache: "no-store" });
       const videoResult = await videoResponse.json();
       if (!videoResponse.ok) throw new Error(videoResult.error || "图生视频配置读取失败");
@@ -381,6 +392,7 @@ export default function AdminPage() {
   }
 
   async function saveNanoProvider(provider: "grsai" | "bananaapi") {
+    if (provider === "bananaapi" && hybridCleanupEnabled) { setBananaApiMessage("请先关闭 Nano Banana 3 + GPT Image 智能精修，再切换到 BananaAPI。"); return; }
     setBananaApiBusy(true); setBananaApiMessage("");
     try {
       const response = await fetch("/api/admin/bananaapi", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider }) });
@@ -452,7 +464,7 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/grsai", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: grsaiKey }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存 GrsAI API Key 失败");
-      setGrsaiKey(""); setGrsaiConfigured(true); setGrsaiSource("admin");
+      setGrsaiKey(""); setGrsaiConfigured(true); setGrsaiSource("admin"); setHybridCleanupGrsaiConfigured(true);
       setGrsaiMessage("GrsAI API Key 已加密保存，Nano Banana 3 服务已配置。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setGrsaiBusy(false); }
@@ -465,10 +477,27 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/grsai", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "清除 GrsAI API Key 失败");
-      setGrsaiConfigured(!!result.configured); setGrsaiSource(result.source || "none");
+      setGrsaiConfigured(!!result.configured); setGrsaiSource(result.source || "none"); setHybridCleanupGrsaiConfigured(!!result.configured);
       setGrsaiMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "GrsAI API Key 已清除，Nano Banana 3 暂未配置密钥。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "清除失败，请重试。"); }
     finally { setGrsaiBusy(false); }
+  }
+
+  async function saveHybridCleanupSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setHybridCleanupBusy(true); setHybridCleanupMessage("");
+    try {
+      const response = await fetch("/api/admin/hybrid-cleanup", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: hybridCleanupEnabled, pointsCost: Number(hybridCleanupPointsCost) }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "智能精修设置保存失败");
+      setHybridCleanupEnabled(result.enabled === true);
+      setHybridCleanupPointsCost(String(result.pointsCost ?? 1));
+      setHybridCleanupMessage("Nano Banana 3 + GPT Image 智能精修设置已保存。");
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "智能精修设置保存失败"); }
+    finally { setHybridCleanupBusy(false); }
   }
 
   async function saveBriaKey(event: FormEvent<HTMLFormElement>) {
@@ -1149,6 +1178,26 @@ export default function AdminPage() {
               </div>
             </form>
             {grsaiMessage && <p role="status" className="mt-4 text-sm">{grsaiMessage}</p>}
+          </div>
+          <div className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">Nano Banana 3 + GPT Image 2.6 智能精修</h2>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">先由 GrsAI Nano Banana 3 完成透明背景抠图，再调用 GrsAI gpt-image-2.6-sunburst 自动清理主体周围的孤立像素、背景碎片和杂边。复用上方 GrsAI API Key，无需额外配置密钥；需要将 Nano Banana 3 服务商切换为 GrsAI。仅应用于普通抠图，不影响图层拆分。</p>
+              </div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${hybridCleanupGrsaiConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{hybridCleanupGrsaiConfigured ? "GrsAI 已配置" : "请先配置 GrsAI Key"}</span>
+            </div>
+            <form onSubmit={saveHybridCleanupSettings} className="mt-5 grid max-w-2xl gap-4">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={hybridCleanupEnabled} onChange={e=>setHybridCleanupEnabled(e.target.checked)} className="size-4"/>自动启用二次智能精修</label>
+              <label className="block text-sm">每张图片额外消耗积分
+                <input type="number" min="0" max="10000" step="1" required value={hybridCleanupPointsCost} onChange={e=>setHybridCleanupPointsCost(e.target.value)} className={field}/>
+              </label>
+              <p className="text-xs text-muted-foreground">精修失败时自动保留 Nano Banana 3 的原始抠图结果，并退还本次精修积分；不会影响基础抠图结果。积分为 Nobe 自定义积分，不等于 GrsAI 账户的计费额度。</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" disabled={hybridCleanupBusy || (hybridCleanupEnabled && (!hybridCleanupGrsaiConfigured || nanoProvider !== "grsai"))} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{hybridCleanupBusy ? "保存中…" : "保存智能精修设置"}</button>
+                {hybridCleanupMessage && <p role="status" className="text-sm">{hybridCleanupMessage}</p>}
+              </div>
+            </form>
           </div>
           <div className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-3">

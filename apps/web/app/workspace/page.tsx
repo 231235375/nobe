@@ -3,7 +3,7 @@
 import axios from "axios";
 import Link from "next/link";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
@@ -56,6 +56,7 @@ export type HistoryItem = {
 
 export default function App() {
   const router = useRouter();
+  const pathname = usePathname();
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [state, setState] = useState<State>("idle");
@@ -104,6 +105,8 @@ export default function App() {
   const [isNanoSizeMenuOpen, setIsNanoSizeMenuOpen] = useState(false);
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
   const [nanoProvider, setNanoProvider] = useState<"grsai" | "bananaapi">("grsai");
+  const [nanoHybridCleanupEnabled, setNanoHybridCleanupEnabled] = useState(false);
+  const [nanoHybridCleanupPointsCost, setNanoHybridCleanupPointsCost] = useState(1);
   const [nanoLayerSelection, setNanoLayerSelection] = useState<"auto" | "manual">("auto");
   const [nanoNumLayers, setNanoNumLayers] = useState<"3" | "4" | "5" | "6">("3");
   const [nanoLayerPrompts, setNanoLayerPrompts] = useState(["背景", "主体人物或产品", "文字与标志", "装饰元素", "前景物件", "其他细节"]);
@@ -116,18 +119,22 @@ export default function App() {
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
-    setActiveWorkspaceView(new URLSearchParams(window.location.search).get("view") === "cutout");
+    setActiveWorkspaceView(window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout");
   }, []);
 
   useEffect(() => {
     let active = true;
+    const isCutoutPage = window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout";
+    const pageTitle = isCutoutPage
+      ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
+      : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
     fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
-        if (active) document.title = `${tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - ${settings.siteName?.trim() || "Nobe"}`;
+        if (active) document.title = `${pageTitle} - ${settings.siteName?.trim() || "Nobe"}`;
       })
       .catch(() => {
-        if (active) document.title = `${tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich")} - Nobe`;
+        if (active) document.title = `${pageTitle} - Nobe`;
       });
     return () => { active = false; };
   }, [language]);
@@ -152,6 +159,8 @@ export default function App() {
       setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
       setNanoDescription(typeof res.data.nanoDescription === "string" ? res.data.nanoDescription : "AI 精细抠图，支持自定义描述词与透明背景。");
       setNanoProvider(res.data.nanoProvider === "bananaapi" ? "bananaapi" : "grsai");
+      setNanoHybridCleanupEnabled(res.data.nanoHybridCleanupEnabled === true);
+      setNanoHybridCleanupPointsCost(Math.max(0, Number(res.data.nanoHybridCleanupPointsCost ?? 1)));
       setWorkspaceUploadHint(typeof res.data.workspaceUploadHint === "string" ? res.data.workspaceUploadHint : "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(typeof res.data.workspaceIntroText === "string" ? res.data.workspaceIntroText : "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
     } catch (error) {
@@ -272,7 +281,7 @@ export default function App() {
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
         const response = await axios.post(endpoint, form, {
-          timeout: 540000,
+          timeout: 590000,
           onUploadProgress: (event) => {
             if (event.total) {
               setUploadProgress(Math.round((event.loaded / event.total) * 100));
@@ -499,18 +508,15 @@ export default function App() {
             <IconSparkles size={19}/><span className="leading-none xl:text-sm">{t("workspaceTitle")}</span>
           </button>
           <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
-          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
           </button>}
-          {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "nano" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "nano" ? "bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
-            <IconPhoto size={19}/><span className="leading-none xl:text-sm">Nano Banana</span>
-          </button>}
-          {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeWorkspaceView ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
-          {videoApiEnabled && <Link href="/workspace/video" className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeWorkspaceView ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
+          {videoApiEnabled && <Link href="/workspace/video" aria-current={pathname === "/workspace/video" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", pathname === "/workspace/video" ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
           </Link>}
           <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
-            <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
+            <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace/cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
               <IconHistory size={19}/><span className="leading-none xl:text-sm">{t("history")}</span>
             </button>
           </div>
@@ -527,7 +533,7 @@ export default function App() {
                     <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1.5 text-[10px] font-bold tracking-[.2em] text-sky-100"><IconSparkles size={13}/> {tr("NOBE 创作工作室","NOBE CREATIVE STUDIO","NOBEクリエイティブスタジオ","NOBE 크리에이티브 스튜디오","STUDIO CRÉATIF NOBE","NOBE KREATIVSTUDIO")}</span>
                     <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{t("welcomeHeadline")}</h1>
                     <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">{workspaceIntroText}</p>
-                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> {t("startCreating")} <IconChevronRight size={16}/></button>
+                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> {t("startCreating")} <IconChevronRight size={16}/></button>
                   </div>
                   <div className="grid grid-cols-2 gap-3 lg:min-w-[310px]">
                     <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">{t("availablePoints")}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pointsBalance.toLocaleString()}</p><Link href="/recharge" className="mt-3 inline-flex rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-400/25">{t("topUpPoints")}</Link></div>
@@ -537,14 +543,14 @@ export default function App() {
               </div>
               <div className="mt-9 flex flex-wrap items-end justify-between gap-3"><div><p className="text-[10px] font-bold tracking-[.2em] text-sky-600 dark:text-sky-300">{tr("选择工作流程","CHOOSE YOUR WORKFLOW","ワークフローを選択","워크플로 선택","CHOISIR UN FLUX DE TRAVAIL","WORKFLOW AUSWÄHLEN")}</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">{tr("选择创作工具","Choose a creative tool","制作ツールを選択","제작 도구 선택","Choisissez un outil créatif","Kreativwerkzeug auswählen")}</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{tr("根据图片需求选择合适的 AI 引擎。","Choose the AI engine that best fits your image.","画像に合ったAIエンジンを選択してください。","이미지에 적합한 AI 엔진을 선택하세요.","Choisissez le moteur IA adapté à votre image.","Wählen Sie die passende KI-Engine für Ihr Bild.")}</p></div><span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">{tr("安全 · 高效 · 高清输出","Secure · Fast · High resolution","安全 · 高速 · 高解像度","안전 · 빠른 처리 · 고해상도","Sécurisé · Rapide · Haute résolution","Sicher · Schnell · Hohe Auflösung")}</span></div>
               <div className="mt-5 grid gap-4 lg:grid-cols-2">
-                {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
+                {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-sky-300 hover:shadow-xl hover:shadow-sky-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
                   <div className="flex items-center justify-between"><span className="grid size-12 place-items-center rounded-2xl bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><IconCpu size={24}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">{tr("已启用","Enabled","有効","사용 중","Activé","Aktiviert")}</span></div>
                   <h3 className="mt-6 text-xl font-semibold">{briaDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{briaDescription}</p>
                   <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-sky-700 dark:text-sky-300">{briaPointsCost} {tr("积分 / 次","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>
                 </button>}
-                {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
+                {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
                   <div className="flex items-center justify-between"><span className="grid size-12 place-items-center rounded-2xl bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={24}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">{tr("已启用","Enabled","有効","사용 중","Activé","Aktiviert")}</span></div>
-                  <h3 className="mt-6 text-xl font-semibold">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{nanoDescription}</p>
+                  <h3 className="mt-6 text-xl font-semibold">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{nanoDescription}</p>{nanoHybridCleanupEnabled && nanoProvider === "grsai" && <p className="mt-2 inline-flex items-center rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 dark:bg-violet-400/10 dark:text-violet-200">{tr("自动 GPT Image 智能精修 · 额外","Automatic GPT Image cleanup · +","GPT Image自動精修 · 追加","GPT Image 자동 정밀 보정 · 추가","Retouche GPT Image automatique · +","Automatische GPT Image-Verfeinerung · +")} {nanoHybridCleanupPointsCost} {tr("积分 / 张","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</p>}
                   <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-violet-700 dark:text-violet-300">{tr("智能抠图 · 图层拆分","Smart cutout · Layer separation","スマート切り抜き · レイヤー分離","스마트 배경 제거 · 레이어 분리","Détourage intelligent · Séparation des calques","Intelligente Freistellung · Ebenentrennung")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>
                 </button>}
                 {!briaApiEnabled && !nanoApiEnabled && <div className="col-span-full rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-white/10">{tr("当前暂无开放的图像处理工具。","No image tools are currently available.","現在利用できる画像処理ツールはありません。","현재 사용할 수 있는 이미지 도구가 없습니다.","Aucun outil de traitement d’image n’est disponible actuellement.","Derzeit sind keine Bildwerkzeuge verfügbar.")}</div>}

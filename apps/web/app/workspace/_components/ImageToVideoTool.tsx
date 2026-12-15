@@ -9,6 +9,25 @@ import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, 
 
 type Task = { id: string; status: string; videoUrl: string | null; error?: string | null };
 
+type DropdownOption<T extends string | number> = { value: T; label: string };
+function VideoSelect<T extends string | number>({ value, options, onChange }: { value: T; options: DropdownOption<T>[]; onChange: (value: T) => void }) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.value === value);
+  return <div className="relative mt-2">
+    <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-sm transition hover:border-sky-300 dark:border-white/10 dark:bg-[#102235]">
+      <span>{selected?.label}</span><span className={`text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}>⌄</span>
+    </button>
+    {open && <>
+      <button type="button" aria-label="Close options" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
+      <div role="listbox" className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#102235]">
+        {options.map((option) => <button key={String(option.value)} type="button" role="option" aria-selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${option.value === value ? "bg-sky-50 font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
+          <span>{option.label}</span>{option.value === value && <span className="text-sky-600 dark:text-sky-300">✓</span>}
+        </button>)}
+      </div>
+    </>}
+  </div>;
+}
+
 export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onPointsRefresh }: { points: number; enabled: boolean; pointsPerSecond: number; onPointsRefresh: () => Promise<void> }) {
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
@@ -168,9 +187,9 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
                 <aside className="space-y-4 xl:sticky xl:top-24">
                   <form onSubmit={submit} className="space-y-5 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
                     <div><h2 className="font-semibold">{tr("生成设置","Generation settings","生成設定","생성 설정","Paramètres de génération","Generierungseinstellungen")}</h2><p className="mt-1 text-xs text-slate-400">{tr("可根据需要调整视频规格。","Adjust the video specifications as needed.","必要に応じて動画仕様を調整します。","필요에 따라 동영상 사양을 조정하세요.","Ajustez les spécifications vidéo selon vos besoins.","Passen Sie die Videospezifikationen nach Bedarf an.")}</p></div>
-                    <label className="block text-sm font-medium">{tr("视频比例","Aspect ratio","アスペクト比","화면 비율","Format","Seitenverhältnis")}<select value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value as "portrait" | "landscape")} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-[#102235]"><option value="portrait">{tr("竖屏 9:16","Portrait 9:16","縦 9:16","세로 9:16","Portrait 9:16","Hochformat 9:16")}</option><option value="landscape">{tr("横屏 16:9","Landscape 16:9","横 16:9","가로 16:9","Paysage 16:9","Querformat 16:9")}</option></select></label>
-                    <label className="block text-sm font-medium">{tr("输出分辨率","Resolution","解像度","해상도","Résolution","Auflösung")}<select value={resolution} onChange={(e) => setResolution(e.target.value as "480p" | "768p" | "1080p")} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-[#102235]"><option value="480p">480p</option><option value="768p">768p</option><option value="1080p">1080p</option></select></label>
-                    <label className="block text-sm font-medium">{tr("视频时长","Duration","動画の長さ","동영상 길이","Durée","Dauer")}<select value={duration} onChange={(e) => setDuration(Number(e.target.value))} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm dark:border-white/10 dark:bg-[#102235]">{Array.from({ length: resolution === "1080p" ? 10 : 15 }, (_, i) => i + 1).map((seconds) => <option key={seconds} value={seconds}>{seconds} {tr("秒","seconds","秒","초","secondes","Sekunden")}</option>)}</select></label>
+                    <div className="block text-sm font-medium">{tr("视频比例","Aspect ratio","アスペクト比","화면 비율","Format","Seitenverhältnis")}<VideoSelect value={aspectRatio} onChange={setAspectRatio} options={[{value:"portrait",label:tr("竖屏 9:16","Portrait 9:16","縦 9:16","세로 9:16","Portrait 9:16","Hochformat 9:16")},{value:"landscape",label:tr("横屏 16:9","Landscape 16:9","横 16:9","가로 16:9","Paysage 16:9","Querformat 16:9")}]}/></div>
+                    <div className="block text-sm font-medium">{tr("输出分辨率","Resolution","解像度","해상도","Résolution","Auflösung")}<VideoSelect value={resolution} onChange={setResolution} options={[{value:"480p",label:"480p"},{value:"768p",label:"768p"},{value:"1080p",label:"1080p"}]}/></div>
+                    <div className="block text-sm font-medium">{tr("视频时长","Duration","動画の長さ","동영상 길이","Durée","Dauer")}<VideoSelect value={duration} onChange={setDuration} options={Array.from({length: resolution === "1080p" ? 10 : 15}, (_, i) => i + 1).map((seconds) => ({value:seconds,label:`${seconds} ${tr("秒","seconds","秒","초","secondes","Sekunden")}`}))}/></div>
                     <div className="rounded-xl bg-sky-50 p-4 dark:bg-sky-400/5"><div className="flex items-center justify-between text-sm"><span className="text-sky-700 dark:text-sky-300">{tr("预计消耗积分","Estimated points","予想消費ポイント","예상 포인트","Points estimés","Geschätzte Punkte")}</span><strong className="text-xl tabular-nums text-sky-800 dark:text-sky-200">{estimatedPoints}</strong></div><p className="mt-1 text-[11px] text-sky-700/70 dark:text-sky-300/70">{pointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</p></div>
                     <Button type="submit" disabled={busy || !file || !prompt.trim() || points < estimatedPoints} className="h-12 w-full bg-sky-600 font-semibold text-white hover:bg-sky-700 disabled:opacity-50">{busy ? <><IconLoader2 size={18} className="mr-2 animate-spin"/>{tr("正在生成视频…","Generating video…","動画を生成中…","동영상 생성 중…","Génération vidéo…","Video wird erstellt…")}</> : <><IconVideo size={18} className="mr-2"/>{tr("生成视频","Generate video","動画を生成","동영상 생성","Générer la vidéo","Video generieren")}</>}</Button>
                     {points < estimatedPoints && <p className="text-center text-xs text-rose-500">{tr("积分不足，请先充值。","Insufficient points. Please top up first.","ポイントが不足しています。先にチャージしてください。","포인트가 부족합니다. 먼저 충전하세요.","Points insuffisants. Rechargez d’abord.","Nicht genügend Punkte. Bitte laden Sie zuerst auf.")} <Link href="/recharge" className="font-semibold underline">{t("recharge")}</Link></p>}

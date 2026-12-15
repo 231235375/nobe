@@ -164,7 +164,7 @@ async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string) {
     .map((item) => typeof item === "string" ? item : item?.url)
     .filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
   let resultUrls = extractUrls(submission);
-  if (submission?.status === "failed" || submission?.status === "error") {
+  if (submission && (submission.status === "failed" || submission.status === "error")) {
     const detail = typeof submission.error === "string" ? submission.error : submission.error?.message;
     throw new Error(detail || "GPT Image 智能精修失败。");
   }
@@ -184,7 +184,7 @@ async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string) {
         resultUrls = extractUrls(status);
         break;
       }
-      if (["failed", "error", "cancelled"].includes((status?.status || "").toLowerCase())) {
+      if (status && ["failed", "error", "cancelled"].includes((status.status || "").toLowerCase())) {
         const detail = typeof status.error === "string" ? status.error : status.error?.message;
         throw new Error(detail || "GPT Image 智能精修任务失败。");
       }

@@ -15,9 +15,10 @@ type Props = {
   surface?: "home" | "app";
   isAdmin?: boolean;
   pointsBalance?: number;
+  hidePoints?: boolean;
 };
 
-export default function MobileHeaderMenu({ authMode = "authenticated", surface = "home", isAdmin = false, pointsBalance }: Props) {
+export default function MobileHeaderMenu({ authMode = "authenticated", surface = "home", isAdmin = false, pointsBalance, hidePoints = false }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -95,7 +96,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 <LanguageToggle />
               </div>
             </div>
-            {surface === "app" && typeof pointsBalance === "number" && (
+            {surface === "app" && !hidePoints && typeof pointsBalance === "number" && (
               <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
                 <span className="font-medium text-muted-foreground">{t("points")}</span>
                 <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t("recharge")}</Link></span>

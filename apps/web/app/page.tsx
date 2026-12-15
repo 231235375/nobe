@@ -62,7 +62,6 @@ export default function Landing() {
             <p className="mx-auto mt-7 max-w-xl text-pretty text-base leading-8 text-slate-600 dark:text-slate-300 sm:text-lg md:mx-0">{t("heroDesc")}</p>
             <div className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:justify-start">
               <Link href={actionHref} className="inline-flex min-h-13 items-center justify-center gap-3 rounded-full bg-[#1976D2] px-7 py-4 text-sm font-semibold text-white shadow-[0_14px_34px_-14px_rgba(25,118,210,.8)] transition hover:-translate-y-0.5 hover:bg-[#145fae]">{session ? t("goToApp") : t("getStarted")}<IconArrowUpRight className="size-4" /></Link>
-              <span className="text-sm text-slate-500 dark:text-slate-400">{t("noCard")}</span>
             </div>
             <div className="mt-11 flex flex-wrap justify-center gap-x-6 gap-y-3 text-xs font-medium text-slate-500 dark:text-slate-400 md:justify-start"><span className="flex items-center gap-2"><IconCheck className="size-4 text-sky-500" /> {tr("精准边缘","Precise edges","精密な輪郭","정밀한 가장자리","Contours précis","Präzise Kanten")}</span><span className="flex items-center gap-2"><IconCheck className="size-4 text-sky-500" /> {tr("AI 智能图层","AI-powered layers","AIレイヤー分離","AI 레이어 분리","Calques optimisés par l’IA","KI-gestützte Ebenen")}</span><span className="flex items-center gap-2"><IconCheck className="size-4 text-sky-500" /> {tr("专业级导出","Studio-quality export","スタジオ品質で書き出し","스튜디오급 내보내기","Export qualité studio","Export in Studioqualität")}</span></div>
           </div>

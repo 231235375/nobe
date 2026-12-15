@@ -19,6 +19,7 @@ import MobileHeaderMenu from "@/components/MobileHeaderMenu";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
+import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
 const loadImageToVideoTool = () => import("@/app/workspace/_components/ImageToVideoTool");
 const ImageToVideoTool = dynamic(() => loadImageToVideoTool(), {
@@ -512,6 +513,7 @@ export default function App() {
                 <DynamicNavigation surface="app" />
                 <LanguageToggle />
                 <AnimatedThemeToggler className="hover:cursor-pointer" />
+                <AnnouncementHistoryButton />
                 <CheckinRewardButton authenticated />
                 <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm font-semibold tabular-nums text-slate-700 whitespace-nowrap dark:text-slate-200">{t("points")}: {pointsBalance}</span>
                 <Link href="/recharge" className="inline-flex items-center rounded-full border border-primary/20 bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground whitespace-nowrap transition hover:opacity-90">{t("recharge")}</Link>
@@ -522,6 +524,7 @@ export default function App() {
                 )}
               </div>
               <AvatarDropdown session={session} />
+              <AnnouncementHistoryButton />
               <CheckinRewardButton variant="mobile" authenticated />
               <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} pointsBalance={pointsBalance} />
             </div>

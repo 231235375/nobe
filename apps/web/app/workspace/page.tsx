@@ -525,7 +525,7 @@ export default function App() {
               <AvatarDropdown session={session} />
               <AnnouncementHistoryButton />
               <CheckinRewardButton variant="mobile" authenticated />
-              <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} pointsBalance={pointsBalance} />
+              <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} pointsBalance={pointsBalance} hidePoints={activeTool === "video" || pathname === "/workspace/video"} />
             </div>
           </div>
         </div>

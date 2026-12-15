@@ -35,8 +35,14 @@ export async function PUT(request: Request) {
   if (!Number.isSafeInteger(pointsCost) || pointsCost < 0 || pointsCost > 10000) {
     return NextResponse.json({ error: "智能精修积分必须是 0 到 10000 之间的整数。" }, { status: 400 });
   }
-  if (body.enabled && !await getGrsAIApiKey()) {
-    return NextResponse.json({ error: "启用智能精修前，请先配置 GrsAI API Key。" }, { status: 400 });
+  if (body.enabled) {
+    const current = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { nanoProvider: true } });
+    if (current?.nanoProvider === "bananaapi") {
+      return NextResponse.json({ error: "智能精修目前要求 Nano Banana 3 服务商选择 GrsAI，请先切换服务商。" }, { status: 400 });
+    }
+    if (!await getGrsAIApiKey()) {
+      return NextResponse.json({ error: "启用智能精修前，请先配置 GrsAI API Key。" }, { status: 400 });
+    }
   }
   const saved = await prisma.siteSetting.upsert({
     where: { id: "global" },

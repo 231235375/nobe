@@ -10,7 +10,7 @@ import { cn } from "@workspace/ui/lib/utils";
 
 type Task = { id: string; status: string; videoUrl: string | null; error?: string | null };
 
-export default function ImageToVideoTool({ embedded = false, points, enabled, pointsPerSecond, onPointsRefresh }: { embedded?: boolean; points: number; enabled: boolean; pointsPerSecond: number; onPointsRefresh: () => Promise<void> }) {
+export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onPointsRefresh }: { points: number; enabled: boolean; pointsPerSecond: number; onPointsRefresh: () => Promise<void> }) {
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [file, setFile] = useState<File | null>(null);
@@ -120,40 +120,12 @@ export default function ImageToVideoTool({ embedded = false, points, enabled, po
 
   useEffect(() => () => { cancelPolling.current = true; }, []);
 
-  const navClass = "flex min-w-0 items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-[10px] font-semibold transition xl:w-full xl:justify-start xl:gap-3 xl:px-3 xl:text-sm";
-  const activeClass = "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300";
-  const idleClass = "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white";
-
-  const PageContainer = embedded ? "div" : "main";
-
   return (
     <>
-      {!embedded && <header className="sticky top-0 z-[100] w-full border-b border-sky-100/80 bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-6">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2"><SiteLogo /></Link>
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-3 xl:flex">
-              <AnimatedThemeToggler className="hover:cursor-pointer" />
-              <CheckinRewardButton authenticated />
-              <span className="whitespace-nowrap rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-sm font-semibold tabular-nums">{t("points")}: {points}</span>
-              <Link href="/recharge" className="whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground">{t("recharge")}</Link>
-            </div>
-            <AvatarDropdown session={session} />
-            <CheckinRewardButton variant="mobile" authenticated />
-            <MobileHeaderMenu authMode="authenticated" surface="app" pointsBalance={points} />
-          </div>
-        </div>
-      </header>}
 
-      <PageContainer className={embedded ? "w-full min-w-0 bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100" : "flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100"}>
-        {!embedded && <aside className="fixed inset-x-0 bottom-0 z-[110] flex h-[68px] w-full items-center justify-around border-t border-slate-200/80 bg-white/95 px-1 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:top-[68px] xl:h-[calc(100vh-68px)] xl:w-[224px] xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5">
-          <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
-          <Link href="/workspace" className={cn(navClass, idleClass)}><IconSparkles size={19}/><span>{t("workspaceTitle")}</span></Link>
-          <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
-          <Link href="/workspace/cutout" className={cn(navClass, idleClass)}><IconScissors size={19}/><span>{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></Link>
-          <Link href="/workspace/video" aria-current="page" className={cn(navClass, activeClass)}><IconVideo size={19}/><span>{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span></Link>
-          <Link href="/workspace?view=cutout#workspace-history" className={cn(navClass, idleClass + " xl:mt-auto")}><IconHistory size={19}/><span>{t("history")}</span></Link>
-        </aside>}
+
+      <div className="w-full min-w-0 bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
+
 
         <div className={embedded ? "min-w-0 w-full overflow-x-hidden" : "min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0"}>
           <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
@@ -216,8 +188,7 @@ export default function ImageToVideoTool({ embedded = false, points, enabled, po
             )}
           </div>
         </div>
-      </PageContainer>
-      {!embedded && <div className="pb-20 xl:pb-0"><Footer showFriendLinks={false} alwaysShow showOnMobile /></div>}
+      </div>
     </>
   );
 }

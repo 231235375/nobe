@@ -277,7 +277,7 @@ export default function App() {
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
         const response = await axios.post(endpoint, form, {
-          timeout: 540000,
+          timeout: 590000,
           onUploadProgress: (event) => {
             if (event.total) {
               setUploadProgress(Math.round((event.loaded / event.total) * 100));

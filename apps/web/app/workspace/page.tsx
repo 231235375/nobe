@@ -2,8 +2,9 @@
 
 import axios from "axios";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
@@ -19,6 +20,9 @@ import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
+const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
+  loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
+});
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
@@ -57,6 +61,8 @@ export type HistoryItem = {
 export default function App() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const activeTool = searchParams.get("tool");
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [state, setState] = useState<State>("idle");
@@ -89,6 +95,7 @@ export default function App() {
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
   const [videoApiEnabled, setVideoApiEnabled] = useState(false);
+  const [videoPointsPerSecond, setVideoPointsPerSecond] = useState(1);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
@@ -119,15 +126,18 @@ export default function App() {
   const { data: session, isPending } = authClient.useSession();
 
   useEffect(() => {
-    setActiveWorkspaceView(window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout");
-  }, []);
+    setActiveWorkspaceView(window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout" || new URLSearchParams(window.location.search).get("tool") === "cutout");
+  }, [pathname, searchParams]);
 
   useEffect(() => {
     let active = true;
-    const isCutoutPage = window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout";
-    const pageTitle = isCutoutPage
-      ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
-      : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
+    const isVideoPage = activeTool === "video" || window.location.pathname === "/workspace/video";
+    const isCutoutPage = activeTool === "cutout" || window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout";
+    const pageTitle = isVideoPage
+      ? tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")
+      : isCutoutPage
+        ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
+        : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
     fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
       .then((settings: { siteName?: string }) => {
@@ -137,7 +147,7 @@ export default function App() {
         if (active) document.title = `${pageTitle} - Nobe`;
       });
     return () => { active = false; };
-  }, [language]);
+  }, [language, activeTool]);
 
   const fetchPoints = async () => {
     try {
@@ -153,6 +163,7 @@ export default function App() {
       setBriaApiEnabled(briaEnabled);
       setNanoApiEnabled(nanoEnabled);
       setVideoApiEnabled(res.data.videoApiEnabled === true);
+      setVideoPointsPerSecond(Math.max(0, Number(res.data.videoPointsPerSecond ?? 1)));
       setSelectedEngine((current) => current === "bria" && !briaEnabled && nanoEnabled ? "nano" : current === "nano" && !nanoEnabled && briaEnabled ? "bria" : current);
       setBriaDisplayName(typeof res.data.briaDisplayName === "string" ? res.data.briaDisplayName : "Bria RMBG 3.0");
       setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
@@ -403,14 +414,6 @@ export default function App() {
     }
   }, [isPending, session, router]);
 
-  // Warm the video route once the authenticated workspace confirms that video is enabled.
-  // Deferring slightly keeps the initial workspace render and its critical requests responsive.
-  useEffect(() => {
-    if (!session || !videoApiEnabled) return;
-    const timer = window.setTimeout(() => router.prefetch("/workspace/video"), 120);
-    return () => window.clearTimeout(timer);
-  }, [session, videoApiEnabled, router]);
-
   useEffect(() => {
     if (session) {
       fetchHistory();
@@ -471,6 +474,9 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state, isUploading, processingState]);
 
+  if (isPending) {
+    return <main className="min-h-screen animate-pulse bg-[#f4f7fb] p-6 dark:bg-[#071321]"><div className="mx-auto max-w-6xl"><div className="h-12 rounded-xl bg-slate-200/70 dark:bg-white/10"/><div className="mt-8 h-80 rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></main>;
+  }
   if (!session) {
     return null;
   }
@@ -512,15 +518,15 @@ export default function App() {
       <main className="flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
         <aside className="fixed inset-x-0 bottom-0 z-[110] flex h-[68px] w-full shrink-0 flex-row items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:top-[68px] xl:z-40 xl:h-[calc(100vh-68px)] xl:w-[224px] xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
           <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
-          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace?tool=home"); }} aria-current={!activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", !activeWorkspaceView ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconSparkles size={19}/><span className="leading-none xl:text-sm">{t("workspaceTitle")}</span>
           </button>
           <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
-          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace?tool=cutout"); }} aria-current={activeWorkspaceView && selectedEngine === "bria" ? "page" : undefined} className={cn("hidden min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeWorkspaceView && selectedEngine === "bria" ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
           </button>}
           {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeWorkspaceView ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
-          {videoApiEnabled && <Link href="/workspace/video" prefetch={true} aria-current={pathname === "/workspace/video" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", pathname === "/workspace/video" ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {videoApiEnabled && <Link href="/workspace?tool=video" aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeTool === "video" ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
           </Link>}
           <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
@@ -531,7 +537,9 @@ export default function App() {
         </aside>
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
-          {!activeWorkspaceView ? (
+          {(activeTool === "video" || pathname === "/workspace/video") ? (
+            <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
+          ) : !activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">
                 <div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full border-[42px] border-sky-300/10"/>

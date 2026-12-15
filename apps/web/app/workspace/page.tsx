@@ -33,6 +33,7 @@ import {
   IconCpu,
   IconShieldCheck,
   IconChevronRight,
+  IconVideo,
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -86,6 +87,7 @@ export default function App() {
   const [nanoSizePointsCosts, setNanoSizePointsCosts] = useState<Record<"1K" | "2K" | "4K" | "8K", number>>({ "1K": 1, "2K": 1, "4K": 1, "8K": 1 });
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
+  const [videoApiEnabled, setVideoApiEnabled] = useState(false);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
@@ -143,6 +145,7 @@ export default function App() {
       const nanoEnabled = res.data.nanoApiEnabled !== false;
       setBriaApiEnabled(briaEnabled);
       setNanoApiEnabled(nanoEnabled);
+      setVideoApiEnabled(res.data.videoApiEnabled === true);
       setSelectedEngine((current) => current === "bria" && !briaEnabled && nanoEnabled ? "nano" : current === "nano" && !nanoEnabled && briaEnabled ? "bria" : current);
       setBriaDisplayName(typeof res.data.briaDisplayName === "string" ? res.data.briaDisplayName : "Bria RMBG 3.0");
       setBriaDescription(typeof res.data.briaDescription === "string" ? res.data.briaDescription : "快速一键智能抠图，精准识别主体并保留边缘细节。");
@@ -503,6 +506,9 @@ export default function App() {
             <IconPhoto size={19}/><span className="leading-none xl:text-sm">Nano Banana</span>
           </button>}
           {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeWorkspaceView ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
+          {videoApiEnabled && <Link href="/workspace/video" className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+            <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
+          </Link>}
           <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
             <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?view=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
               <IconHistory size={19}/><span className="leading-none xl:text-sm">{t("history")}</span>

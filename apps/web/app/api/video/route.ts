@@ -189,7 +189,7 @@ export async function GET(request: NextRequest) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "请先登录。" }, { status: 401 });
   const taskId = request.nextUrl.searchParams.get("taskId") || "";
-  if (!/^[a-z0-9]{20,32}$/i.test(taskId)) return NextResponse.json({ error: "无效的任务编号。" }, { status: 400 });
+  if (!/^[a-f0-9-]{36}$/i.test(taskId)) return NextResponse.json({ error: "无效的任务编号。" }, { status: 400 });
   const task = await prisma.videoGenerationTask.findFirst({
     where: { id: taskId, userId: session.user.id },
   });

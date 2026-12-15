@@ -2,6 +2,7 @@
 
 import axios from "axios";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -19,7 +20,9 @@ import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
-import ImageToVideoTool from "@/app/workspace/_components/ImageToVideoTool";
+const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
+  loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
+});
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,

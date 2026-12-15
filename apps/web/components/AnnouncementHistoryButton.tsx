@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { IconBell, IconLoader2, IconX, IconMegaphone } from "@tabler/icons-react";
+import { IconBell, IconLoader2, IconX } from "@tabler/icons-react";
 
 type AnnouncementItem = {
   id: string;
@@ -87,7 +87,7 @@ export default function AnnouncementHistoryButton() {
       {open && (
         <section role="dialog" aria-label={labels.title} className="absolute right-0 top-full z-[150] mt-3 w-[min(90vw,380px)] overflow-hidden rounded-2xl border border-border/70 bg-background text-foreground shadow-2xl shadow-black/20">
           <div className="flex items-center justify-between border-b px-4 py-3">
-            <div className="flex items-center gap-2 text-sm font-semibold"><IconMegaphone className="size-4 text-primary" />{labels.title}</div>
+            <div className="flex items-center gap-2 text-sm font-semibold"><IconBell className="size-4 text-primary" />{labels.title}</div>
             <button type="button" onClick={() => setOpen(false)} aria-label={labels.close} className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"><IconX className="size-4" /></button>
           </div>
           <div className="max-h-[min(65vh,480px)] overflow-y-auto p-3">

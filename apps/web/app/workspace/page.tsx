@@ -20,7 +20,8 @@ import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
-const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
+const loadImageToVideoTool = () => import("@/app/workspace/_components/ImageToVideoTool");
+const ImageToVideoTool = dynamic(() => loadImageToVideoTool(), {
   loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
 });
 import { useLanguage } from "@/components/language-provider";
@@ -124,6 +125,12 @@ export default function App() {
   const [preserveDetails, setPreserveDetails] = useState(["hair", "transparent", "texture", "text", "holes"]);
 
   const { data: session, isPending } = authClient.useSession();
+
+  // Warm the video tool chunk shortly after the workspace appears so switching tools feels immediate.
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadImageToVideoTool(); }, 250);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     setActiveWorkspaceView(window.location.pathname === "/workspace/cutout" || new URLSearchParams(window.location.search).get("view") === "cutout" || new URLSearchParams(window.location.search).get("tool") === "cutout");
@@ -483,7 +490,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100/80 bg-white/95 px-4 py-2.5 shadow-[0_10px_35px_-28px_rgba(25,118,210,.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
+      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100/80 bg-white/95 px-4 py-1.5 shadow-[0_10px_35px_-28px_rgba(25,118,210,.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-6 md:py-3 xl:px-8 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-6xl">
             <Link
@@ -515,8 +522,8 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex min-h-[calc(100vh-68px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
-        <aside className="fixed inset-x-0 bottom-0 z-[110] flex h-[68px] w-full shrink-0 flex-row items-center justify-around border-t border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:top-[68px] xl:z-40 xl:h-[calc(100vh-68px)] xl:w-[224px] xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
+      <main className="flex min-h-[calc(100vh-60px)] w-full min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
+        <aside className="fixed inset-x-2 bottom-2 z-[110] flex h-[60px] w-auto shrink-0 flex-row items-center justify-around gap-1 rounded-2xl border border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:sticky xl:inset-x-auto xl:bottom-auto xl:top-[68px] xl:z-40 xl:h-[calc(100vh-68px)] xl:w-[224px] xl:rounded-none xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
           <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
           <button type="button" onClick={() => { setActiveWorkspaceView(false); router.replace("/workspace?tool=home"); }} aria-current={!activeWorkspaceView && activeTool !== "video" && activeTool !== "cutout" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", !activeWorkspaceView && activeTool !== "video" && activeTool !== "cutout" ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconSparkles size={19}/><span className="leading-none xl:text-sm">{t("workspaceTitle")}</span>
@@ -526,7 +533,7 @@ export default function App() {
             <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
           </button>}
           {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace?tool=cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeWorkspaceView ? "bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
-          {videoApiEnabled && <Link href="/workspace?tool=video" aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeTool === "video" ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {videoApiEnabled && <Link href="/workspace?tool=video" onMouseEnter={() => { void loadImageToVideoTool(); }} onTouchStart={() => { void loadImageToVideoTool(); }} aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm", activeTool === "video" ? "bg-sky-50 text-sky-700 shadow-sm dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
           </Link>}
           <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">

@@ -6,7 +6,6 @@ import { useLanguage } from "@/components/language-provider";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
 import { Button } from "@workspace/ui/components/button";
 import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, IconCoins } from "@tabler/icons-react";
-import { cn } from "@workspace/ui/lib/utils";
 
 type Task = { id: string; status: string; videoUrl: string | null; error?: string | null };
 
@@ -127,7 +126,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
       <div className="w-full min-w-0 bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
 
 
-        <div className={embedded ? "min-w-0 w-full overflow-x-hidden" : "min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0"}>
+        <div className="min-w-0 w-full overflow-x-hidden">
           <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
             <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-white/10">
               <div>

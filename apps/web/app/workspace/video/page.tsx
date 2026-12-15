@@ -44,6 +44,19 @@ export default function ImageToVideoPage() {
   }, [isPending, session, router]);
 
   useEffect(() => {
+    let active = true;
+    fetch("/api/site-settings", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
+      .then((settings: { siteName?: string }) => {
+        if (active) document.title = `图生视频 - ${settings.siteName?.trim() || "Nobe"}`;
+      })
+      .catch(() => {
+        if (active) document.title = "图生视频 - Nobe";
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
     if (!session) return;
     let active = true;
     fetch("/api/account/points", { cache: "no-store" })

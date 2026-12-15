@@ -14,7 +14,7 @@ export function encryptGrsAIApiKey(value: string) {
   return ["v1", iv.toString("base64"), cipher.getAuthTag().toString("base64"), encrypted.toString("base64")].join(":");
 }
 
-function decryptGrsAIApiKey(value: string) {
+export function decryptGrsAIApiKey(value: string) {
   const [version, ivText, tagText, encryptedText] = value.split(":");
   if (version !== "v1" || !ivText || !tagText || !encryptedText) throw new Error("Unsupported encrypted GrsAI API key format.");
   const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivText, "base64"));

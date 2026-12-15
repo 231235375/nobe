@@ -105,6 +105,8 @@ export default function App() {
   const [isNanoSizeMenuOpen, setIsNanoSizeMenuOpen] = useState(false);
   const [nanoMode, setNanoMode] = useState<"background" | "layers">("background");
   const [nanoProvider, setNanoProvider] = useState<"grsai" | "bananaapi">("grsai");
+  const [nanoHybridCleanupEnabled, setNanoHybridCleanupEnabled] = useState(false);
+  const [nanoHybridCleanupPointsCost, setNanoHybridCleanupPointsCost] = useState(1);
   const [nanoLayerSelection, setNanoLayerSelection] = useState<"auto" | "manual">("auto");
   const [nanoNumLayers, setNanoNumLayers] = useState<"3" | "4" | "5" | "6">("3");
   const [nanoLayerPrompts, setNanoLayerPrompts] = useState(["背景", "主体人物或产品", "文字与标志", "装饰元素", "前景物件", "其他细节"]);
@@ -153,6 +155,8 @@ export default function App() {
       setNanoDisplayName(typeof res.data.nanoDisplayName === "string" ? res.data.nanoDisplayName : "Nano Banana 3");
       setNanoDescription(typeof res.data.nanoDescription === "string" ? res.data.nanoDescription : "AI 精细抠图，支持自定义描述词与透明背景。");
       setNanoProvider(res.data.nanoProvider === "bananaapi" ? "bananaapi" : "grsai");
+      setNanoHybridCleanupEnabled(res.data.nanoHybridCleanupEnabled === true);
+      setNanoHybridCleanupPointsCost(Math.max(0, Number(res.data.nanoHybridCleanupPointsCost ?? 1)));
       setWorkspaceUploadHint(typeof res.data.workspaceUploadHint === "string" ? res.data.workspaceUploadHint : "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(typeof res.data.workspaceIntroText === "string" ? res.data.workspaceIntroText : "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
     } catch (error) {
@@ -542,7 +546,7 @@ export default function App() {
                 </button>}
                 {nanoApiEnabled && <button type="button" onClick={() => { setSelectedEngine("nano"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} className="group rounded-[24px] border border-slate-200 bg-white p-6 text-left shadow-sm transition hover:-translate-y-1 hover:border-violet-300 hover:shadow-xl hover:shadow-violet-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-8">
                   <div className="flex items-center justify-between"><span className="grid size-12 place-items-center rounded-2xl bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={24}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">{tr("已启用","Enabled","有効","사용 중","Activé","Aktiviert")}</span></div>
-                  <h3 className="mt-6 text-xl font-semibold">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{nanoDescription}</p>
+                  <h3 className="mt-6 text-xl font-semibold">{nanoDisplayName}</h3><p className="mt-2 max-w-md text-sm leading-6 text-slate-500 dark:text-slate-400">{nanoDescription}</p>{nanoHybridCleanupEnabled && nanoProvider === "grsai" && <p className="mt-2 inline-flex items-center rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 dark:bg-violet-400/10 dark:text-violet-200">{tr("自动 GPT Image 智能精修 · 额外","Automatic GPT Image cleanup · +","GPT Image自動精修 · 追加","GPT Image 자동 정밀 보정 · 추가","Retouche GPT Image automatique · +","Automatische GPT Image-Verfeinerung · +")} {nanoHybridCleanupPointsCost} {tr("积分 / 张","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</p>}
                   <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4 dark:border-white/10"><span className="text-sm font-semibold text-violet-700 dark:text-violet-300">{tr("智能抠图 · 图层拆分","Smart cutout · Layer separation","スマート切り抜き · レイヤー分離","스마트 배경 제거 · 레이어 분리","Détourage intelligent · Séparation des calques","Intelligente Freistellung · Ebenentrennung")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>
                 </button>}
                 {!briaApiEnabled && !nanoApiEnabled && <div className="col-span-full rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-500 dark:border-white/10">{tr("当前暂无开放的图像处理工具。","No image tools are currently available.","現在利用できる画像処理ツールはありません。","현재 사용할 수 있는 이미지 도구가 없습니다.","Aucun outil de traitement d’image n’est disponible actuellement.","Derzeit sind keine Bildwerkzeuge verfügbar.")}</div>}

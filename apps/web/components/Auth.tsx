@@ -30,6 +30,8 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   const [legalAccepted, setLegalAccepted] = useState(false);
   const [termsOfServiceUrl, setTermsOfServiceUrl] = useState("");
   const [privacyPolicyUrl, setPrivacyPolicyUrl] = useState("");
+  const [hasTermsContent, setHasTermsContent] = useState(false);
+  const [hasPrivacyContent, setHasPrivacyContent] = useState(false);
 
   useEffect(() => {
     if (session) router.push("/workspace");
@@ -63,6 +65,8 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
         if (!settings) return;
         setTermsOfServiceUrl(typeof settings.termsOfServiceUrl === "string" ? settings.termsOfServiceUrl : "");
         setPrivacyPolicyUrl(typeof settings.privacyPolicyUrl === "string" ? settings.privacyPolicyUrl : "");
+        setHasTermsContent(typeof settings.termsOfServiceContent === "string" && settings.termsOfServiceContent.trim().length > 0);
+        setHasPrivacyContent(typeof settings.privacyPolicyContent === "string" && settings.privacyPolicyContent.trim().length > 0);
       })
       .catch((error) => console.error("Unable to load legal policy links:", error));
   }, []);
@@ -174,9 +178,9 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
                 />
                 <span>
                   {t("legalAgree")}
-                  {termsOfServiceUrl ? <Link href={termsOfServiceUrl} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">{t("legalTerms")}</Link> : <span className="mx-1 font-medium text-foreground">{t("legalTerms")}</span>}
+                  {(termsOfServiceUrl || hasTermsContent) ? <Link href={termsOfServiceUrl || "/terms"} target="_blank" rel="noopener noreferrer" className="mx-1 font-medium text-foreground underline underline-offset-4">{t("legalTerms")}</Link> : <span className="mx-1 font-medium text-foreground">{t("legalTerms")}</span>}
                   {t("legalAnd")}
-                  {privacyPolicyUrl ? <Link href={privacyPolicyUrl} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">{t("privacyPolicy")}</Link> : <span className="ml-1 font-medium text-foreground">{t("privacyPolicy")}</span>}
+                  {(privacyPolicyUrl || hasPrivacyContent) ? <Link href={privacyPolicyUrl || "/privacy"} target="_blank" rel="noopener noreferrer" className="ml-1 font-medium text-foreground underline underline-offset-4">{t("privacyPolicy")}</Link> : <span className="ml-1 font-medium text-foreground">{t("privacyPolicy")}</span>}
                 </span>
               </label>
             )}

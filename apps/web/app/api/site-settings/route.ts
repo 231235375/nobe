@@ -5,7 +5,7 @@ import { normalizeContentLocale, parseLocalizedFields, localizedValue } from "@/
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const locale = normalizeContentLocale(searchParams.get("lang"));
-  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, description: true, keywords: true, footerText: true, logoUrl: true, termsOfServiceUrl: true, privacyPolicyUrl: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true } }).catch(() => null);
+  const settings = await prisma.siteSetting.findUnique({ where: { id: "global" }, select: { siteName: true, description: true, keywords: true, footerText: true, logoUrl: true, termsOfServiceUrl: true, privacyPolicyUrl: true, termsOfServiceContent: true, privacyPolicyContent: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true } }).catch(() => null);
   const translations = parseLocalizedFields(settings?.translationsJson);
   return NextResponse.json({
     siteName: localizedValue(settings?.siteName || "Nobe", translations, "siteName", locale),
@@ -21,5 +21,7 @@ export async function GET(request: Request) {
     logoUrl: settings?.logoUrl || null,
     termsOfServiceUrl: settings?.termsOfServiceUrl || "",
     privacyPolicyUrl: settings?.privacyPolicyUrl || "",
+    termsOfServiceContent: settings?.termsOfServiceContent || "",
+    privacyPolicyContent: settings?.privacyPolicyContent || "",
   }, { headers: { "Cache-Control": "no-store" } });
 }

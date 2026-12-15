@@ -464,7 +464,7 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/grsai", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ apiKey: grsaiKey }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "保存 GrsAI API Key 失败");
-      setGrsaiKey(""); setGrsaiConfigured(true); setGrsaiSource("admin");
+      setGrsaiKey(""); setGrsaiConfigured(true); setGrsaiSource("admin"); setHybridCleanupGrsaiConfigured(true);
       setGrsaiMessage("GrsAI API Key 已加密保存，Nano Banana 3 服务已配置。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "保存失败，请重试。"); }
     finally { setGrsaiBusy(false); }
@@ -477,7 +477,7 @@ export default function AdminPage() {
       const response = await fetch("/api/admin/grsai", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "clear" }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "清除 GrsAI API Key 失败");
-      setGrsaiConfigured(!!result.configured); setGrsaiSource(result.source || "none");
+      setGrsaiConfigured(!!result.configured); setGrsaiSource(result.source || "none"); setHybridCleanupGrsaiConfigured(!!result.configured);
       setGrsaiMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "GrsAI API Key 已清除，Nano Banana 3 暂未配置密钥。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "清除失败，请重试。"); }
     finally { setGrsaiBusy(false); }
@@ -1194,7 +1194,7 @@ export default function AdminPage() {
               </label>
               <p className="text-xs text-muted-foreground">精修失败时自动保留 Nano Banana 3 的原始抠图结果，并退还本次精修积分；不会影响基础抠图结果。积分为 Nobe 自定义积分，不等于 GrsAI 账户的计费额度。</p>
               <div className="flex flex-wrap items-center gap-3">
-                <button type="submit" disabled={hybridCleanupBusy || (hybridCleanupEnabled && !hybridCleanupGrsaiConfigured)} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{hybridCleanupBusy ? "保存中…" : "保存智能精修设置"}</button>
+                <button type="submit" disabled={hybridCleanupBusy || (hybridCleanupEnabled && (!hybridCleanupGrsaiConfigured || nanoProvider !== "grsai"))} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{hybridCleanupBusy ? "保存中…" : "保存智能精修设置"}</button>
                 {hybridCleanupMessage && <p role="status" className="text-sm">{hybridCleanupMessage}</p>}
               </div>
             </form>

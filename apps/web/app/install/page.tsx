@@ -13,6 +13,7 @@ type FormState = {
   briaApiKey: string;
   grsaiApiKey: string;
   bananaApiKey: string;
+  minimaxH3ApiKey: string;
 };
 
 const initialForm: FormState = {
@@ -24,6 +25,7 @@ const initialForm: FormState = {
   briaApiKey: "",
   grsaiApiKey: "",
   bananaApiKey: "",
+  minimaxH3ApiKey: "",
 };
 
 export default function InstallPage() {
@@ -122,6 +124,7 @@ export default function InstallPage() {
               <label className="block text-sm font-medium">Bria API Key<input className={inputClass} value={form.briaApiKey} onChange={(e) => update("briaApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
               <label className="block text-sm font-medium">GrsAI API Key<input className={inputClass} value={form.grsaiApiKey} onChange={(e) => update("grsaiApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
               <label className="block text-sm font-medium">BananaAPI Key<input className={inputClass} value={form.bananaApiKey} onChange={(e) => update("bananaApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
+              <label className="block text-sm font-medium">MiniMax H3 视频 API Key<input className={inputClass} value={form.minimaxH3ApiKey} onChange={(e) => update("minimaxH3ApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
             </div>
           </section>}
 

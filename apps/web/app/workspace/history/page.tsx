@@ -130,7 +130,7 @@ export default function WorkspaceHistoryPage() {
           </div>
           <div className="flex items-center gap-2">
             {history.length > 0 && <Button variant="ghost" size="sm" disabled={deletingAll} onClick={deleteAllHistory} className="text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-400/10">{deletingAll ? <IconLoader className="size-4 animate-spin"/> : <IconTrash className="size-4"/>}{t("deleteAll")}</Button>}
-            <Button asChild variant="outline" size="sm"><Link href="/workspace"><IconArrowLeft size={16}/>{language === "zh" ? "返回工作台" : "Back to workspace"}</Link></Button>
+            <Button variant="outline" size="sm" onClick={() => router.push("/workspace")}><IconArrowLeft size={16}/>{language === "zh" ? "返回工作台" : "Back to workspace"}</Button>
           </div>
         </div>
 
@@ -139,7 +139,7 @@ export default function WorkspaceHistoryPage() {
             <IconHistory className="mx-auto mb-3 size-10 text-slate-300"/>
             <p className="text-base font-medium text-slate-600 dark:text-slate-300">{t("noHistory")}</p>
             <p className="mt-2 text-sm text-slate-400">{t("historyHint")}</p>
-            <Button asChild className="mt-5"><Link href="/workspace">{language === "zh" ? "开始创作" : "Start creating"}</Link></Button>
+            <Button className="mt-5" onClick={() => router.push("/workspace")}>{language === "zh" ? "开始创作" : "Start creating"}</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">

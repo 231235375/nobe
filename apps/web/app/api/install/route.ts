@@ -22,6 +22,10 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "安装信息无效，请检查后重试。" }, { status: 400 });
   }
+  const expectedToken = process.env.NOBE_INSTALL_TOKEN;
+  if (!expectedToken || typeof body.installToken !== "string" || body.installToken !== expectedToken) {
+    return NextResponse.json({ error: "安装链接无效，请使用服务器安装脚本输出的专属链接。" }, { status: 403 });
+  }
 
   const [userCount, current] = await Promise.all([
     prisma.user.count(),

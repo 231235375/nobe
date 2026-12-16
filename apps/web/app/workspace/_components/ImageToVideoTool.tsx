@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
 import { Button } from "@workspace/ui/components/button";
-import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, IconChevronRight } from "@tabler/icons-react";
+import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, IconChevronRight, IconPlus } from "@tabler/icons-react";
 
 type Task = { id: string; status: string; videoUrl: string | null; error?: string | null };
 

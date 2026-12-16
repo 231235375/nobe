@@ -29,6 +29,7 @@ const initialForm: FormState = {
 export default function InstallPage() {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(initialForm);
+  const [step, setStep] = useState<1 | 2>(1);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -50,6 +51,10 @@ export default function InstallPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (step === 1) {
+      setStep(2);
+      return;
+    }
     if (form.adminPassword !== form.confirmPassword) {
       setError("两次输入的管理员密码不一致。");
       return;
@@ -88,6 +93,7 @@ export default function InstallPage() {
         </div>
 
         <form onSubmit={submit} className="space-y-6 rounded-3xl border border-white/80 bg-white/90 p-5 shadow-[0_28px_90px_-42px_rgba(15,50,90,.35)] backdrop-blur-xl dark:border-white/10 dark:bg-[#102235]/90 sm:p-8">
+          {step === 1 && <>
           <section>
             <div className="mb-4 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-xl bg-sky-100 text-sm font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">01</span><div><h2 className="font-semibold">网站基础信息</h2><p className="text-xs text-slate-500 dark:text-slate-400">设置网站显示名称</p></div></div>
             <label className="block text-sm font-medium">网站名称<input className={inputClass} value={form.siteName} onChange={(e) => update("siteName", e.target.value)} maxLength={80} required /></label>
@@ -103,19 +109,21 @@ export default function InstallPage() {
             </div>
           </section>
 
-          <section className="border-t border-slate-100 pt-6 dark:border-white/10">
-            <div className="mb-4 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-xl bg-sky-100 text-sm font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">03</span><div><h2 className="font-semibold">API 服务配置 <span className="ml-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">全部选填</span></h2><p className="text-xs text-slate-500 dark:text-slate-400">暂时没有 Key？直接留空，之后可在管理后台添加。</p></div></div>
+          </>}
+          {step === 2 && <section className="border-t border-slate-100 pt-6 dark:border-white/10">
+            <div className="mb-4 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-xl bg-sky-100 text-sm font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">02</span><div><h2 className="font-semibold">API 服务配置 <span className="ml-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">全部选填</span></h2><p className="text-xs text-slate-500 dark:text-slate-400">暂时没有 Key？直接留空，之后可在管理后台添加。</p></div></div>
             <div className="space-y-4">
               <label className="block text-sm font-medium">Bria API Key<input className={inputClass} value={form.briaApiKey} onChange={(e) => update("briaApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
               <label className="block text-sm font-medium">GrsAI API Key<input className={inputClass} value={form.grsaiApiKey} onChange={(e) => update("grsaiApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
               <label className="block text-sm font-medium">BananaAPI Key<input className={inputClass} value={form.bananaApiKey} onChange={(e) => update("bananaApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
             </div>
-          </section>
+          </section>}
 
           {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200">{error}</div>}
           <div className="border-t border-slate-100 pt-6 dark:border-white/10">
+            {step === 2 && <button type="button" onClick={() => setStep(1)} disabled={submitting} className="mb-3 min-h-11 w-full rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">上一步</button>}
             <button type="submit" disabled={submitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60">
-              {submitting ? <><IconLoader2 className="size-4 animate-spin" />正在完成安装…</> : <>完成安装并进入登录<IconChevronRight className="size-4" /></>}
+              {submitting ? <><IconLoader2 className="size-4 animate-spin" />正在完成安装…</> : step === 1 ? <>下一步<IconChevronRight className="size-4" /></> : <>完成安装并进入登录<IconChevronRight className="size-4" /></>}
             </button>
             <p className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-400"><IconLock className="size-3.5" />安装完成后，安装入口将自动锁定</p>
           </div>

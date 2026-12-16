@@ -169,6 +169,7 @@ model SiteSetting {
   description String   @default("Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.")
   keywords    String   @default("AI background remover, background removal, transparent PNG, image editing")
   footerText  String   @default("Powered by Nobe")
+  installedAt DateTime?
   termsOfServiceUrl String @default("")
   privacyPolicyUrl  String @default("")
   termsOfServiceContent String @default("") @db.Text

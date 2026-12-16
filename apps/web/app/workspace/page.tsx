@@ -665,7 +665,6 @@ export default function App() {
                 </aside>}
               </div>
 
-    </section>
             </div>
           )}
         </div>

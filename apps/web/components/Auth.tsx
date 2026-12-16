@@ -60,6 +60,20 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
   }, [language, type]);
 
   useEffect(() => {
+    if (!legalDialog) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLegalDialog(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [legalDialog]);
+
+  useEffect(() => {
     fetch("/api/site-settings", { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((settings) => {
@@ -203,6 +217,61 @@ export default function Auth({ type }: { type: "signin" | "signup" }) {
         </CardFooter>
       </Card>
       </main>
+      {legalDialog && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-3 sm:p-6"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setLegalDialog(null); }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="legal-dialog-title"
+            className="flex max-h-[min(82dvh,760px)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl"
+          >
+            <header className="flex shrink-0 items-center justify-between gap-4 border-b px-5 py-4 sm:px-6">
+              <h2 id="legal-dialog-title" className="text-lg font-semibold">
+                {legalDialog === "terms" ? t("legalTerms") : t("privacyPolicy")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setLegalDialog(null)}
+                aria-label={t("close") || "Close"}
+                className="flex size-9 shrink-0 items-center justify-center rounded-full text-xl text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              >
+                ×
+              </button>
+            </header>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 text-sm leading-7 text-foreground sm:px-6">
+              {((legalDialog === "terms" ? termsContent : privacyContent).trim()) ? (
+                <div className="whitespace-pre-wrap break-words">
+                  {legalDialog === "terms" ? termsContent : privacyContent}
+                </div>
+              ) : (legalDialog === "terms" ? termsOfServiceUrl : privacyPolicyUrl) ? (
+                <p>
+                  {language === "zh" ? "请通过以下链接查看完整内容：" : "View the full policy using the link below:"}{" "}
+                  <a
+                    href={legalDialog === "terms" ? termsOfServiceUrl : privacyPolicyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary underline underline-offset-4"
+                  >
+                    {legalDialog === "terms" ? t("legalTerms") : t("privacyPolicy")}
+                  </a>
+                </p>
+              ) : (
+                <p className="text-muted-foreground">
+                  {language === "zh" ? "暂未配置相关内容，请联系网站管理员。" : "This content has not been configured yet. Please contact the site administrator."}
+                </p>
+              )}
+            </div>
+            <footer className="flex shrink-0 justify-end border-t px-5 py-4 sm:px-6">
+              <Button type="button" onClick={() => setLegalDialog(null)}>
+                {language === "zh" ? "我知道了" : "Close"}
+              </Button>
+            </footer>
+          </section>
+        </div>
+      )}
     </>
   );
 }

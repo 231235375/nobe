@@ -39,7 +39,6 @@ jobs:
       BETTER_AUTH_SECRET: ci-only-secret-that-is-not-used-in-production
       BETTER_AUTH_URL: http://localhost:3000
       ADMIN_EMAIL: admin@example.test
-      PHOTOROOM_API_KEY: ci-placeholder-not-a-real-key
     steps:
       - name: Checkout
         uses: actions/checkout@v4

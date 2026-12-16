@@ -30,11 +30,13 @@ export default function InstallPage() {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(initialForm);
   const [step, setStep] = useState<1 | 2>(1);
+  const [installToken, setInstallToken] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    setInstallToken(new URLSearchParams(window.location.search).get("token") || "");
     fetch("/api/install", { cache: "no-store" })
       .then((response) => response.json())
       .then((result) => {
@@ -51,6 +53,10 @@ export default function InstallPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    if (!installToken) {
+      setError("请使用服务器安装脚本输出的专属安装链接访问此页面。");
+      return;
+    }
     if (step === 1) {
       setStep(2);
       return;
@@ -64,7 +70,7 @@ export default function InstallPage() {
       const response = await fetch("/api/install", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, installToken }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "安装失败，请重试。");
@@ -111,7 +117,7 @@ export default function InstallPage() {
 
           </>}
           {step === 2 && <section className="border-t border-slate-100 pt-6 dark:border-white/10">
-            <div className="mb-4 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-xl bg-sky-100 text-sm font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">02</span><div><h2 className="font-semibold">API 服务配置 <span className="ml-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">全部选填</span></h2><p className="text-xs text-slate-500 dark:text-slate-400">暂时没有 Key？直接留空，之后可在管理后台添加。</p></div></div>
+            <div className="mb-4 flex items-center gap-3"><span className="grid size-8 place-items-center rounded-xl bg-sky-100 text-sm font-bold text-sky-700 dark:bg-sky-400/15 dark:text-sky-300">03</span><div><h2 className="font-semibold">API 服务配置 <span className="ml-1 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">全部选填</span></h2><p className="text-xs text-slate-500 dark:text-slate-400">暂时没有 Key？直接留空，之后可在管理后台添加。</p></div></div>
             <div className="space-y-4">
               <label className="block text-sm font-medium">Bria API Key<input className={inputClass} value={form.briaApiKey} onChange={(e) => update("briaApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
               <label className="block text-sm font-medium">GrsAI API Key<input className={inputClass} value={form.grsaiApiKey} onChange={(e) => update("grsaiApiKey", e.target.value)} placeholder="可留空，稍后配置" autoComplete="off" /></label>
@@ -122,7 +128,7 @@ export default function InstallPage() {
           {error && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200">{error}</div>}
           <div className="border-t border-slate-100 pt-6 dark:border-white/10">
             {step === 2 && <button type="button" onClick={() => setStep(1)} disabled={submitting} className="mb-3 min-h-11 w-full rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/5">上一步</button>}
-            <button type="submit" disabled={submitting} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={submitting || !installToken} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-600/20 transition hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60">
               {submitting ? <><IconLoader2 className="size-4 animate-spin" />正在完成安装…</> : step === 1 ? <>下一步<IconChevronRight className="size-4" /></> : <>完成安装并进入登录<IconChevronRight className="size-4" /></>}
             </button>
             <p className="mt-3 flex items-center justify-center gap-2 text-xs text-slate-400"><IconLock className="size-3.5" />安装完成后，安装入口将自动锁定</p>

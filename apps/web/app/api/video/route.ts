@@ -111,14 +111,16 @@ export async function POST(request: NextRequest) {
   let charged = 0;
   try {
     const form = await request.formData();
-    const file = form.get("image");
+    const uploadedImages = form.getAll("images").filter((item): item is File => item instanceof File);
+    const legacyImage = form.get("image");
+    const files = uploadedImages.length ? uploadedImages : legacyImage instanceof File ? [legacyImage] : [];
     const prompt = typeof form.get("prompt") === "string" ? String(form.get("prompt")).trim() : "";
     const resolution = String(form.get("resolution") || "768p");
     const duration = Number(form.get("duration") || 5);
     const aspectRatio = String(form.get("aspectRatio") || "portrait");
-    if (!(file instanceof File)) throw new VideoError("请先上传一张图片。", 400);
-    if (!ALLOWED_TYPES.has(file.type) || file.size <= 0 || file.size > MAX_IMAGE_SIZE) {
-      throw new VideoError("请上传 20MB 以内的 JPG、PNG 或 WebP 图片。", 415);
+    if (files.length < 1 || files.length > 9) throw new VideoError("请上传 1–9 张参考图片。", 400);
+    if (files.some((file) => !ALLOWED_TYPES.has(file.type) || file.size <= 0 || file.size > MAX_IMAGE_SIZE)) {
+      throw new VideoError("每张参考图片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。", 415);
     }
     if (!prompt || prompt.length > 4000) throw new VideoError("请填写视频描述词（最多 4000 个字符）。", 400);
     if (!["480p", "768p", "1080p"].includes(resolution)) throw new VideoError("请选择有效的视频分辨率。", 400);
@@ -132,14 +134,16 @@ export async function POST(request: NextRequest) {
 
     const origin = request.nextUrl.origin;
     if (!origin.startsWith("https://")) throw new VideoError("网站必须使用 HTTPS 才能提交参考图片。", 503);
-    const imageUrl = await saveProviderAsset(Buffer.from(await file.arrayBuffer()), imageExtension(file), origin);
+    const imageUrls = await Promise.all(files.map(async (file) =>
+      saveProviderAsset(Buffer.from(await file.arrayBuffer()), imageExtension(file), origin)
+    ));
     const providerResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: "minimax-h3",
         prompt,
-        images: [imageUrl],
+        images: imageUrls,
         aspectRatio,
         resolution,
         duration,
@@ -169,7 +173,7 @@ export async function POST(request: NextRequest) {
       data: {
         id: taskId, userId: session.user.id, providerTaskId,
         status: fileName ? "succeeded" : ["failed", "error"].includes(status) ? "failed" : "processing",
-        prompt, originalName: file.name.slice(0, 255), fileName,
+        prompt, originalName: files.map((file) => file.name).join(", ").slice(0, 255), fileName,
         resolution, duration, aspectRatio, pointsCost,
         error: ["failed", "error"].includes(status) ? "视频生成失败。" : null,
       },

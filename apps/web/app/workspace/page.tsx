@@ -555,9 +555,9 @@ export default function App() {
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
           </Link>}
           <div className="flex min-w-0 flex-1 items-center justify-center xl:mt-auto xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
-            <button type="button" onClick={() => { setActiveWorkspaceView(true); router.push("/workspace?tool=cutout"); window.setTimeout(() => document.getElementById("workspace-history")?.scrollIntoView({behavior:"smooth",block:"start"}), 80); }} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
+            <Link href="/workspace/history" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm">
               <IconHistory size={19}/><span className="leading-none xl:text-sm">{t("history")}</span>
-            </button>
+            </Link>
           </div>
         </aside>
 
@@ -665,10 +665,7 @@ export default function App() {
                 </aside>}
               </div>
 
-              <section id="workspace-history" className="mt-8 border-t border-slate-200 pt-6 dark:border-white/10">
-                <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-base font-semibold"><IconHistory size={18}/>{tr("处理历史","Processing history","処理履歴","처리 기록","Historique des traitements","Verarbeitungsverlauf")} <span className="text-xs font-normal text-slate-400">({history.length})</span></h2><p className="mt-1 text-xs text-slate-400">{tr("最近处理的图片会保存在这里。","Your recently processed images will appear here.","最近処理した画像がここに表示されます。","최근 처리한 이미지가 여기에 표시됩니다.","Vos images récemment traitées apparaîtront ici.","Ihre zuletzt verarbeiteten Bilder erscheinen hier.")}</p></div>{history.length>0&&<Button variant="ghost" size="sm" disabled={isDeletingAll} onClick={handleDeleteAllHistory} className="text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-400/10">{isDeletingAll?<IconLoader className="size-4 animate-spin"/>:<IconTrash className="size-4"/>}{t("deleteAll")}</Button>}</div>
-                {isLoadingHistory&&history.length===0?<div className="flex justify-center py-10"><IconLoader className="size-7 animate-spin text-slate-400"/></div>:history.length===0?<div className="rounded-2xl border border-dashed border-slate-300 bg-white/60 p-9 text-center dark:border-white/10 dark:bg-white/[.02]"><IconHistory className="mx-auto mb-2 size-8 text-slate-300"/><p className="text-sm font-medium text-slate-500">{t("noHistory")}</p><p className="mt-1 text-xs text-slate-400">{t("historyHint")}</p></div>:<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{history.map(item=><HistoryCard key={item.id} item={item} isShowingOriginal={showOriginalMap[item.id]??false} onToggleOriginal={()=>setShowOriginalMap(prev=>({...prev,[item.id]:!prev[item.id]}))} onDeleteHistory={handleDeleteHistory}/>)}</div>}
-              </section>
+    </section>
             </div>
           )}
         </div>

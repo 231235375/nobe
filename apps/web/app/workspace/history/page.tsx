@@ -17,7 +17,7 @@ import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
 import HistoryCard from "@/app/workspace/_components/HistoryCard";
-import { IconArrowLeft, IconHistory, IconLoader, IconTrash } from "@tabler/icons-react";
+import { IconArrowLeft, IconCpu, IconHistory, IconLoader, IconSparkles, IconTrash, IconVideo } from "@tabler/icons-react";
 
 type HistoryItem = {
   id: string;
@@ -122,7 +122,7 @@ export default function WorkspaceHistoryPage() {
         </div>
       </header>
 
-      <main className="mx-auto min-h-[calc(100vh-64px)] w-full max-w-[1380px] px-4 pb-12 pt-7 sm:px-7 xl:px-10">
+      <main className="mx-auto min-h-[calc(100vh-64px)] w-full max-w-[1380px] px-4 pb-28 pt-7 sm:px-7 xl:px-10">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="grid size-11 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"><IconHistory size={23}/></div>
@@ -147,6 +147,12 @@ export default function WorkspaceHistoryPage() {
           </div>
         )}
       </main>
+      <nav aria-label={language === "zh" ? "工作台菜单" : "Workspace menu"} className="fixed inset-x-2 bottom-2 z-[110] flex h-[60px] items-center justify-around gap-1 rounded-2xl border border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:hidden">
+        <Link href="/workspace?tool=home" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconSparkles size={19}/><span className="leading-none">{language === "zh" ? "工作台" : "Workspace"}</span></Link>
+        <Link href="/workspace?tool=cutout" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconCpu size={19}/><span className="leading-none">{language === "zh" ? "智能抠图" : "Smart cutout"}</span></Link>
+        <Link href="/workspace?tool=video" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconVideo size={19}/><span className="leading-none">{language === "zh" ? "图生视频" : "Image to video"}</span></Link>
+        <Link href="/workspace/history" aria-current="page" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl bg-sky-100 px-1 py-2 text-[10px] font-semibold text-sky-800 dark:bg-sky-400/20 dark:text-sky-200"><IconHistory size={19}/><span className="leading-none">{t("history")}</span></Link>
+      </nav>
       <Footer />
     </div>
   );

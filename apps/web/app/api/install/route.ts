@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     const created = await auth.api.signUpEmail({
       body: { name, email, password },
     });
-    const updates: Record<string, unknown> = {
+    const updates: { siteName: string; installedAt: Date; briaApiKeyEncrypted?: string; grsaiApiKeyEncrypted?: string; bananaApiKeyEncrypted?: string } = {
       siteName,
       installedAt: new Date(),
     };

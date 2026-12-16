@@ -30,8 +30,8 @@ function VideoSelect<T extends string | number>({ value, options, onChange }: { 
 export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onPointsRefresh }: { points: number; enabled: boolean; pointsPerSecond: number; onPointsRefresh: () => Promise<void> }) {
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [prompt, setPrompt] = useState("");
   const [resolution, setResolution] = useState<"480p" | "768p" | "1080p">("768p");
   const [duration, setDuration] = useState(5);
@@ -41,14 +41,31 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
   const [task, setTask] = useState<Task | null>(null);
   const [videoUrl, setVideoUrl] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const MAX_REFERENCE_IMAGES = 9;
   const cancelPolling = useRef(false);
 
   useEffect(() => {
-    if (!file) { setPreview(""); return; }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    const urls = files.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [files]);
+
+  function addFiles(selected: FileList | null) {
+    if (!selected?.length) return;
+    const incoming = Array.from(selected);
+    const valid = incoming.filter((item) => ["image/jpeg", "image/png", "image/webp"].includes(item.type) && item.size > 0 && item.size <= 20 * 1024 * 1024);
+    if (valid.length !== incoming.length) showErrorDialog("仅支持 20MB 以内的 JPG、PNG 或 WebP 图片。");
+    setFiles((current) => {
+      const remaining = MAX_REFERENCE_IMAGES - current.length;
+      if (valid.length > remaining) showErrorDialog("MiniMax H3 最多支持 9 张参考图片。");
+      return [...current, ...valid.slice(0, Math.max(0, remaining))];
+    });
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function removeFile(index: number) {
+    setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index));
+  }
 
   useEffect(() => {
     if (resolution === "1080p" && duration > 10) setDuration(10);
@@ -100,7 +117,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) { showErrorDialog("请先上传一张图片。"); return; }
+    if (!files.length) { showErrorDialog("请至少上传一张参考图片。"); return; }
     if (!prompt.trim()) { showErrorDialog("请填写视频描述词。"); return; }
     cancelPolling.current = false;
     setBusy(true);
@@ -108,7 +125,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
     setVideoUrl("");
     try {
       const form = new FormData();
-      form.append("image", file);
+      files.forEach((file) => form.append("images", file));
       form.append("prompt", prompt.trim());
       form.append("resolution", resolution);
       form.append("duration", String(duration));
@@ -161,18 +178,22 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
               <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
                 <section className="space-y-4">
                   <div className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0d2032] sm:p-6">
-                    <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">{tr("参考图片","Reference image","参照画像","참조 이미지","Image de référence","Referenzbild")}</h2><span className="text-xs text-slate-400">JPG / PNG / WEBP</span></div>
-                    <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => setFile(event.target.files?.[0] || null)}/>
-                    {preview ? (
-                      <div className="relative w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-black/20">
-                        <img src={preview} alt="Reference preview" className="mx-auto block h-auto max-h-[420px] w-full max-w-full object-contain"/>
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/90 px-3 py-2 text-xs dark:border-white/10 dark:bg-[#102235]/90"><span className="min-w-0 truncate text-slate-500">{file?.name}</span><button type="button" onClick={() => { setFile(null); if (fileInputRef.current) fileInputRef.current.value = ""; }} className="rounded-lg px-3 py-1.5 font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-400/10">{tr("移除图片","Remove image","画像を削除","이미지 제거","Supprimer l’image","Bild entfernen")}</button></div>
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold">{tr("参考图片","Reference images","参照画像","참조 이미지","Images de référence","Referenzbilder")}</h2><p className="mt-1 text-xs text-slate-400">{tr("最多上传 9 张，单张不超过 20MB","Up to 9 images, 20MB each","最大9枚、1枚20MBまで","최대 9장, 장당 20MB","Jusqu’à 9 images, 20 Mo chacune","Bis zu 9 Bilder, jeweils maximal 20 MB")}</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold tabular-nums text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">{files.length} / 9</span></div>
+                    <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => addFiles(event.target.files)}/>
+                    {files.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {previews.map((src, index) => <div key={String(index) + "-" + files[index]?.name} className="group relative min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-black/20">
+                          <div className="flex aspect-square w-full items-center justify-center overflow-hidden p-1.5"><img src={src} alt={"Reference " + (index + 1)} className="max-h-full max-w-full object-contain"/></div>
+                          <div className="border-t border-slate-200 bg-white px-2 py-1.5 dark:border-white/10 dark:bg-[#102235]"><p className="truncate text-[11px] text-slate-500">{files[index]?.name}</p><p className="text-[10px] text-slate-400">{(files[index]?.size || 0) < 1024 * 1024 ? Math.max(1, Math.round((files[index]?.size || 0) / 1024)) + " KB" : ((files[index]?.size || 0) / (1024 * 1024)).toFixed(1) + " MB"}</p></div>
+                          <button type="button" aria-label="Remove image" onClick={() => removeFile(index)} className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-slate-900/75 text-sm font-semibold text-white opacity-100 shadow-sm transition hover:bg-rose-600 sm:opacity-0 sm:group-hover:opacity-100">×</button>
+                        </div>)}
+                        {files.length < MAX_REFERENCE_IMAGES && <button type="button" onClick={() => fileInputRef.current?.click()} className="flex aspect-square min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 bg-sky-50/50 text-sky-700 transition hover:border-sky-500 hover:bg-sky-50 dark:border-sky-400/20 dark:bg-sky-400/[.03] dark:text-sky-300"><IconPlus size={24}/><span className="mt-2 text-xs font-medium">{tr("继续添加","Add more","追加する","더 추가","Ajouter","Weitere hinzufügen")}</span></button>}
                       </div>
                     ) : (
-                      <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-[360px] sm:min-h-[390px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-sky-300 bg-sky-50/50 px-5 py-8 text-center transition hover:border-sky-500 hover:bg-sky-50 dark:border-sky-400/20 dark:bg-sky-400/[.03] dark:hover:bg-sky-400/[.07]">
+                      <button type="button" onClick={() => fileInputRef.current?.click()} className="flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-sky-300 bg-sky-50/50 px-5 py-8 text-center transition hover:border-sky-500 hover:bg-sky-50 dark:border-sky-400/20 dark:bg-sky-400/[.03] dark:hover:bg-sky-400/[.07]">
                         <span className="grid size-14 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><IconUpload size={26}/></span>
-                        <strong className="mt-4 text-sm">{tr("点击上传参考图片","Click to upload a reference image","クリックして参照画像をアップロード","클릭하여 참조 이미지 업로드","Cliquez pour importer une image de référence","Klicken Sie, um ein Referenzbild hochzuladen")}</strong>
-                        <span className="mt-2 text-xs text-slate-400">{tr("单张图片，最大 20MB","One image, up to 20MB","画像1枚、最大20MB","이미지 1장, 최대 20MB","Une image, 20 Mo maximum","Ein Bild, maximal 20 MB")}</span>
+                        <strong className="mt-4 text-sm">{tr("点击上传参考图片","Click to upload reference images","クリックして参照画像をアップロード","클릭하여 참조 이미지 업로드","Cliquez pour importer des images de référence","Klicken Sie, um Referenzbilder hochzuladen")}</strong>
+                        <span className="mt-2 text-xs text-slate-400">{tr("支持一次选择多张图片","Select multiple images at once","複数の画像を一度に選択できます","여러 이미지를 한 번에 선택할 수 있습니다","Sélectionnez plusieurs images à la fois","Mehrere Bilder gleichzeitig auswählen")}</span>
                       </button>
                     )}
                   </div>
@@ -190,7 +211,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
                     <div className="block text-sm font-medium">{tr("输出分辨率","Resolution","解像度","해상도","Résolution","Auflösung")}<VideoSelect value={resolution} onChange={setResolution} options={[{value:"480p",label:"480p"},{value:"768p",label:"768p"},{value:"1080p",label:"1080p"}]}/></div>
                     <div className="block text-sm font-medium">{tr("视频时长","Duration","動画の長さ","동영상 길이","Durée","Dauer")}<VideoSelect value={duration} onChange={setDuration} options={Array.from({length: resolution === "1080p" ? 10 : 15}, (_, i) => i + 1).map((seconds) => ({value:seconds,label:`${seconds} ${tr("秒","seconds","秒","초","secondes","Sekunden")}`}))}/></div>
                     <div className="rounded-xl bg-sky-50 p-4 dark:bg-sky-400/5"><div className="flex items-center justify-between text-sm"><span className="text-sky-700 dark:text-sky-300">{tr("预计消耗积分","Estimated points","予想消費ポイント","예상 포인트","Points estimés","Geschätzte Punkte")}</span><strong className="text-xl tabular-nums text-sky-800 dark:text-sky-200">{estimatedPoints}</strong></div><p className="mt-1 text-[11px] text-sky-700/70 dark:text-sky-300/70">{pointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</p></div>
-                    <Button type="submit" disabled={busy || !file || !prompt.trim() || points < estimatedPoints} className="h-12 w-full bg-sky-600 font-semibold text-white hover:bg-sky-700 disabled:opacity-50">{busy ? <><IconLoader2 size={18} className="mr-2 animate-spin"/>{tr("正在生成视频…","Generating video…","動画を生成中…","동영상 생성 중…","Génération vidéo…","Video wird erstellt…")}</> : <><IconVideo size={18} className="mr-2"/>{tr("生成视频","Generate video","動画を生成","동영상 생성","Générer la vidéo","Video generieren")}</>}</Button>
+                    <Button type="submit" disabled={busy || !files.length || !prompt.trim() || points < estimatedPoints} className="h-12 w-full bg-sky-600 font-semibold text-white hover:bg-sky-700 disabled:opacity-50">{busy ? <><IconLoader2 size={18} className="mr-2 animate-spin"/>{tr("正在生成视频…","Generating video…","動画を生成中…","동영상 생성 중…","Génération vidéo…","Video wird erstellt…")}</> : <><IconVideo size={18} className="mr-2"/>{tr("生成视频","Generate video","動画を生成","동영상 생성","Générer la vidéo","Video generieren")}</>}</Button>
                     {points < estimatedPoints && <p className="text-center text-xs text-rose-500">{tr("积分不足，请先充值。","Insufficient points to submit this generation task.","ポイントが不足しているため、この生成タスクを送信できません。","포인트가 부족하여 생성 작업을 제출할 수 없습니다.","Points insuffisants pour envoyer cette tâche de génération.","Nicht genügend Punkte, um diesen Generierungsauftrag abzusenden.")}</p>}
                     <p className="text-center text-[11px] leading-5 text-slate-400">{tr("视频生成通常需要数分钟，请勿重复提交。","Video generation usually takes several minutes. Please do not submit duplicate requests.","動画生成には数分かかります。重複して送信しないでください。","동영상 생성에는 몇 분이 걸립니다. 중복 제출하지 마세요.","La génération vidéo prend généralement plusieurs minutes. Évitez les demandes en double.","Die Videogenerierung dauert normalerweise einige Minuten. Bitte senden Sie keine doppelten Anfragen.")}</p>
                   </form>

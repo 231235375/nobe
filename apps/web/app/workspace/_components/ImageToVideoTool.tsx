@@ -164,8 +164,8 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
                     <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">{tr("参考图片","Reference image","参照画像","참조 이미지","Image de référence","Referenzbild")}</h2><span className="text-xs text-slate-400">JPG / PNG / WEBP</span></div>
                     <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => setFile(event.target.files?.[0] || null)}/>
                     {preview ? (
-                      <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-black/20">
-                        <img src={preview} alt="Reference preview" className="mx-auto max-h-[420px] max-w-full object-contain"/>
+                      <div className="relative w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-black/20">
+                        <img src={preview} alt="Reference preview" className="mx-auto block h-auto max-h-[420px] w-full max-w-full object-contain"/>
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white/90 px-3 py-2 text-xs dark:border-white/10 dark:bg-[#102235]/90"><span className="min-w-0 truncate text-slate-500">{file?.name}</span><button type="button" onClick={() => { setFile(null); if (fileInputRef.current) fileInputRef.current.value = ""; }} className="rounded-lg px-3 py-1.5 font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-400/10">{tr("移除图片","Remove image","画像を削除","이미지 제거","Supprimer l’image","Bild entfernen")}</button></div>
                       </div>
                     ) : (

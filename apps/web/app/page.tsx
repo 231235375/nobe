@@ -21,6 +21,15 @@ export default function Landing() {
 
   useEffect(() => {
     let active = true;
+    fetch("/api/install", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((result) => { if (active && result && !result.installed) window.location.replace("/install"); })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
       .then(settings => {

@@ -46,6 +46,7 @@ services:
       DATABASE_URL: postgresql://nobe:${POSTGRES_PASSWORD}@db:5432/nobe?schema=public
       REDIS_URL: redis://redis:6379
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      NOBE_INSTALL_TOKEN: ${NOBE_INSTALL_TOKEN:-}
       NOBE_STORAGE_DIR: /data/nobe-images
     volumes:
       - ./data/images:/data/nobe-images

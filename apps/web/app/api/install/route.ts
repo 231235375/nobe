@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { encryptBriaApiKey } from "@/lib/bria";
 import { encryptGrsAIApiKey } from "@/lib/grsai";
 import { encryptBananaApiKey } from "@/lib/bananaapi";
+import { encryptMinimaxH3ApiKey } from "@/lib/minimax-h3";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
     const created = await auth.api.signUpEmail({
       body: { name, email, password },
     });
-    const updates: { siteName: string; installedAt: Date; briaApiKeyEncrypted?: string; grsaiApiKeyEncrypted?: string; bananaApiKeyEncrypted?: string } = {
+    const updates: { siteName: string; installedAt: Date; briaApiKeyEncrypted?: string; grsaiApiKeyEncrypted?: string; bananaApiKeyEncrypted?: string; minimaxH3ApiKeyEncrypted?: string } = {
       siteName,
       installedAt: new Date(),
     };
@@ -70,9 +71,11 @@ export async function POST(request: Request) {
     const briaKey = typeof body.briaApiKey === "string" ? body.briaApiKey.trim() : "";
     const grsaiKey = typeof body.grsaiApiKey === "string" ? body.grsaiApiKey.trim() : "";
     const bananaKey = typeof body.bananaApiKey === "string" ? body.bananaApiKey.trim() : "";
+    const minimaxKey = typeof body.minimaxH3ApiKey === "string" ? body.minimaxH3ApiKey.trim() : "";
     if (briaKey) updates.briaApiKeyEncrypted = encryptBriaApiKey(briaKey);
     if (grsaiKey) updates.grsaiApiKeyEncrypted = encryptGrsAIApiKey(grsaiKey);
     if (bananaKey) updates.bananaApiKeyEncrypted = encryptBananaApiKey(bananaKey);
+    if (minimaxKey) updates.minimaxH3ApiKeyEncrypted = encryptMinimaxH3ApiKey(minimaxKey);
 
     await prisma.$transaction([
       prisma.user.update({ where: { id: created.user.id }, data: { role: "admin" } }),

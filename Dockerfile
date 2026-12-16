@@ -16,7 +16,7 @@ COPY packages/typescript-config/package.json ./packages/typescript-config/packag
 COPY packages/ui/package.json ./packages/ui/package.json
 
 # Reuse the pnpm package store across Docker builds.
-RUN --mount=type=cache,id=nobe-pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile --network-concurrency 4
+RUN --mount=type=cache,id=nobe-pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile
 
 # Copy application source only after dependencies have been installed.
 COPY . .

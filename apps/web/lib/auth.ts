@@ -59,9 +59,17 @@ export const auth = betterAuth({
       create: {
         after: async (user) => {
           await prisma.$transaction(async (tx) => {
+            const userCount = await tx.user.count();
             const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-            if (adminEmail && user.email.toLowerCase() === adminEmail) {
+            if (userCount === 1 || (adminEmail && user.email.toLowerCase() === adminEmail)) {
               await tx.user.update({ where: { id: user.id }, data: { role: "admin" } });
+            }
+            if (userCount === 1) {
+              await tx.siteSetting.upsert({
+                where: { id: "global" },
+                create: { id: "global", installedAt: new Date() },
+                update: { installedAt: new Date() },
+              });
             }
             await tx.pointsAccount.upsert({
               where: { userId: user.id },

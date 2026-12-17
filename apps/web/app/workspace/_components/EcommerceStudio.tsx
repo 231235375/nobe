@@ -44,7 +44,6 @@ export default function EcommerceStudio() {
     <section className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
       <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-300">NOBE CREATIVE STUDIO</div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{isEnglish ? "AI commerce studio" : "AI 电商创作"}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{isEnglish ? "Create fashion and product visuals for your store in one workspace." : "为电商商品快速制作模特穿戴图、商品套图与详情页视觉素材。"}</p>
         </div>

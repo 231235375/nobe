@@ -14,14 +14,7 @@ function EcommerceSelect<T extends string | number>({ value, options, onChange }
     if (!open) return;
     const closeOnOutside = (event: Event) => {
       const target = event.target;
-      if (!(target instanceof Element)) {
-        if (target && "nodeType" in target && (target as Node).nodeType === 1) {
-          const element = target as Element;
-          if (!element.closest("[data-ecommerce-select-trigger], [data-ecommerce-select-content]")) setOpen(false);
-        }
-        return;
-      }
-      if (!target.closest("[data-ecommerce-select-trigger], [data-ecommerce-select-content]")) setOpen(false);
+      if (target instanceof Node && !containerRef.current?.contains(target)) setOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
     document.addEventListener("pointerdown", closeOnOutside, true);
@@ -39,7 +32,7 @@ function EcommerceSelect<T extends string | number>({ value, options, onChange }
     </button>
     {open && <>
       <div role="listbox" data-ecommerce-select-content className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#102235]">
-        {options.map((option) => <button key={String(option.value)} type="button" role="option" aria-selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${option.value === value ? "bg-sky-50 font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
+        {options.map((option) => <button key={String(option.value)} type="button" role="option" aria-selected={option.value === value} onClick={(event) => { event.preventDefault(); event.stopPropagation(); onChange(option.value); setOpen(false); }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${option.value === value ? "bg-sky-50 font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
           <span>{option.label}</span>{option.value === value && <span className="text-sky-600 dark:text-sky-300">✓</span>}
         </button>)}
       </div>

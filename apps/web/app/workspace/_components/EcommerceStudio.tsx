@@ -66,6 +66,75 @@ export default function EcommerceStudio() {
   const [productName, setProductName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [outputCount, setOutputCount] = useState("2");
+  const [selectedModel, setSelectedModel] = useState<"nano-banana-3" | "gpt-image-2.6">("nano-banana-3");
+  const [serviceConfig, setServiceConfig] = useState({ gptEnabled: false, nanoEnabled: false, gptPointsCost: 5, nanoPointsCost: 5, loaded: false });
+  const [generating, setGenerating] = useState(false);
+  const [generationMessage, setGenerationMessage] = useState("");
+  const [outputs, setOutputs] = useState<{ id: string; sourceUrl: string; resultUrl: string; originalName: string }[]>([]);
+  const [generationErrors, setGenerationErrors] = useState<string[]>([]);
+  useEffect(() => {
+    fetch("/api/ecommerce/config", { cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "读取生图服务配置失败");
+        setServiceConfig({ gptEnabled: data.gptEnabled === true, nanoEnabled: data.nanoEnabled === true, gptPointsCost: Number(data.gptPointsCost ?? 5), nanoPointsCost: Number(data.nanoPointsCost ?? 5), loaded: true });
+        if (!data.nanoEnabled && data.gptEnabled) setSelectedModel("gpt-image-2.6");
+      })
+      .catch(() => setServiceConfig((current) => ({ ...current, loaded: true })));
+  }, []);
+  const selectedModelEnabled = selectedModel === "nano-banana-3" ? serviceConfig.nanoEnabled : serviceConfig.gptEnabled;
+  const selectedModelCost = selectedModel === "nano-banana-3" ? serviceConfig.nanoPointsCost : serviceConfig.gptPointsCost;
+
+  const generateImages = async () => {
+    if (generating) return;
+    if (!selectedModelEnabled) { setGenerationMessage(isEnglish ? "This model is not enabled yet." : "所选模型暂未开放，请联系管理员。"); return; }
+    const files = [...garments, ...(activeTool === "tryon" && modelChoice === "custom" && modelFile ? [modelFile] : [])];
+    if (!files.length) { setGenerationMessage(isEnglish ? "Please upload at least one reference image." : "请先上传至少一张参考图片。"); return; }
+    setGenerating(true); setGenerationMessage(isEnglish ? "Submitting generation tasks…" : "正在提交生成任务…"); setGenerationErrors([]); setOutputs([]);
+    try {
+      const form = new FormData();
+      files.forEach((file) => form.append("images", file));
+      form.append("model", selectedModel);
+      form.append("tool", activeTool);
+      form.append("outputCount", outputCount);
+      form.append("prompt", prompt);
+      form.append("productName", productName);
+      form.append("modelChoice", modelChoice);
+      form.append("scenes", selectedScenes.join(","));
+      const response = await fetch("/api/ecommerce/generate", { method: "POST", body: form });
+      const submitted = await response.json();
+      if (!response.ok) throw new Error(submitted.error || "生成任务提交失败");
+      const taskIds = (submitted.tasks || []).map((task: { taskId: string }) => task.taskId).filter(Boolean);
+      if (!taskIds.length) throw new Error("服务未返回有效任务编号。");
+      setGenerationErrors(Array.isArray(submitted.errors) ? submitted.errors : []);
+      setGenerationMessage(isEnglish ? "Generating images. Please keep this page open…" : "任务已提交，正在生成图片，请稍候…");
+      const collected: { id: string; sourceUrl: string; resultUrl: string; originalName: string }[] = [];
+      let pending = true;
+      for (let attempt = 0; attempt < 150 && pending; attempt++) {
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const statusResponse = await fetch(`/api/ecommerce/generate?taskIds=${encodeURIComponent(taskIds.join(","))}`, { cache: "no-store" });
+        const statusData = await statusResponse.json();
+        if (!statusResponse.ok) throw new Error(statusData.error || "查询生成状态失败");
+        pending = false;
+        for (const task of statusData.tasks || []) {
+          if (task.status === "processing") pending = true;
+          if (task.status === "saved" && Array.isArray(task.images)) {
+            for (const image of task.images) if (!collected.some((item) => item.id === image.id)) collected.push(image);
+          }
+          if (task.status === "failed" && task.error) setGenerationErrors((current) => [...current, task.error]);
+        }
+        setOutputs([...collected]);
+        if (pending) setGenerationMessage(isEnglish ? "Generating images…" : "图片生成中，请稍候…");
+      }
+      setOutputs(collected);
+      setGenerationMessage(collected.length ? (isEnglish ? "Generation completed." : "图片生成完成。") : (isEnglish ? "No images were returned. Please try again." : "本次未生成可用图片，请检查任务记录后重试。"));
+      if (pending) setGenerationErrors((current) => [...current, isEnglish ? "Some tasks are still processing. Refresh and check again later." : "部分任务仍在处理中，请稍后刷新页面查看。"]);
+    } catch (error) {
+      setGenerationMessage(error instanceof Error ? error.message : "生成失败，请稍后重试。");
+    } finally {
+      setGenerating(false);
+    }
+  };
   const previews = useMemo(() => garments.map((file) => ({ file, url: URL.createObjectURL(file) })), [garments]);
 
   const addGarments = (files: FileList | null) => {
@@ -82,7 +151,7 @@ export default function EcommerceStudio() {
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{isEnglish ? "AI commerce studio" : "AI 电商创作"}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{isEnglish ? "Create fashion and product visuals for your store in one workspace." : "为电商商品快速制作模特穿戴图、商品套图与详情页视觉素材。"}</p>
         </div>
-        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300">● {isEnglish ? "Provider setup required" : "生成服务待配置"}</span>
+        <span className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${selectedModelEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300" : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300"}`}>● {selectedModelEnabled ? (isEnglish ? "Service available" : "生成服务可用") : (serviceConfig.loaded ? (isEnglish ? "Service unavailable" : "生成服务暂未开放") : (isEnglish ? "Checking service…" : "正在检查服务…"))}</span>
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:grid-cols-4">
@@ -92,6 +161,22 @@ export default function EcommerceStudio() {
             <span className={`mt-1 block text-[11px] ${activeTool === key ? "text-white/70 dark:text-slate-600" : "text-slate-400"}`}>{key === "tryon" ? (isEnglish ? "Fashion model" : "服装上身展示") : key === "suite" ? (isEnglish ? "Product gallery" : "商品视觉组合") : key === "aplus" ? (isEnglish ? "Product details" : "详情图创作") : (isEnglish ? "Style reference" : "参考图创作")}</span>
           </button>
         ))}
+      </div>
+
+      <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-5">
+        <div className="mb-3"><h2 className="text-sm font-semibold">{isEnglish ? "Choose generation model" : "选择生图模型"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Both models use your administrator's shared GrsAI connection." : "两个模型共用后台配置的 GrsAI API Key，可分别启用和设置积分消耗。"}</p></div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button type="button" onClick={() => setSelectedModel("nano-banana-3")} className={`rounded-xl border p-4 text-left transition ${selectedModel === "nano-banana-3" ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500/20 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
+            <span className="flex items-center justify-between gap-2"><span className="font-semibold">Nano Banana 3</span><span className={`text-[11px] ${serviceConfig.nanoEnabled ? "text-emerald-600" : "text-amber-600"}`}>{serviceConfig.nanoEnabled ? (isEnglish ? "Available" : "可用") : (isEnglish ? "Disabled" : "未开放")}</span></span>
+            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Strong reference-image understanding and creative fidelity." : "擅长理解参考图，适合商品风格创作与细节还原。"}</span>
+            <span className="mt-3 block text-xs font-medium">{isEnglish ? "Cost" : "每张消耗"}：{serviceConfig.nanoPointsCost} {isEnglish ? "points" : "积分"}</span>
+          </button>
+          <button type="button" onClick={() => setSelectedModel("gpt-image-2.6")} className={`rounded-xl border p-4 text-left transition ${selectedModel === "gpt-image-2.6" ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500/20 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
+            <span className="flex items-center justify-between gap-2"><span className="font-semibold">GPT Image 2.6</span><span className={`text-[11px] ${serviceConfig.gptEnabled ? "text-emerald-600" : "text-amber-600"}`}>{serviceConfig.gptEnabled ? (isEnglish ? "Available" : "可用") : (isEnglish ? "Disabled" : "未开放")}</span></span>
+            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "High-quality image generation and editing." : "适合高品质商品图生成与参考图编辑。"}</span>
+            <span className="mt-3 block text-xs font-medium">{isEnglish ? "Cost" : "每张消耗"}：{serviceConfig.gptPointsCost} {isEnglish ? "points" : "积分"}</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
@@ -134,8 +219,11 @@ export default function EcommerceStudio() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235]">
             <h2 className="text-sm font-semibold">{isEnglish ? "Generation summary" : "生成任务概览"}</h2>
             <div className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Tool" : "创作类型"}</span><span className="font-medium">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Source images" : "参考图片"}</span><span className="font-medium tabular-nums">{garments.length}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Output quantity" : "生成数量"}</span><span className="font-medium tabular-nums">{outputCount}</span></div>{activeTool === "tryon" && <div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Selected scenes" : "已选场景"}</span><span className="font-medium tabular-nums">{selectedScenes.length}</span></div>}</div>
-            <div className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-white/[.04] dark:text-slate-400">{isEnglish ? "The generation provider and billing rules have not been configured by the administrator yet. No points will be charged on this preview page." : "当前为功能预览阶段，生成服务及积分规则尚未由管理员配置。本页面不会扣除积分，也不会提交虚假生成任务。"}</div>
-            <button type="button" disabled className="mt-4 w-full cursor-not-allowed rounded-xl bg-slate-300 px-4 py-3 text-sm font-semibold text-white dark:bg-white/10 dark:text-slate-500">{isEnglish ? "Generation unavailable" : "生成服务暂未开放"}</button>
+            <div className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-white/[.04] dark:text-slate-400">{isEnglish ? `Selected model: ${selectedModel}. Cost: ${selectedModelCost} points per output. Total cost is based on the selected quantity.` : `当前模型：${selectedModel === "nano-banana-3" ? "Nano Banana 3" : "GPT Image 2.6"}。每张消耗 ${selectedModelCost} 积分，按生成数量累计扣除。`}</div>
+            <button type="button" onClick={generateImages} disabled={!selectedModelEnabled || generating || !serviceConfig.loaded} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:disabled:bg-white/10 dark:disabled:text-slate-500">{generating ? (isEnglish ? "Generating…" : "正在生成…") : (isEnglish ? "Generate images" : "确认并开始生成")}</button>
+            {generationMessage && <p role="status" className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">{generationMessage}</p>}
+            {generationErrors.length > 0 && <div className="mt-2 space-y-1 text-xs text-amber-600">{generationErrors.map((message, index) => <p key={index}>{message}</p>)}</div>}
+            {outputs.length > 0 && <div className="mt-5 grid grid-cols-2 gap-3">{outputs.map((image) => <div key={image.id} className="overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"><a href={image.resultUrl} target="_blank" rel="noreferrer"><img src={image.resultUrl} alt={image.originalName} className="aspect-square w-full object-cover"/></a><a href={image.resultUrl} download className="block px-3 py-2 text-center text-xs font-medium text-sky-600 hover:bg-sky-50 dark:hover:bg-white/5">{isEnglish ? "Download" : "下载图片"}</a></div>)}</div>}
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#102235]"><h3 className="text-sm font-semibold">{isEnglish ? "Image quality tips" : "图片准备建议"}</h3><ul className="mt-3 space-y-2 text-xs leading-5 text-slate-500 dark:text-slate-400"><li>• {isEnglish ? "Use sharp, well-lit product photos." : "尽量使用清晰、光线均匀的商品照片。"}</li><li>• {isEnglish ? "Show the full garment without cropping." : "尽量完整展示服装，不要裁掉袖口、下摆等部位。"}</li><li>• {isEnglish ? "Include details such as fabric, buttons and patterns." : "补充面料、纽扣、印花等细节参考图。"}</li></ul></div>
         </aside>

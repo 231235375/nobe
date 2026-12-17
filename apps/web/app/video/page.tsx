@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import { getWorkspacePageMetadata } from "@/lib/workspace-metadata";
-import WorkspaceApp from "@/app/workspace/_components/WorkspaceApp";
+import { redirect } from "next/navigation";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return { title: "图生视频", ...(await getWorkspacePageMetadata("workspace")) };
-}
-
-export default function VideoPage() {
-  return <WorkspaceApp />;
+export default function LegacyVideoPage() {
+  redirect("/workspace/video");
 }

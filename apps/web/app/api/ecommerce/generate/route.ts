@@ -33,7 +33,7 @@ async function refundPoints(userId: string, localTaskId: string, amount: number,
   });
 }
 
-function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[]) {
+function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0) {
   const product = productName ? `商品名称：${productName}。` : "";
   const custom = prompt ? `用户补充要求：${prompt}。` : "";
   if (tool === "tryon") {
@@ -43,7 +43,10 @@ function buildPrompt(tool: string, prompt: string, productName: string, modelCho
   }
   if (tool === "suite") return `制作一张专业电商商品套图素材。围绕上传商品，突出真实外观、材质、功能卖点与使用场景，构图清晰、光线专业、视觉高级，适合电商商品主图和场景展示。保持商品外观、颜色、结构与参考图一致，不添加虚构品牌标识或水印。${product}${custom}`;
   if (tool === "aplus") return `制作一张高品质电商商品详情页视觉图。以清晰的信息层级展示商品核心卖点、材质细节、使用价值和场景氛围，采用统一的商业视觉风格，排版整洁易读，避免乱码文字。商品外观必须忠实于参考图。${product}${custom}`;
-  return `参考上传图片的构图、光影、色彩氛围和视觉风格，为参考商品重新创作一张原创电商图片。保留商品本身的外观、颜色、结构和关键细节，不复制原图中的品牌水印或无关文字。画面具有商业摄影质感。${product}${custom}`;
+  const categories: Record<string, string> = { main: "电商商品主图", detail: "商品详情页视觉", fashion: "服饰电商展示图", poster: "营销海报", social: "社交媒体图文", creative: "创意海报", other: "商业电商视觉" };
+  const fidelity = replicaFidelity === "high" ? "尽可能高度还原参考图的构图结构、主体位置、镜头视角、留白、光线方向、色彩关系和视觉层级，但必须将画面中的商品替换为商品原图中的商品。" : "借鉴参考图的整体视觉风格、构图思路、光影氛围和色彩搭配，进行有辨识度的原创设计，不需要逐项照搬布局。";
+  const ratio = replicaRatio === "reference" ? "输出画面比例跟随参考图。" : `输出画面比例为 ${replicaRatio}。`;
+  return `你是专业电商视觉设计师。当前任务类型：${categories[replicaType] || categories.main}。上传图片顺序和角色非常重要：前 ${productImageCount} 张是【商品原图】，它们是唯一需要呈现的商品主体来源；后 ${referenceImageCount} 张是【爆款参考图】，只用于参考构图、镜头、背景、光影、配色、排版和氛围，绝对不要把参考图里的商品当成最终主体，也不要混合两种商品。${fidelity}${ratio}最终画面必须清晰展示商品原图中的商品，忠实保留商品的外形、颜色、材质、纹理、结构、图案和关键细节，不得擅自改款。${product}不要复制参考图中的品牌标识、水印、商标或无关文字；如需文字，仅使用用户明确提供的内容，避免乱码。生成具有真实商业摄影质感、可用于电商平台的高质量原创图片。${custom}`;
 }
 
 export async function POST(request: NextRequest) {
@@ -63,14 +66,20 @@ export async function POST(request: NextRequest) {
   if (![1, 2, 4, 6].includes(outputCount)) return NextResponse.json({ error: "生成数量无效。" }, { status: 400 });
   if (promptText.length > 1500) return NextResponse.json({ error: "创作要求最多 1500 个字符。" }, { status: 400 });
 
-  const files = form.getAll("images").filter((item): item is File => item instanceof File);
-  if (files.length < 1 || files.length > 6) return NextResponse.json({ error: "请上传 1–6 张参考图片。" }, { status: 400 });
-  if (files.some((file) => !allowedTypes.has(file.type) || file.size <= 0 || file.size > 20 * 1024 * 1024)) {
-    return NextResponse.json({ error: "每张参考图片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。" }, { status: 415 });
-  }
-  if (files.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) {
-    return NextResponse.json({ error: "参考图片总大小不能超过 50MB。" }, { status: 413 });
-  }
+  const isReplica = tool === "replica";
+  const productFiles = isReplica ? form.getAll("productImages").filter((item): item is File => item instanceof File) : [];
+  const referenceFiles = isReplica ? form.getAll("referenceImages").filter((item): item is File => item instanceof File) : [];
+  const files = isReplica ? [...productFiles, ...referenceFiles] : form.getAll("images").filter((item): item is File => item instanceof File);
+  if (isReplica && (productFiles.length < 1 || productFiles.length > 3 || referenceFiles.length < 1 || referenceFiles.length > 5)) return NextResponse.json({ error: "爆款图复刻需要 1–3 张商品原图和 1–5 张参考图。" }, { status: 400 });
+  if (!isReplica && (files.length < 1 || files.length > 6)) return NextResponse.json({ error: "请上传 1–6 张参考图片。" }, { status: 400 });
+  const replicaType = String(form.get("replicaType") || "main");
+  const replicaFidelity = String(form.get("replicaFidelity") || "style");
+  const replicaRatio = String(form.get("replicaRatio") || "reference");
+  if (isReplica && !["main","detail","fashion","poster","social","creative","other"].includes(replicaType)) return NextResponse.json({ error: "复刻类型无效。" }, { status: 400 });
+  if (isReplica && !["style","high"].includes(replicaFidelity)) return NextResponse.json({ error: "复刻程度无效。" }, { status: 400 });
+  if (isReplica && !["reference","1:1","3:4","4:5","16:9","9:16"].includes(replicaRatio)) return NextResponse.json({ error: "输出比例无效。" }, { status: 400 });
+  if (files.some((file) => !allowedTypes.has(file.type) || file.size <= 0 || file.size > 20 * 1024 * 1024)) return NextResponse.json({ error: "每张图片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。" }, { status: 415 });
+  if (files.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) return NextResponse.json({ error: "所有上传图片总大小不能超过 50MB。" }, { status: 413 });
   const imageBytes = await Promise.all(files.map(async (file) => Buffer.from(await file.arrayBuffer())));
   for (let index = 0; index < files.length; index++) {
     const file = files[index]!;
@@ -120,7 +129,7 @@ export async function POST(request: NextRequest) {
   }
 
   const imageData = imageBytes.map((bytes, index) => dataUrl(files[index]!, bytes));
-  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes);
+  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length);
   const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
   await mkdir(userDir, { recursive: true });
   const tasks: { taskId: string; status: string }[] = [];
@@ -132,8 +141,8 @@ export async function POST(request: NextRequest) {
     try {
       await writeFile(sourcePath, imageBytes[0]!, { flag: "wx" });
       const body = model === "nano-banana-3"
-        ? { model, prompt: creativePrompt, images: imageData, aspectRatio: "1:1", imageSize: "1K", replyType: "json" }
-        : { model, prompt: creativePrompt, images: imageData, aspectRatio: "1024x1024", quality: "auto", replyType: "json" };
+        ? { model, prompt: creativePrompt, images: imageData, aspectRatio: isReplica && replicaRatio !== "reference" ? replicaRatio : "1:1", imageSize: "1K", replyType: "json" }
+        : { model, prompt: creativePrompt, images: imageData, aspectRatio: isReplica && replicaRatio !== "reference" ? replicaRatio : "1024x1024", quality: "auto", replyType: "json" };
       const response = await fetch("https://grsaiapi.com/v1/api/generate", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },

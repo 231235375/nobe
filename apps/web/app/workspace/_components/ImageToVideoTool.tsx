@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { useRouter } from "next/navigation";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
 import { Button } from "@workspace/ui/components/button";
 import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, IconChevronRight, IconPlus } from "@tabler/icons-react";
@@ -29,6 +30,7 @@ function VideoSelect<T extends string | number>({ value, options, onChange }: { 
 
 export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onPointsRefresh }: { points: number; enabled: boolean; pointsPerSecond: number; onPointsRefresh: () => Promise<void> }) {
   const { t, language } = useLanguage();
+  const router = useRouter();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [files, setFiles] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
@@ -40,6 +42,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
   const [elapsed, setElapsed] = useState(0);
   const [task, setTask] = useState<Task | null>(null);
   const [videoUrl, setVideoUrl] = useState("");
+  const [showInsufficientPoints, setShowInsufficientPoints] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const MAX_REFERENCE_IMAGES = 9;
   const cancelPolling = useRef(false);
@@ -119,6 +122,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
     event.preventDefault();
     if (!files.length) { showErrorDialog("请至少上传一张参考图片。"); return; }
     if (!prompt.trim()) { showErrorDialog("请填写视频描述词。"); return; }
+    if (points < estimatedPoints) { setShowInsufficientPoints(true); return; }
     cancelPolling.current = false;
     setBusy(true);
     setTask(null);
@@ -211,7 +215,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
                     <div className="block text-sm font-medium">{tr("输出分辨率","Resolution","解像度","해상도","Résolution","Auflösung")}<VideoSelect value={resolution} onChange={setResolution} options={[{value:"480p",label:"480p"},{value:"768p",label:"768p"},{value:"1080p",label:"1080p"}]}/></div>
                     <div className="block text-sm font-medium">{tr("视频时长","Duration","動画の長さ","동영상 길이","Durée","Dauer")}<VideoSelect value={duration} onChange={setDuration} options={Array.from({length: resolution === "1080p" ? 10 : 15}, (_, i) => i + 1).map((seconds) => ({value:seconds,label:`${seconds} ${tr("秒","seconds","秒","초","secondes","Sekunden")}`}))}/></div>
                     <div className="rounded-xl bg-sky-50 p-4 dark:bg-sky-400/5"><div className="flex items-center justify-between text-sm"><span className="text-sky-700 dark:text-sky-300">{tr("预计消耗积分","Estimated points","予想消費ポイント","예상 포인트","Points estimés","Geschätzte Punkte")}</span><strong className="text-xl tabular-nums text-sky-800 dark:text-sky-200">{estimatedPoints}</strong></div><p className="mt-1 text-[11px] text-sky-700/70 dark:text-sky-300/70">{pointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</p></div>
-                    <Button type="submit" disabled={busy || !files.length || !prompt.trim() || points < estimatedPoints} className="h-12 w-full bg-sky-600 font-semibold text-white hover:bg-sky-700 disabled:opacity-50">{busy ? <><IconLoader2 size={18} className="mr-2 animate-spin"/>{tr("正在生成视频…","Generating video…","動画を生成中…","동영상 생성 중…","Génération vidéo…","Video wird erstellt…")}</> : <><IconVideo size={18} className="mr-2"/>{tr("生成视频","Generate video","動画を生成","동영상 생성","Générer la vidéo","Video generieren")}</>}</Button>
+                    <Button type="submit" disabled={busy || !files.length || !prompt.trim()} className="h-12 w-full bg-sky-600 font-semibold text-white hover:bg-sky-700 disabled:opacity-50">{busy ? <><IconLoader2 size={18} className="mr-2 animate-spin"/>{tr("正在生成视频…","Generating video…","動画を生成中…","동영상 생성 중…","Génération vidéo…","Video wird erstellt…")}</> : <><IconVideo size={18} className="mr-2"/>{tr("生成视频","Generate video","動画を生成","동영상 생성","Générer la vidéo","Video generieren")}</>}</Button>
                     <p className="text-center text-[11px] leading-5 text-slate-400">{tr("视频生成通常需要数分钟，请勿重复提交。","Video generation usually takes several minutes. Please do not submit duplicate requests.","動画生成には数分かかります。重複して送信しないでください。","동영상 생성에는 몇 분이 걸립니다. 중복 제출하지 마세요.","La génération vidéo prend généralement plusieurs minutes. Évitez les demandes en double.","Die Videogenerierung dauert normalerweise einige Minuten. Bitte senden Sie keine doppelten Anfragen.")}</p>
                   </form>
 
@@ -226,6 +230,21 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
           </div>
         </div>
       </div>
+      {showInsufficientPoints && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="video-insufficient-points-title">
+          <div className="w-full max-w-sm rounded-2xl border bg-background p-6 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-600">
+              <IconVideo size={26} />
+            </div>
+            <h2 id="video-insufficient-points-title" className="text-lg font-semibold">{tr("积分不足","Insufficient points","ポイント不足","포인트 부족","Points insuffisants","Nicht genügend Punkte")}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">{tr("当前积分不足以生成本次视频，请充值积分后再试。","You do not have enough points to generate this video. Please top up and try again.","この動画の生成に必要なポイントが不足しています。チャージして再試行してください。","이 동영상을 생성하는 데 필요한 포인트가 부족합니다. 충전 후 다시 시도하세요.","Vous ne disposez pas d’assez de points pour générer cette vidéo. Rechargez votre solde puis réessayez.","Sie haben nicht genügend Punkte, um dieses Video zu erstellen. Bitte laden Sie Ihr Guthaben auf und versuchen Sie es erneut.")}</p>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+              <Button variant="outline" className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => setShowInsufficientPoints(false)}>{tr("知道了","Got it","了解","확인","Compris","Verstanden")}</Button>
+              <Button className="h-10 min-h-10 flex-1 px-4 py-2" onClick={() => router.push("/recharge")}>{tr("去充值","Top up","チャージする","충전하기","Recharger","Aufladen")}</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

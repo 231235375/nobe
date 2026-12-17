@@ -85,7 +85,7 @@ export default function AnnouncementHistoryButton() {
         <IconBell className="size-[18px]" stroke={1.8} />
       </button>
       {open && (
-        <section role="dialog" aria-label={labels.title} className="absolute right-0 top-full z-[150] mt-3 w-[min(90vw,380px)] overflow-hidden rounded-2xl border border-border/70 bg-background text-foreground shadow-2xl shadow-black/20">
+        <section role="dialog" aria-label={labels.title} className="fixed left-1/2 top-[76px] z-[150] w-[min(calc(100vw-24px),380px)] -translate-x-1/2 overflow-hidden rounded-2xl border border-border/70 bg-background text-foreground shadow-2xl shadow-black/20 md:absolute md:left-auto md:right-0 md:top-full md:mt-3 md:w-[min(90vw,380px)] md:translate-x-0">
           <div className="flex items-center justify-between border-b px-4 py-3">
             <div className="flex items-center gap-2 text-sm font-semibold"><IconBell className="size-4 text-primary" />{labels.title}</div>
             <button type="button" onClick={() => setOpen(false)} aria-label={labels.close} className="flex size-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"><IconX className="size-4" /></button>

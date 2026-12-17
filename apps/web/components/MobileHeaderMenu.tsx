@@ -87,6 +87,12 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 {surface === "app" && isAdmin && <Link href="/admin" onClick={close} className={menuLink + " bg-[#111] text-white hover:bg-[#292929]"}>{t("adminTitle")}</Link>}
               </div>
             )}
+            {surface === "app" && !hidePoints && typeof pointsBalance === "number" && (
+              <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
+                <span className="font-medium text-muted-foreground">{t("points")}</span>
+                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t("recharge")}</Link></span>
+              </div>
+            )}
             <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">
               <div className="flex shrink-0 items-center gap-2 rounded-xl px-1 py-1">
                 <span className="flex items-center gap-1.5 whitespace-nowrap text-sm font-medium"><IconSunMoon className="size-4 text-muted-foreground" />{t("appearanceLabel")}</span>
@@ -96,12 +102,6 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 <LanguageToggle />
               </div>
             </div>
-            {surface === "app" && !hidePoints && typeof pointsBalance === "number" && (
-              <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
-                <span className="font-medium text-muted-foreground">{t("points")}</span>
-                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t("recharge")}</Link></span>
-              </div>
-            )}
             {surface === "app" && authMode === "authenticated" && (
               <button
                 type="button"

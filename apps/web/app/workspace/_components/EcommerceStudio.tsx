@@ -72,7 +72,24 @@ export default function EcommerceStudio() {
   const [suiteRatio, setSuiteRatio] = useState("1:1");
   const [suiteType, setSuiteType] = useState("complete");
   const [modelFile, setModelFile] = useState<File | null>(null);
-  const [modelChoice, setModelChoice] = useState("female");
+  const [modelChoice, setModelChoice] = useState("preset");
+  const [selectedPresetId, setSelectedPresetId] = useState("female-east-asian-standard");
+  const [modelFilters, setModelFilters] = useState({ gender: "all", skin: "all", body: "all", height: "all" });
+  const presetModels = [
+    { id: "female-east-asian-standard", gender: "female", skin: "east", body: "standard", height: "average", name: "东亚女性 · 标准身材", en: "East Asian woman · Regular", image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=640&h=900&fit=crop", heightLabel: "中等身高" },
+    { id: "female-white-slim", gender: "female", skin: "light", body: "slim", height: "tall", name: "浅肤色女性 · 偏瘦", en: "Light skin woman · Slim", image: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=640&h=900&fit=crop", heightLabel: "高挑" },
+    { id: "female-dark-curvy", gender: "female", skin: "dark", body: "curvy", height: "average", name: "深肤色女性 · 丰满", en: "Dark skin woman · Curvy", image: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=640&h=900&fit=crop", heightLabel: "中等身高" },
+    { id: "male-east-asian-standard", gender: "male", skin: "east", body: "standard", height: "average", name: "东亚男性 · 标准身材", en: "East Asian man · Regular", image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=640&h=900&fit=crop", heightLabel: "中等身高" },
+    { id: "male-light-athletic", gender: "male", skin: "light", body: "athletic", height: "tall", name: "浅肤色男性 · 健壮", en: "Light skin man · Athletic", image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=640&h=900&fit=crop", heightLabel: "高挑" },
+    { id: "male-brown-plus", gender: "male", skin: "brown", body: "plus", height: "short", name: "棕肤色男性 · 微胖", en: "Brown skin man · Plus", image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=640&h=900&fit=crop", heightLabel: "偏矮" },
+  ];
+  const selectedPreset = presetModels.find((item) => item.id === selectedPresetId) || presetModels[0]!;
+  const visiblePresets = presetModels.filter((item) =>
+    (modelFilters.gender === "all" || item.gender === modelFilters.gender) &&
+    (modelFilters.skin === "all" || item.skin === modelFilters.skin) &&
+    (modelFilters.body === "all" || item.body === modelFilters.body) &&
+    (modelFilters.height === "all" || item.height === modelFilters.height)
+  );
   const [selectedScenes, setSelectedScenes] = useState<string[]>(["studio", "street"]);
   const [productName, setProductName] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -103,7 +120,7 @@ export default function EcommerceStudio() {
       if (!replicaProducts.length || !replicaReferences.length) { setGenerationMessage(isEnglish ? "Upload at least one product image and one reference image." : "请分别上传至少一张商品原图和爆款参考图。"); return; }
     } else if (!garments.length) { setGenerationMessage(isEnglish ? "Please upload at least one product or garment image." : "请先上传至少一张商品或服装图片。"); return; }
     if (activeTool === "tryon" && modelChoice === "custom" && !modelFile) { setGenerationMessage(isEnglish ? "Please upload your custom model photo." : "请先上传自定义模特照片。"); return; }
-    const files = activeTool === "replica" ? [...replicaProducts, ...replicaReferences] : [...garments, ...(activeTool === "tryon" && modelChoice === "custom" && modelFile ? [modelFile] : [])].slice(0, 6);
+    const files = activeTool === "replica" ? [...replicaProducts, ...replicaReferences] : [...garments].slice(0, 6);
     setGenerating(true); setGenerationMessage(isEnglish ? "Submitting generation tasks…" : "正在提交生成任务…"); setGenerationErrors([]); setOutputs([]);
     try {
       const form = new FormData();
@@ -115,6 +132,18 @@ export default function EcommerceStudio() {
         form.append("replicaRatio", replicaRatio);
         form.append("replicaResolution", replicaResolution);
       } else files.forEach((file) => form.append("images", file));
+      if (activeTool === "tryon") {
+        form.append("modelChoice", modelChoice);
+        if (modelChoice === "custom" && modelFile) form.append("modelPhoto", modelFile);
+        if (modelChoice === "preset") {
+          form.append("presetModelName", selectedPreset.name);
+          form.append("presetModelProfile", `${selectedPreset.gender},${selectedPreset.skin},${selectedPreset.body},${selectedPreset.height}`);
+          const response = await fetch(selectedPreset.image);
+          if (!response.ok) throw new Error("预设模特照片加载失败，请更换模特或稍后重试。");
+          const blob = await response.blob();
+          form.append("modelPhoto", new File([blob], `${selectedPreset.id}.jpg`, { type: blob.type || "image/jpeg" }));
+        }
+      }
       if (activeTool === "aplus") {
         form.append("aplusResolution", aplusResolution);
         form.append("aplusRatio", aplusRatio);
@@ -243,10 +272,32 @@ export default function EcommerceStudio() {
           {activeTool === "tryon" ? <>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
               <h2 className="text-base font-semibold">{isEnglish ? "Choose a model" : "选择参考模特"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Use a preset model profile or upload your own model photo." : "选择预设模特形象，或上传自己的模特照片。"}</p>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {[{id:"female",label:"女性模特",en:"Female model"},{id:"male",label:"男性模特",en:"Male model"},{id:"custom",label:"自定义模特",en:"Custom model"}].map((item) => <button key={item.id} type="button" onClick={() => setModelChoice(item.id)} className={`rounded-xl border p-3 text-left transition ${modelChoice === item.id ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500/20 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}><span className="mb-3 grid aspect-[5/3] place-items-center rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 text-3xl dark:from-white/10 dark:to-white/5">{item.id === "female" ? "👩" : item.id === "male" ? "👨" : "＋"}</span><span className="text-sm font-medium">{isEnglish ? item.en : item.label}</span></button>)}
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button type="button" onClick={() => setModelChoice("preset")} className={`rounded-full px-4 py-2 text-xs font-semibold ${modelChoice === "preset" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300"}`}>{isEnglish ? "Real-person presets" : "真人预设模特"}</button>
+                <button type="button" onClick={() => setModelChoice("custom")} className={`rounded-full px-4 py-2 text-xs font-semibold ${modelChoice === "custom" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300"}`}>{isEnglish ? "Upload my model" : "上传真人模特"}</button>
               </div>
-              {modelChoice === "custom" && <label className="mt-4 flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-slate-300 p-4 text-sm dark:border-white/15"><span>{modelFile?.name || (isEnglish ? "Upload a model photo" : "上传模特照片")}</span><span className="text-sky-600">＋</span><input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => setModelFile(event.target.files?.[0] || null)}/></label>}
+              {modelChoice === "preset" ? <>
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <label className="text-xs text-slate-500">{isEnglish ? "Gender" : "性别"}<EcommerceSelect value={modelFilters.gender} onChange={(value) => setModelFilters((current) => ({ ...current, gender: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"female",label:isEnglish?"Female":"女性"},{value:"male",label:isEnglish?"Male":"男性"}]}/></label>
+                  <label className="text-xs text-slate-500">{isEnglish ? "Skin tone" : "肤色"}<EcommerceSelect value={modelFilters.skin} onChange={(value) => setModelFilters((current) => ({ ...current, skin: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"light",label:"浅肤色"},{value:"east",label:"黄皮/东亚"},{value:"brown",label:"棕色"},{value:"dark",label:"深肤色"}]}/></label>
+                  <label className="text-xs text-slate-500">{isEnglish ? "Body type" : "体型"}<EcommerceSelect value={modelFilters.body} onChange={(value) => setModelFilters((current) => ({ ...current, body: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"slim",label:"偏瘦"},{value:"standard",label:"标准"},{value:"plus",label:"微胖"},{value:"curvy",label:"丰满"},{value:"athletic",label:"健壮"}]}/></label>
+                  <label className="text-xs text-slate-500">{isEnglish ? "Height" : "身高"}<EcommerceSelect value={modelFilters.height} onChange={(value) => setModelFilters((current) => ({ ...current, height: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"short",label:"偏矮"},{value:"average",label:"中等"},{value:"tall",label:"高挑"}]}/></label>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {visiblePresets.map((item) => <button key={item.id} type="button" onClick={() => setSelectedPresetId(item.id)} className={`group overflow-hidden rounded-xl border text-left transition ${selectedPresetId === item.id ? "border-sky-500 ring-2 ring-sky-500/20" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
+                    <div className="relative aspect-[4/5] overflow-hidden bg-slate-100 dark:bg-white/5"><img src={item.image} alt={isEnglish ? item.en : item.name} className="h-full w-full object-cover" loading="lazy"/><span className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-[10px] text-white">{selectedPresetId === item.id ? "✓ 已选择" : "真人照片"}</span></div>
+                    <span className="block p-3"><span className="block text-xs font-semibold">{isEnglish ? item.en : item.name}</span><span className="mt-1 block text-[10px] text-slate-400">{item.heightLabel} · {item.body === "slim" ? "偏瘦" : item.body === "plus" ? "微胖" : item.body === "curvy" ? "丰满" : item.body === "athletic" ? "健壮" : "标准"}</span></span>
+                  </button>)}
+                  {!visiblePresets.length && <p className="col-span-full rounded-xl bg-slate-50 p-5 text-center text-xs text-slate-500 dark:bg-white/5">{isEnglish ? "No matching models." : "没有符合条件的模特，请调整筛选条件。"}</p>}
+                </div>
+              </> : <div className="mt-4">
+                <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-white/15 dark:bg-white/[.03]">
+                  <span className="mb-2 grid size-11 place-items-center rounded-full bg-white text-xl text-slate-500 shadow-sm dark:bg-white/10">＋</span>
+                  <span className="text-sm font-semibold">{modelFile?.name || (isEnglish ? "Upload a real model photo" : "上传真人模特照片")}</span>
+                  <span className="mt-1 text-xs text-slate-400">{isEnglish ? "Prefer a full-body photo wearing a plain white T-shirt." : "建议上传正面全身照，人物穿着纯白色、无图案 T 恤，背景简洁、光线均匀。"}</span>
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => setModelFile(event.target.files?.[0] || null)}/>
+                </label>
+              </div>}
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
               <div><h2 className="text-base font-semibold">{isEnglish ? "Choose scenes" : "选择拍摄场景"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Select multiple scenes for a consistent product campaign." : "支持多选场景，为同一件商品生成不同环境的展示图。"}</p></div>

@@ -227,12 +227,12 @@ export default function EcommerceStudio() {
         <div className="grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={() => setSelectedModel("nano-banana-3")} className={`rounded-xl border p-4 text-left transition ${selectedModel === "nano-banana-3" ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500/20 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
             <span className="flex items-center justify-between gap-2"><span className="font-semibold">Nano Banana 3</span><span className={`text-[11px] ${serviceConfig.nanoEnabled ? "text-emerald-600" : "text-amber-600"}`}>{serviceConfig.nanoEnabled ? (isEnglish ? "Available" : "可用") : (isEnglish ? "Disabled" : "未开放")}</span></span>
-            
+            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Strong reference-image understanding and creative fidelity." : "擅长理解参考图，适合商品风格创作与细节还原。"}</span>
             <span className="mt-3 block text-xs font-medium">{isEnglish ? "Cost" : "每张消耗"}：{serviceConfig.nanoPointsCost} {isEnglish ? "points" : "积分"}</span>
           </button>
           <button type="button" onClick={() => setSelectedModel("gpt-image-2.6")} className={`rounded-xl border p-4 text-left transition ${selectedModel === "gpt-image-2.6" ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500/20 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
             <span className="flex items-center justify-between gap-2"><span className="font-semibold">GPT Image 2.6</span><span className={`text-[11px] ${serviceConfig.gptEnabled ? "text-emerald-600" : "text-amber-600"}`}>{serviceConfig.gptEnabled ? (isEnglish ? "Available" : "可用") : (isEnglish ? "Disabled" : "未开放")}</span></span>
-            
+            <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "High-quality image generation and editing." : "适合高品质商品图生成与参考图编辑。"}</span>
             <span className="mt-3 block text-xs font-medium">{isEnglish ? "Cost" : "每张消耗"}：{serviceConfig.gptPointsCost} {isEnglish ? "points" : "积分"}</span>
           </button>
         </div>

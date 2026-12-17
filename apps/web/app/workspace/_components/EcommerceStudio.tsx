@@ -84,7 +84,7 @@ export default function EcommerceStudio() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3">
               <div><h2 className="text-base font-semibold">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Prepare source images and creative requirements." : toolLabels[activeTool].description}</p></div>
-              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">01 / 03</span>
+              
             </div>
             <label className="mb-2 block text-sm font-medium">{activeTool === "tryon" ? (isEnglish ? "Garment reference images" : "服装参考图片") : (isEnglish ? "Product images" : "商品图片")} <span className="text-xs font-normal text-slate-400">{activeTool === "tryon" ? (isEnglish ? "Up to 6 images" : "最多 6 张") : (isEnglish ? "Upload product photos" : "上传商品素材")}</span></label>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

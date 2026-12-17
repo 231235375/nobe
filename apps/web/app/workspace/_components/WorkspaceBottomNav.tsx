@@ -33,7 +33,7 @@ export default function WorkspaceBottomNav() {
     return () => { active = false; };
   }, [language]);
 
-  const isHome = pathname === "/workspace";
+  const isHome = pathname === "/workspace" && !videoSelected;
   const isCutout = pathname === "/workspace/cutout";
   const isVideo = pathname === "/workspace/video" || videoSelected;
   const isHistory = pathname === "/workspace/history";

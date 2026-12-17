@@ -16,10 +16,12 @@ function EcommerceSelect<T extends string | number>({ value, options, onChange }
       if (event.target instanceof Node && !containerRef.current?.contains(event.target)) setOpen(false);
     };
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
-    document.addEventListener("pointerdown", closeOnOutside);
+    document.addEventListener("pointerdown", closeOnOutside, true);
+    document.addEventListener("touchstart", closeOnOutside, { capture: true, passive: true });
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
+      document.removeEventListener("pointerdown", closeOnOutside, true);
+      document.removeEventListener("touchstart", closeOnOutside, true);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
@@ -74,7 +76,6 @@ export default function EcommerceStudio() {
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [modelChoice, setModelChoice] = useState("preset");
   const [selectedPresetId, setSelectedPresetId] = useState("female-east-asian-standard");
-  const [modelFilters, setModelFilters] = useState({ gender: "all", skin: "all", body: "all", height: "all" });
   const presetModels = [
     { id: "female-east-asian-standard", gender: "female", skin: "east", body: "standard", height: "average", name: "东亚女性 · 标准身材", en: "East Asian woman · Regular", image: "https://pub-3f5cbba8b6754c5a911ef894c797f7b0.r2.dev/Model-images/Female_Model_1.png", heightLabel: "中等身高" },
     { id: "female-white-slim", gender: "female", skin: "light", body: "slim", height: "tall", name: "浅肤色女性 · 偏瘦", en: "Light skin woman · Slim", image: "https://images.unsplash.com/photo-1789110520587-73ddefb5941d?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1200", heightLabel: "高挑" },
@@ -84,12 +85,6 @@ export default function EcommerceStudio() {
     { id: "male-brown-plus", gender: "male", skin: "brown", body: "plus", height: "short", name: "棕肤色男性 · 微胖", en: "Brown skin man · Plus", image: "https://mediaslide-europe.storage.googleapis.com/160g/pictures/890/9272/large-1715787838-d71f70d971d9430c1f4da4769b1b68b0.jpg", heightLabel: "偏矮" },
   ];
   const selectedPreset = presetModels.find((item) => item.id === selectedPresetId) || presetModels[0]!;
-  const visiblePresets = presetModels.filter((item) =>
-    (modelFilters.gender === "all" || item.gender === modelFilters.gender) &&
-    (modelFilters.skin === "all" || item.skin === modelFilters.skin) &&
-    (modelFilters.body === "all" || item.body === modelFilters.body) &&
-    (modelFilters.height === "all" || item.height === modelFilters.height)
-  );
   const [selectedScenes, setSelectedScenes] = useState<string[]>(["studio", "street"]);
   const [productName, setProductName] = useState("");
   const [prompt, setPrompt] = useState("");
@@ -277,14 +272,8 @@ export default function EcommerceStudio() {
                 <button type="button" onClick={() => setModelChoice("custom")} className={`rounded-full px-4 py-2 text-xs font-semibold ${modelChoice === "custom" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "bg-slate-100 text-slate-600 dark:bg-white/5 dark:text-slate-300"}`}>{isEnglish ? "Upload my model" : "上传真人模特"}</button>
               </div>
               {modelChoice === "preset" ? <>
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <label className="text-xs text-slate-500">{isEnglish ? "Gender" : "性别"}<EcommerceSelect value={modelFilters.gender} onChange={(value) => setModelFilters((current) => ({ ...current, gender: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"female",label:isEnglish?"Female":"女性"},{value:"male",label:isEnglish?"Male":"男性"}]}/></label>
-                  <label className="text-xs text-slate-500">{isEnglish ? "Skin tone" : "肤色"}<EcommerceSelect value={modelFilters.skin} onChange={(value) => setModelFilters((current) => ({ ...current, skin: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"light",label:"浅肤色"},{value:"east",label:"黄皮/东亚"},{value:"brown",label:"棕色"},{value:"dark",label:"深肤色"}]}/></label>
-                  <label className="text-xs text-slate-500">{isEnglish ? "Body type" : "体型"}<EcommerceSelect value={modelFilters.body} onChange={(value) => setModelFilters((current) => ({ ...current, body: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"slim",label:"偏瘦"},{value:"standard",label:"标准"},{value:"plus",label:"微胖"},{value:"curvy",label:"丰满"},{value:"athletic",label:"健壮"}]}/></label>
-                  <label className="text-xs text-slate-500">{isEnglish ? "Height" : "身高"}<EcommerceSelect value={modelFilters.height} onChange={(value) => setModelFilters((current) => ({ ...current, height: value }))} options={[{value:"all",label:isEnglish?"All":"全部"},{value:"short",label:"偏矮"},{value:"average",label:"中等"},{value:"tall",label:"高挑"}]}/></label>
-                </div>
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {visiblePresets.map((item) => <button key={item.id} type="button" onClick={() => setSelectedPresetId(item.id)} className={`group overflow-hidden rounded-xl border text-left transition ${selectedPresetId === item.id ? "border-sky-500 ring-2 ring-sky-500/20" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
+                  {presetModels.map((item) => <button key={item.id} type="button" onClick={() => setSelectedPresetId(item.id)} className={`group overflow-hidden rounded-xl border text-left transition ${selectedPresetId === item.id ? "border-sky-500 ring-2 ring-sky-500/20" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}>
                     <div className="relative aspect-[4/5] overflow-hidden bg-slate-100 dark:bg-white/5"><img src={item.image} alt={isEnglish ? item.en : item.name} className="h-full w-full object-cover" loading="lazy"/><span className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-[10px] text-white">{selectedPresetId === item.id ? "✓ 已选择" : "真人照片"}</span></div>
                     <span className="block p-3"><span className="block text-xs font-semibold">{isEnglish ? item.en : item.name}</span><span className="mt-1 block text-[10px] text-slate-400">{item.heightLabel} · {item.body === "slim" ? "偏瘦" : item.body === "plus" ? "微胖" : item.body === "curvy" ? "丰满" : item.body === "athletic" ? "健壮" : "标准"}</span></span>
                   </button>)}

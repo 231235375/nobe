@@ -99,7 +99,7 @@ export default function App() {
   const [nanoSizePointsCosts, setNanoSizePointsCosts] = useState<Record<"1K" | "2K" | "4K" | "8K", number>>({ "1K": 1, "2K": 1, "4K": 1, "8K": 1 });
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
-  const [videoApiEnabled, setVideoApiEnabled] = useState<boolean | null>(null);
+  const [videoApiEnabled, setVideoApiEnabled] = useState(false);
   const [videoPointsPerSecond, setVideoPointsPerSecond] = useState(1);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
@@ -517,7 +517,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1380px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
-        <WorkspaceSidebar currentPath={isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/video" : "/workspace"} videoEnabled={videoApiEnabled !== false} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
+        <WorkspaceSidebar currentPath={isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/video" : "/workspace"} videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {activeTool === "video" ? (

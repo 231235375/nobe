@@ -68,6 +68,20 @@ export async function POST(request: NextRequest) {
   if (files.some((file) => !allowedTypes.has(file.type) || file.size <= 0 || file.size > 20 * 1024 * 1024)) {
     return NextResponse.json({ error: "每张参考图片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。" }, { status: 415 });
   }
+  if (files.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) {
+    return NextResponse.json({ error: "参考图片总大小不能超过 50MB。" }, { status: 413 });
+  }
+  const imageBytes = await Promise.all(files.map(async (file) => Buffer.from(await file.arrayBuffer())));
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index]!;
+    const bytes = imageBytes[index]!;
+    const png = bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+    const webp = bytes.length >= 12 && bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP";
+    if (!(file.type === "image/png" && png) && !(file.type === "image/jpeg" && jpeg) && !(file.type === "image/webp" && webp)) {
+      return NextResponse.json({ error: "上传文件内容与图片格式不匹配，请重新选择图片。" }, { status: 415 });
+    }
+  }
 
   const settings = await prisma.siteSetting.findUnique({
     where: { id: "global" },
@@ -105,7 +119,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "积分扣除失败，请稍后重试。" }, { status: 500 });
   }
 
-  const imageBytes = await Promise.all(files.map(async (file) => Buffer.from(await file.arrayBuffer())));
   const imageData = imageBytes.map((bytes, index) => dataUrl(files[index]!, bytes));
   const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes);
   const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
@@ -147,8 +160,18 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       await unlink(sourcePath).catch(() => undefined);
       const message = error instanceof Error ? error.message : "提交任务失败。";
-      errors.push(message);
-      await refundPoints(session.user.id, localTaskId, pointsPerImage, apiModel).catch((refundError) => console.error("Ecommerce refund failed:", refundError));
+      const ambiguousTimeout = error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name);
+      if (ambiguousTimeout) {
+        const warning = "提交超时，暂时无法确认 GrsAI 是否已接收任务。为避免服务商已扣费而 Nobe 再次退款，本次未自动退还积分，请先核对 GrsAI 任务记录。";
+        await prisma.ecommerceGenerationTask.create({
+          data: { userId: session.user.id, localTaskId, providerTaskId: "unknown-" + localTaskId, model, tool, status: "unknown", prompt: creativePrompt, originalName: files[0]!.name.slice(0, 255), error: warning, pointsCost: pointsPerImage },
+        }).catch((saveError) => console.error("Unable to persist ambiguous ecommerce task:", saveError));
+        tasks.push({ taskId: localTaskId, status: "unknown" });
+        errors.push(warning);
+      } else {
+        errors.push(message);
+        await refundPoints(session.user.id, localTaskId, pointsPerImage, apiModel).catch((refundError) => console.error("Ecommerce refund failed:", refundError));
+      }
     }
   }
 
@@ -166,6 +189,7 @@ export async function GET(request: NextRequest) {
   const tasks = [];
 
   for (const task of records) {
+    if (task.status === "unknown") { tasks.push({ taskId: task.localTaskId, status: "unknown", images: [], error: task.error }); continue; }
     if (task.status === "saved" || task.status === "failed") {
       tasks.push({ taskId: task.localTaskId, status: task.status, images: task.resultUrlsJson ? JSON.parse(task.resultUrlsJson) : [], error: task.error });
       continue;

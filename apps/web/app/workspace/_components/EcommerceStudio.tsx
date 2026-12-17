@@ -2,6 +2,26 @@
 
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { IconChevronRight } from "@tabler/icons-react";
+
+type DropdownOption<T extends string | number> = { value: T; label: string };
+function EcommerceSelect<T extends string | number>({ value, options, onChange }: { value: T; options: DropdownOption<T>[]; onChange: (value: T) => void }) {
+  const [open, setOpen] = useState(false);
+  const selected = options.find((option) => option.value === value);
+  return <div className="relative mt-2">
+    <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-sm transition hover:border-sky-300 dark:border-white/10 dark:bg-[#102235]">
+      <span>{selected?.label}</span><IconChevronRight className={`size-4 rotate-90 text-slate-400 transition ${open ? "-rotate-90" : ""}`} />
+    </button>
+    {open && <>
+      <button type="button" aria-label="Close options" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
+      <div role="listbox" className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#102235]">
+        {options.map((option) => <button key={String(option.value)} type="button" role="option" aria-selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${option.value === value ? "bg-sky-50 font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
+          <span>{option.label}</span>{option.value === value && <span className="text-sky-600 dark:text-sky-300">✓</span>}
+        </button>)}
+      </div>
+    </>}
+  </div>;
+}
 
 type ToolKey = "tryon" | "suite" | "aplus" | "replica";
 const toolLabels: Record<ToolKey, { zh: string; en: string; description: string }> = {
@@ -74,7 +94,7 @@ export default function EcommerceStudio() {
             <p className="mt-3 text-xs leading-5 text-slate-400">{isEnglish ? "For best garment fidelity, use clear front, back and detail photos of the same item." : "建议上传同一件服装的正面、背面及细节图，尽量使用清晰、背景简洁的商品照片。"}</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium">{isEnglish ? "Product name (optional)" : "商品名称（选填）"}<input value={productName} onChange={(event) => setProductName(event.target.value)} maxLength={100} placeholder={isEnglish ? "e.g. Women's knit cardigan" : "例如：女士针织开衫"} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/></label>
-              <label className="block text-sm font-medium">{isEnglish ? "Output quantity" : "生成数量"}<select value={outputCount} onChange={(event) => setOutputCount(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none dark:border-white/10 dark:bg-[#0b1b2b]"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
+              <label className="block text-sm font-medium">{isEnglish ? "Output quantity" : "生成数量"}<EcommerceSelect value={outputCount} onChange={setOutputCount} options={[{value:"1",label:"1"},{value:"2",label:"2"},{value:"4",label:"4"},{value:"6",label:"6"}]}/></label>
             </div>
           </div>
 

@@ -39,11 +39,32 @@ export default function CheckinRewardButton({ variant = "desktop", authenticated
   const { t, language } = useLanguage();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function cancelCloseTimer() {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }
+
+  function scheduleClose() {
+    cancelCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      setOpen(false);
+      closeTimerRef.current = null;
+    }, 700);
+  }
+
+  useEffect(() => () => cancelCloseTimer(), []);
 
   useEffect(() => {
     if (!open || variant !== "desktop") return;
     const handlePointerDown = (event: PointerEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) setOpen(false);
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        cancelCloseTimer();
+        setOpen(false);
+      }
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
@@ -98,7 +119,7 @@ export default function CheckinRewardButton({ variant = "desktop", authenticated
     : "inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-500/15 dark:text-amber-300";
 
   return (
-    <div ref={containerRef} className={variant === "mobile" ? "relative xl:hidden" : "relative"} onMouseLeave={variant === "desktop" && open ? () => setOpen(false) : undefined}>
+    <div ref={containerRef} className={variant === "mobile" ? "relative xl:hidden" : "relative"} onMouseEnter={variant === "desktop" ? cancelCloseTimer : undefined} onMouseLeave={variant === "desktop" && open ? scheduleClose : undefined}>
       <button type="button" onClick={toggleOpen} aria-expanded={open} aria-label={tr(language,"签到奖励","Check-in rewards","チェックイン報酬","출석 보상","Récompenses de présence","Check-in-Belohnungen")} className={buttonClass}>
         <span className="relative inline-flex items-center justify-center">
           <IconGift className={variant === "desktop" ? "size-[18px] animate-pulse" : "size-[18px]"} />
@@ -107,7 +128,7 @@ export default function CheckinRewardButton({ variant = "desktop", authenticated
         {variant === "desktop" && <span>{tr(language,"奖励","Rewards","報酬","보상","Récompenses","Belohnungen")}</span>}
       </button>
       {open && variant === "desktop" && (
-        <section className="absolute right-0 top-full z-[120] mt-3 w-[min(88vw,350px)] overflow-hidden rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/15">
+        <section onMouseEnter={cancelCloseTimer} onMouseLeave={scheduleClose} className="absolute right-0 top-full z-[120] mt-3 w-[min(88vw,350px)] overflow-hidden rounded-2xl border border-amber-500/20 bg-background shadow-2xl shadow-black/15">
           <CheckinPanel status={status} rules={rules} loading={loading} message={message} submitting={submitting} authenticated={authenticated} onClaim={claim} />
         </section>
       )}

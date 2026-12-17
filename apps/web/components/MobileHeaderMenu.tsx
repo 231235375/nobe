@@ -26,6 +26,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
   const menuRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [currentPointsBalance, setCurrentPointsBalance] = useState<number | undefined>(pointsBalance);
   const { t, language } = useLanguage();
 
   useEffect(() => {
@@ -36,6 +37,16 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
       .catch(() => { if (active) setItems([]); });
     return () => { active = false; };
   }, [surface, language]);
+
+  useEffect(() => {
+    if (!open || authMode !== "authenticated") return;
+    let active = true;
+    fetch(`/api/account/points?lang=${language}`, { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (active && typeof data?.balance === "number") setCurrentPointsBalance(data.balance); })
+      .catch(() => {});
+    return () => { active = false; };
+  }, [open, authMode, language]);
 
   useEffect(() => {
     if (!open) return;
@@ -87,10 +98,10 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
                 {surface === "app" && isAdmin && <Link href="/admin" onClick={close} className={menuLink + " bg-[#111] text-white hover:bg-[#292929]"}>{t("adminTitle")}</Link>}
               </div>
             )}
-            {surface === "app" && !hidePoints && typeof pointsBalance === "number" && (
+            {authMode === "authenticated" && !hidePoints && typeof currentPointsBalance === "number" && (
               <div className="mt-3 flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-3 py-2.5 text-sm">
                 <span className="font-medium text-muted-foreground">{t("points")}</span>
-                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{pointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t("recharge")}</Link></span>
+                <span className="flex items-center gap-3"><span className="font-semibold tabular-nums text-primary">{currentPointsBalance}</span><Link href="/recharge" onClick={close} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground">{t("recharge")}</Link></span>
               </div>
             )}
             <div className="mt-3 flex items-center justify-between gap-3 border-t pt-3">

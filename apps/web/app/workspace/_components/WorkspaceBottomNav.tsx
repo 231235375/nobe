@@ -47,7 +47,7 @@ export default function WorkspaceBottomNav() {
           <IconVideo size={19}/><span className="leading-none">{language === "zh" ? "图生视频" : "Image to video"}</span>
         </Link>
       )}
-      <Link href="/workspace/ecommerce" onClick={() => setVideoSelected(false)} aria-current={isEcommerce ? "page" : undefined} className={cn(itemClass, isEcommerce ? activeClass : inactiveClass)}>
+      <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn(itemClass, isEcommerce ? activeClass : inactiveClass)}>
         <IconShoppingBag size={19}/><span className="leading-none">{language === "zh" ? "电商创作" : "E-commerce"}</span>
       </Link>
       <Link href="/workspace/history" onClick={() => setVideoSelected(false)} aria-current={isHistory ? "page" : undefined} className={cn(itemClass, isHistory ? activeClass : inactiveClass)}>

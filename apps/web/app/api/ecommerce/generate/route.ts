@@ -128,6 +128,7 @@ export async function POST(request: NextRequest) {
 
   for (const localTaskId of taskIds) {
     const sourcePath = path.join(userDir, localTaskId + "-source" + extensionFor(files[0]!.type));
+    let acceptedProviderTaskId: string | null = null;
     try {
       await writeFile(sourcePath, imageBytes[0]!, { flag: "wx" });
       const body = model === "nano-banana-3"
@@ -145,6 +146,7 @@ export async function POST(request: NextRequest) {
         const message = typeof detail?.error === "string" ? detail.error : detail?.error?.message || detail?.message;
         throw new EcommerceError(message || `GrsAI 提交失败（HTTP ${response.status}）。`, response.status >= 400 && response.status < 500 ? response.status : 502);
       }
+      acceptedProviderTaskId = detail.id;
       const immediateUrls = (detail.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
       const status = (detail.status || "processing").toLowerCase();
       await prisma.ecommerceGenerationTask.create({
@@ -161,10 +163,12 @@ export async function POST(request: NextRequest) {
       await unlink(sourcePath).catch(() => undefined);
       const message = error instanceof Error ? error.message : "提交任务失败。";
       const ambiguousTimeout = error instanceof Error && ["TimeoutError", "AbortError"].includes(error.name);
-      if (ambiguousTimeout) {
-        const warning = "提交超时，暂时无法确认 GrsAI 是否已接收任务。为避免服务商已扣费而 Nobe 再次退款，本次未自动退还积分，请先核对 GrsAI 任务记录。";
+      if (acceptedProviderTaskId || ambiguousTimeout) {
+        const warning = acceptedProviderTaskId
+          ? "GrsAI 已接收任务，但 Nobe 暂时无法保存完整任务状态。为避免重复扣费，本次未自动退款，请检查任务记录。"
+          : "提交超时，暂时无法确认 GrsAI 是否已接收任务。为避免服务商已扣费而 Nobe 再次退款，本次未自动退还积分，请先核对 GrsAI 任务记录。";
         await prisma.ecommerceGenerationTask.create({
-          data: { userId: session.user.id, localTaskId, providerTaskId: "unknown-" + localTaskId, model, tool, status: "unknown", prompt: creativePrompt, originalName: files[0]!.name.slice(0, 255), error: warning, pointsCost: pointsPerImage },
+          data: { userId: session.user.id, localTaskId, providerTaskId: acceptedProviderTaskId || "unknown-" + localTaskId, model, tool, status: "unknown", prompt: creativePrompt, originalName: files[0]!.name.slice(0, 255), error: warning, pointsCost: pointsPerImage },
         }).catch((saveError) => console.error("Unable to persist ambiguous ecommerce task:", saveError));
         tasks.push({ taskId: localTaskId, status: "unknown" });
         errors.push(warning);

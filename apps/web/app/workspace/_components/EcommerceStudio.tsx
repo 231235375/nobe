@@ -65,6 +65,8 @@ export default function EcommerceStudio() {
   const [replicaType, setReplicaType] = useState("main");
   const [replicaFidelity, setReplicaFidelity] = useState("style");
   const [replicaRatio, setReplicaRatio] = useState("reference");
+  const [aplusResolution, setAplusResolution] = useState("1K");
+  const [aplusRatio, setAplusRatio] = useState("1:1");
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [modelChoice, setModelChoice] = useState("female");
   const [selectedScenes, setSelectedScenes] = useState<string[]>(["studio", "street"]);
@@ -108,6 +110,10 @@ export default function EcommerceStudio() {
         form.append("replicaFidelity", replicaFidelity);
         form.append("replicaRatio", replicaRatio);
       } else files.forEach((file) => form.append("images", file));
+      if (activeTool === "aplus") {
+        form.append("aplusResolution", aplusResolution);
+        form.append("aplusRatio", aplusRatio);
+      }
       form.append("model", selectedModel);
       form.append("tool", activeTool);
       form.append("outputCount", outputCount);
@@ -242,6 +248,10 @@ export default function EcommerceStudio() {
                 <label className="block text-sm font-medium">{isEnglish ? "Recreation category" : "复刻类型"}<EcommerceSelect value={replicaType} onChange={setReplicaType} options={[{value:"main",label:isEnglish?"Product hero image":"电商商品主图"},{value:"detail",label:isEnglish?"Product detail page":"商品详情页"},{value:"fashion",label:isEnglish?"Fashion e-commerce image":"服饰电商图"},{value:"poster",label:isEnglish?"Marketing poster":"营销海报"},{value:"social",label:isEnglish?"Social media creative":"社媒图文"},{value:"creative",label:isEnglish?"Creative poster":"创意海报"},{value:"other",label:isEnglish?"Other":"其他"}]}/></label>
                 <label className="block text-sm font-medium">{isEnglish ? "Recreation fidelity" : "复刻程度"}<EcommerceSelect value={replicaFidelity} onChange={setReplicaFidelity} options={[{value:"style",label:isEnglish?"Reference style":"参考风格"},{value:"high",label:isEnglish?"High fidelity":"高度复刻"}]}/></label>
                 <label className="block text-sm font-medium sm:col-span-2">{isEnglish ? "Output aspect ratio" : "输出比例"}<EcommerceSelect value={replicaRatio} onChange={setReplicaRatio} options={[{value:"reference",label:isEnglish?"Follow reference image":"跟随参考图"},{value:"1:1",label:"1:1"},{value:"3:4",label:"3:4"},{value:"4:5",label:"4:5"},{value:"16:9",label:"16:9"},{value:"9:16",label:"9:16"}]}/></label>
+              </div>}
+              {activeTool === "aplus" && <div className="mb-5 grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "图片清晰度"}<EcommerceSelect value={aplusResolution} onChange={setAplusResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Image aspect ratio" : "图片尺寸比例"}<EcommerceSelect value={aplusRatio} onChange={setAplusRatio} options={[{value:"1:1",label:"1:1"},{value:"4:3",label:"4:3"},{value:"3:4",label:"3:4"},{value:"16:9",label:"16:9"}]}/></label>
               </div>}
               <h2 className="text-base font-semibold">{isEnglish ? "Creative direction" : "创作要求"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Describe the target platform, visual style and product highlights." : "描述目标平台、视觉风格、商品卖点或希望参考的画面特点。"}</p><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} maxLength={1500} placeholder={isEnglish ? "Describe your desired image style..." : "例如：突出面料纹理，保持商品颜色准确，画面简洁高级……"} className="mt-4 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/>
             </div>

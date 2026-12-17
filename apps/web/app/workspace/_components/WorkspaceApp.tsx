@@ -535,7 +535,7 @@ export default function App() {
           </Link>}
           <div className="flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] items-center justify-center xl:mt-1 xl:min-w-0 xl:max-w-none xl:block xl:flex-none">
             <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn("mb-1 flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", isEcommerce ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500")}>
-            <IconPhoto size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{tr("AI 电商创作","AI commerce","AIコマース","AI 커머스","Commerce IA","KI-Commerce")}</span>
+            <IconPhoto size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{tr("电商创作","E-commerce","EC制作","이커머스","E-commerce","E-Commerce")}</span>
           </Link>
           <Link href="/workspace/history" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal">
               <IconHistory size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{t("history")}</span>

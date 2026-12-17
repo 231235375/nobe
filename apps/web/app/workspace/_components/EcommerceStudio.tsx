@@ -55,7 +55,7 @@ export default function EcommerceStudio() {
         {(Object.keys(toolLabels) as ToolKey[]).map((key) => (
           <button key={key} type="button" onClick={() => setActiveTool(key)} className={`rounded-xl px-3 py-3 text-left transition ${activeTool === key ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
             <span className="block text-sm font-semibold">{isEnglish ? toolLabels[key].en : toolLabels[key].zh}</span>
-            <span className={`mt-1 block text-[11px] ${activeTool === key ? "text-white/70 dark:text-slate-600" : "text-slate-400"}`}>{key === "tryon" ? (isEnglish ? "Fashion model" : "服装上身展示") : key === "suite" ? (isEnglish ? "Product gallery" : "商品视觉组合") : key === "aplus" ? (isEnglish ? "Detail page" : "详情页素材") : (isEnglish ? "Style reference" : "参考图创作")}</span>
+            <span className={`mt-1 block text-[11px] ${activeTool === key ? "text-white/70 dark:text-slate-600" : "text-slate-400"}`}>{key === "tryon" ? (isEnglish ? "Fashion model" : "服装上身展示") : key === "suite" ? (isEnglish ? "Product gallery" : "商品视觉组合") : key === "aplus" ? (isEnglish ? "Product details" : "详情图创作") : (isEnglish ? "Style reference" : "参考图创作")}</span>
           </button>
         ))}
       </div>

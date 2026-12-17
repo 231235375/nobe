@@ -4,7 +4,7 @@ import axios from "axios";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { IconSparkles, IconCpu, IconVideo, IconHistory } from "@tabler/icons-react";
+import { IconSparkles, IconCpu, IconVideo, IconHistory, IconShoppingBag } from "@tabler/icons-react";
 import { useLanguage } from "@/components/language-provider";
 import { cn } from "@workspace/ui/lib/utils";
 
@@ -29,6 +29,7 @@ export default function WorkspaceBottomNav() {
   const isCutout = pathname === "/workspace/cutout";
   const isVideo = pathname === "/workspace/video";
   const isHistory = pathname === "/workspace/history";
+  const isEcommerce = pathname === "/workspace/ecommerce";
   const itemClass = "flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition";
   const activeClass = "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200";
   const inactiveClass = "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white";
@@ -46,6 +47,9 @@ export default function WorkspaceBottomNav() {
           <IconVideo size={19}/><span className="leading-none">{language === "zh" ? "图生视频" : "Image to video"}</span>
         </Link>
       )}
+      <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn(itemClass, isEcommerce ? activeClass : inactiveClass)}>
+        <IconShoppingBag size={19}/><span className="leading-none">{language === "zh" ? "电商创作" : "E-commerce"}</span>
+      </Link>
       <Link href="/workspace/history" aria-current={isHistory ? "page" : undefined} className={cn(itemClass, isHistory ? activeClass : inactiveClass)}>
         <IconHistory size={19}/><span className="leading-none">{t("history")}</span>
       </Link>

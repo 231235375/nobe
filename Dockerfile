@@ -6,7 +6,7 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
 RUN corepack enable && corepack prepare pnpm@11.28.12 --activate
-RUN pnpm config set registry https://registry.npmmirror.com && pnpm config set store-dir /pnpm/store
+RUN pnpm config set registry https://registry.npmjs.org && pnpm config set store-dir /pnpm/store
 
 # Copy only dependency manifests first so source changes do not invalidate the install layer.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

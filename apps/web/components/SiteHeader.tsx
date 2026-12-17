@@ -18,8 +18,8 @@ export default function SiteHeader() {
   const { t, language } = useLanguage();
 
   return (
-    <header className="sticky top-0 z-[100] w-full border-b border-[#e8e8ea] bg-white/95 px-4 py-2 backdrop-blur-xl sm:px-6 md:px-8 md:py-2.5 shadow-[0_1px_8px_rgba(0,0,0,0.025)]">
-      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-4">
+    <header className="sticky top-0 z-[100] w-full border-b bg-background/85 px-3 py-2 backdrop-blur-md sm:px-6 md:px-10 md:py-3">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3">
         <Link href="/" aria-label={({ zh: "Nobe 首页", en: "Nobe home", ja: "Nobe ホーム", ko: "Nobe 홈", fr: "Accueil Nobe", de: "Nobe-Startseite" })[language]} className="flex shrink-0 items-center gap-2 hover:opacity-90">
           <SiteLogo />
         </Link>

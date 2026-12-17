@@ -99,7 +99,7 @@ export default function App() {
   const [nanoSizePointsCosts, setNanoSizePointsCosts] = useState<Record<"1K" | "2K" | "4K" | "8K", number>>({ "1K": 1, "2K": 1, "4K": 1, "8K": 1 });
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
-  const [videoApiEnabled, setVideoApiEnabled] = useState(false);
+  const [videoApiEnabled, setVideoApiEnabled] = useState<boolean | null>(null);
   const [videoPointsPerSecond, setVideoPointsPerSecond] = useState(1);
   const [briaDisplayName, setBriaDisplayName] = useState("Bria RMBG 3.0");
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
@@ -548,7 +548,7 @@ export default function App() {
             <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
           </button>}
           {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveMobileNav("cutout"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeMobileNav === "cutout" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeMobileNav === "cutout" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
-          {videoApiEnabled && <Link href="/workspace/video" onClick={() => setActiveMobileNav("video")} onMouseEnter={() => { void loadImageToVideoTool(); }} onTouchStart={() => { void loadImageToVideoTool(); }} aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-medium", activeMobileNav === "video" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {videoApiEnabled !== false && <Link href="/workspace/video" onClick={() => setActiveMobileNav("video")} onMouseEnter={() => { void loadImageToVideoTool(); }} onTouchStart={() => { void loadImageToVideoTool(); }} aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-medium", activeMobileNav === "video" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
           </Link>}
           <div className="flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] items-center justify-center xl:mt-auto xl:min-w-0 xl:max-w-none xl:block xl:flex-none xl:border-t xl:border-slate-100 xl:pt-4 xl:dark:border-white/10">
@@ -560,7 +560,7 @@ export default function App() {
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {(activeTool === "video" || pathname === "/workspace/video") ? (
-            <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
+            <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled === true} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
           ) : !activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">

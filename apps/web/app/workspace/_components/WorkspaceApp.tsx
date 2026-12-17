@@ -139,8 +139,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const isVideo = activeTool === "video";
+    const isVideo = pathname === "/workspace" && activeTool === "video";
     const isCutout = pathname === "/workspace/cutout";
+    if (pathname !== "/workspace" && activeTool !== null) setActiveTool(null);
     setActiveWorkspaceView(isCutout);
     setActiveMobileNav(isVideo ? "video" : isCutout ? "cutout" : "home");
   }, [pathname, activeTool]);

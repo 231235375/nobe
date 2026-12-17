@@ -21,6 +21,7 @@ model User {
   processedImages ProcessedImage[]
   nanoProcessingTasks NanoProcessingTask[]
   videoGenerations VideoGenerationTask[]
+  ecommerceGenerations EcommerceGenerationTask[]
   role          String    @default("user")
   banned        Boolean   @default(false)
   banReason     String?
@@ -180,6 +181,10 @@ model SiteSetting {
   grsaiApiKeyEncrypted String?
   minimaxH3ApiKeyEncrypted String?
   videoApiEnabled Boolean @default(false)
+  ecommerceGptEnabled Boolean @default(false)
+  ecommerceGptPointsCost Int @default(5)
+  ecommerceNanoEnabled Boolean @default(false)
+  ecommerceNanoPointsCost Int @default(5)
   videoPointsPerSecond Int @default(1)
   bananaApiKeyEncrypted String?
   nanoProvider String @default("grsai")
@@ -335,4 +340,27 @@ model VideoGenerationTask {
   @@index([userId, createdAt])
   @@index([userId, status])
   @@map("video_generation_task")
+}
+
+
+model EcommerceGenerationTask {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localTaskId    String   @unique
+  providerTaskId String   @unique
+  model          String
+  tool           String
+  status         String   @default("processing")
+  prompt         String   @db.Text
+  originalName   String
+  resultUrlsJson String?
+  error          String?
+  pointsCost     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+  @@map("ecommerce_generation_task")
 }

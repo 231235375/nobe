@@ -169,7 +169,6 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
           <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
             <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-white/10">
               <div>
-                <p className="flex items-center gap-2 text-[10px] font-bold tracking-[.2em] text-sky-600 dark:text-sky-300"><IconVideo size={14}/>{tr("AI 视频创作","AI VIDEO CREATION","AI動画制作","AI 동영상 제작","CRÉATION VIDÉO IA","KI-VIDEOKREATION")}</p>
                 <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</h1>
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{tr("上传一张图片，描述你希望发生的画面变化，生成一段动态视频。","Upload an image, describe the motion you want, and create a video.","画像をアップロードし、動きの内容を説明して動画を生成します。","이미지를 업로드하고 원하는 움직임을 설명해 동영상을 생성하세요.","Importez une image, décrivez le mouvement souhaité et créez une vidéo.","Laden Sie ein Bild hoch, beschreiben Sie die gewünschte Bewegung und erstellen Sie ein Video.")}</p>
               </div>

@@ -11,7 +11,7 @@ import {
   IconArrowNarrowRight,
   IconPhoto,
 } from "@tabler/icons-react";
-import { State } from "@/app/workspace/page";
+import type { State } from "@/app/workspace/_components/WorkspaceApp";
 import { useLanguage } from "@/components/language-provider";
 
 export default function FileSelector({

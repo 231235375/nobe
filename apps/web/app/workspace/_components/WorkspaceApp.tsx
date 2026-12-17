@@ -22,6 +22,7 @@ import CheckinRewardButton from "@/components/CheckinRewardButton";
 import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
 const loadImageToVideoTool = () => import("@/app/workspace/_components/ImageToVideoTool");
+const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
 const ImageToVideoTool = dynamic(() => loadImageToVideoTool(), {
   loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
 });
@@ -64,6 +65,7 @@ export default function App() {
   const router = useRouter();
   const pathname = usePathname();
   const activeTool = pathname === "/workspace/video" ? "video" : pathname === "/workspace/cutout" ? "cutout" : null;
+  const isEcommerce = pathname === "/workspace/ecommerce";
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [state, setState] = useState<State>("idle");
@@ -532,7 +534,10 @@ export default function App() {
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
           </Link>}
           <div className="flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] items-center justify-center xl:mt-1 xl:min-w-0 xl:max-w-none xl:block xl:flex-none">
-            <Link href="/workspace/history" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal">
+            <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn("mb-1 flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", isEcommerce ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500")}>
+            <IconPhoto size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{tr("AI 电商创作","AI commerce","AIコマース","AI 커머스","Commerce IA","KI-Commerce")}</span>
+          </Link>
+          <Link href="/workspace/history" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal">
               <IconHistory size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{t("history")}</span>
             </Link>
           </div>
@@ -541,6 +546,8 @@ export default function App() {
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {(activeTool === "video" || pathname === "/workspace/video") ? (
             <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled === true} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
+          ) : isEcommerce ? (
+            <EcommerceStudio />
           ) : !activeWorkspaceView ? (
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">

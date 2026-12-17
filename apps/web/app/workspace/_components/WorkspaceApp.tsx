@@ -21,6 +21,7 @@ import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
+import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
 const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
 const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
   loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
@@ -518,28 +519,7 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1380px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
-        <aside className="hidden shrink-0 xl:flex xl:sticky xl:sticky xl:inset-x-auto xl:bottom-auto xl:top-[84px] xl:z-40 xl:mt-6 xl:h-auto xl:self-stretch xl:w-[224px] xl:rounded-none xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
-          <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
-          <button type="button" onClick={() => { setActiveTool(null); setActiveMobileNav("home"); setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={!isEcommerce && activeMobileNav === "home" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", !isEcommerce && activeMobileNav === "home" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
-            <IconSparkles size={19}/><span className="leading-none xl:text-sm">{t("workspaceTitle")}</span>
-          </button>
-          <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
-          {briaApiEnabled && <button type="button" onClick={() => { setSelectedEngine("bria"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeWorkspaceView ? "page" : undefined} className={cn("hidden min-w-0 flex-[1_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:flex xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", activeWorkspaceView ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
-            <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
-          </button>}
-          {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveMobileNav("cutout"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeMobileNav === "cutout" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeMobileNav === "cutout" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
-          {videoApiEnabled !== false && <button type="button" onClick={() => { setActiveTool("video"); setActiveMobileNav("video"); setActiveWorkspaceView(false); router.push("/workspace?tool=video"); }} aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", activeMobileNav === "video" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
-            <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
-          </button>}
-          <div className="flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] items-center justify-center xl:mt-1 xl:min-w-0 xl:max-w-none xl:block xl:flex-none">
-            <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn("mb-1 flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", isEcommerce ? "bg-sky-100 text-sky-800 hover:bg-sky-100 hover:text-sky-800 dark:bg-sky-400/20 dark:text-sky-200 dark:hover:bg-sky-400/20 dark:hover:text-sky-200" : "text-slate-500")}>
-            <IconPhoto size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{tr("电商创作","E-commerce","EC制作","이커머스","E-commerce","E-Commerce")}</span>
-          </Link>
-          <Link href="/workspace/history" className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal">
-              <IconHistory size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{t("history")}</span>
-            </Link>
-          </div>
-        </aside>
+        <WorkspaceSidebar currentPath={isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/workspace/video" : "/workspace"} videoEnabled={videoApiEnabled !== false} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {activeTool === "video" ? (

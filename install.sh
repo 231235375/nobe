@@ -45,7 +45,7 @@ mkdir -p data/postgres data/redis data/images
 
 echo "数据库密码、认证密钥和一次性安装令牌已自动生成并保存在服务器本地 .env。"
 echo "正在构建并启动 Nobe..."
-docker compose up -d --build
+docker compose --parallel 1 up -d --build
 
 echo
 echo "Nobe 容器已启动。请使用以下专属链接完成初始化："

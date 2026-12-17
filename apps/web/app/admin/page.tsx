@@ -92,6 +92,12 @@ export default function AdminPage() {
   const [grsaiSource, setGrsaiSource] = useState<"admin" | "environment" | "none">("none");
   const [grsaiBusy, setGrsaiBusy] = useState(false);
   const [grsaiMessage, setGrsaiMessage] = useState("");
+  const [ecommerceGptEnabled, setEcommerceGptEnabled] = useState(false);
+  const [ecommerceGptPointsCost, setEcommerceGptPointsCost] = useState("5");
+  const [ecommerceNanoEnabled, setEcommerceNanoEnabled] = useState(false);
+  const [ecommerceNanoPointsCost, setEcommerceNanoPointsCost] = useState("5");
+  const [ecommerceBusy, setEcommerceBusy] = useState(false);
+  const [ecommerceMessage, setEcommerceMessage] = useState("");
   const [hybridCleanupEnabled, setHybridCleanupEnabled] = useState(false);
   const [hybridCleanupPointsCost, setHybridCleanupPointsCost] = useState("1");
   const [hybridCleanupBusy, setHybridCleanupBusy] = useState(false);
@@ -333,6 +339,13 @@ export default function AdminPage() {
       if (!grsaiResponse.ok) throw new Error(grsaiResult.error || "GrsAI 配置读取失败");
       setGrsaiConfigured(!!grsaiResult.configured);
       setGrsaiSource(grsaiResult.source || "none");
+      const ecommerceResponse = await fetch("/api/admin/ecommerce", { cache: "no-store" });
+      const ecommerceResult = await ecommerceResponse.json();
+      if (!ecommerceResponse.ok) throw new Error(ecommerceResult.error || "电商创作配置读取失败");
+      setEcommerceGptEnabled(ecommerceResult.gptEnabled === true);
+      setEcommerceGptPointsCost(String(ecommerceResult.gptPointsCost ?? 5));
+      setEcommerceNanoEnabled(ecommerceResult.nanoEnabled === true);
+      setEcommerceNanoPointsCost(String(ecommerceResult.nanoPointsCost ?? 5));
       const cleanupResponse = await fetch("/api/admin/hybrid-cleanup", { cache: "no-store" });
       const cleanupResult = await cleanupResponse.json();
       if (!cleanupResponse.ok) throw new Error(cleanupResult.error || "智能精修配置读取失败");
@@ -481,6 +494,30 @@ export default function AdminPage() {
       setGrsaiMessage(result.configured ? "后台密钥已清除，当前将回退使用服务器环境变量。" : "GrsAI API Key 已清除，Nano Banana 3 暂未配置密钥。");
     } catch (error) { showErrorDialog(error instanceof Error ? error.message : "清除失败，请重试。"); }
     finally { setGrsaiBusy(false); }
+  }
+
+  async function saveEcommerceSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setEcommerceBusy(true); setEcommerceMessage("");
+    try {
+      const response = await fetch("/api/admin/ecommerce", {
+        method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          gptEnabled: ecommerceGptEnabled,
+          gptPointsCost: Number(ecommerceGptPointsCost),
+          nanoEnabled: ecommerceNanoEnabled,
+          nanoPointsCost: Number(ecommerceNanoPointsCost),
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "电商创作配置保存失败");
+      setEcommerceGptEnabled(result.gptEnabled === true);
+      setEcommerceGptPointsCost(String(result.gptPointsCost ?? 5));
+      setEcommerceNanoEnabled(result.nanoEnabled === true);
+      setEcommerceNanoPointsCost(String(result.nanoPointsCost ?? 5));
+      setEcommerceMessage("电商创作模型配置已保存。");
+    } catch (error) { showErrorDialog(error instanceof Error ? error.message : "电商创作配置保存失败"); }
+    finally { setEcommerceBusy(false); }
   }
 
   async function saveHybridCleanupSettings(event: FormEvent<HTMLFormElement>) {
@@ -1178,6 +1215,36 @@ export default function AdminPage() {
               </div>
             </form>
             {grsaiMessage && <p role="status" className="mt-4 text-sm">{grsaiMessage}</p>}
+          </div>
+          <div className={panel}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="font-semibold">AI 电商创作模型配置</h2>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">复用上方已加密保存的 GrsAI API Key。分别控制 GPT Image 2.6 与 Nano Banana 3 是否开放，并独立设置每次生成的 Nobe 积分消耗。生成数量大于 1 时按实际提交次数累计扣分，失败任务自动退款。</p>
+              </div>
+              <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${grsaiConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{grsaiConfigured ? "GrsAI 已配置" : "请先配置 GrsAI Key"}</span>
+            </div>
+            <form onSubmit={saveEcommerceSettings} className="mt-5 grid max-w-2xl gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="rounded-xl border p-4">
+                  <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={ecommerceNanoEnabled} onChange={e=>setEcommerceNanoEnabled(e.target.checked)} className="size-4"/>启用 Nano Banana 3</label>
+                  <label className="mt-3 block text-sm">每次生成消耗积分
+                    <input type="number" min="0" max="10000" step="1" required value={ecommerceNanoPointsCost} onChange={e=>setEcommerceNanoPointsCost(e.target.value)} className={field}/>
+                  </label>
+                </div>
+                <div className="rounded-xl border p-4">
+                  <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={ecommerceGptEnabled} onChange={e=>setEcommerceGptEnabled(e.target.checked)} className="size-4"/>启用 GPT Image 2.6</label>
+                  <label className="mt-3 block text-sm">每次生成消耗积分
+                    <input type="number" min="0" max="10000" step="1" required value={ecommerceGptPointsCost} onChange={e=>setEcommerceGptPointsCost(e.target.value)} className={field}/>
+                  </label>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">每个输出数量会独立提交一次 GrsAI 生成任务；单个任务失败会自动退还该任务积分。积分是 Nobe 自定义积分，不等于 GrsAI 账户额度。启用前请确保上方 GrsAI API Key 有效。</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="submit" disabled={ecommerceBusy || ((ecommerceGptEnabled || ecommerceNanoEnabled) && !grsaiConfigured)} className="rounded-lg bg-[#111] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#292929] disabled:opacity-50">{ecommerceBusy ? "保存中…" : "保存电商创作设置"}</button>
+                {ecommerceMessage && <p role="status" className="text-sm">{ecommerceMessage}</p>}
+              </div>
+            </form>
           </div>
           <div className={panel}>
             <div className="flex flex-wrap items-start justify-between gap-3">

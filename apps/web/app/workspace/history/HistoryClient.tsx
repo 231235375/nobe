@@ -17,7 +17,7 @@ import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
 import HistoryCard from "@/app/workspace/_components/HistoryCard";
-import { IconArrowLeft, IconCpu, IconHistory, IconLoader, IconSparkles, IconTrash, IconVideo } from "@tabler/icons-react";
+import { IconArrowLeft, IconCpu, IconHistory, IconLoader, IconSparkles, IconTrash, IconVideo, IconPhoto } from "@tabler/icons-react";
 
 type HistoryItem = {
   id: string;
@@ -138,6 +138,7 @@ export default function WorkspaceHistoryPage() {
           <p className="mb-2 mt-5 px-3 text-[10px] font-bold tracking-[.18em] text-slate-400">{t("aiTools")}</p>
           {(briaApiEnabled || nanoApiEnabled) && <Link href="/workspace/cutout" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconCpu size={19}/><span>{language === "zh" ? "智能抠图" : "Smart cutout"}</span></Link>}
           {videoApiEnabled && <Link href="/workspace/video" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconVideo size={19}/><span>{language === "zh" ? "图生视频" : "Image to video"}</span></Link>}
+          <Link href="/workspace/ecommerce" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconPhoto size={19}/><span>{language === "zh" ? "电商创作" : "E-commerce"}</span></Link>
           <Link href="/workspace/history" aria-current="page" className="mb-1 flex w-full items-center gap-3 rounded-xl bg-sky-100 px-2.5 py-3 text-sm font-semibold text-sky-800 dark:bg-sky-400/20 dark:text-sky-200"><IconHistory size={19}/><span>{t("history")}</span></Link>
         </aside>
         <main className="min-w-0 min-h-[calc(100vh-64px)] flex-1 px-4 pb-28 pt-7 sm:px-7 xl:px-10">

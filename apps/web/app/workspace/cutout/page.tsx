@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import WorkspaceApp from "../_components/WorkspaceApp";
 
-export default function CutoutRoute() {
-  redirect("/workspace?tool=cutout");
+export default function CutoutPage() {
+  return <WorkspaceApp />;
 }

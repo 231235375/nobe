@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import WorkspaceApp from "../_components/WorkspaceApp";
 
-export default function VideoRoute() {
-  redirect("/workspace?tool=video");
+export default function VideoPage() {
+  return <WorkspaceApp />;
 }

@@ -1,0 +1,113 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useLanguage } from "@/components/language-provider";
+
+type ToolKey = "tryon" | "suite" | "aplus" | "replica";
+const toolLabels: Record<ToolKey, { zh: string; en: string; description: string }> = {
+  tryon: { zh: "服饰穿戴", en: "Virtual try-on", description: "上传服装参考图，选择模特与拍摄场景，生成电商模特上身图。" },
+  suite: { zh: "电商套图", en: "E-commerce set", description: "围绕同一商品制作主图、场景图、细节图与卖点展示图。" },
+  aplus: { zh: "A+ 详情图", en: "A+ content images", description: "根据商品资料和卖点，生成风格统一的详情页视觉素材。" },
+  replica: { zh: "爆款图复刻", en: "Reference image recreation", description: "参考优秀商品图的构图与视觉风格，为自己的商品生成新素材。" },
+};
+
+const scenes = [
+  { id: "studio", zh: "简约棚拍", en: "Studio", detail: "干净背景 · 柔和光线" },
+  { id: "street", zh: "都市街头", en: "Urban street", detail: "自然街景 · 生活方式" },
+  { id: "cafe", zh: "街角咖啡", en: "Cafe", detail: "温暖氛围 · 日常穿搭" },
+  { id: "home", zh: "温馨居家", en: "At home", detail: "自然窗光 · 居家场景" },
+  { id: "outdoor", zh: "户外自然", en: "Outdoors", detail: "自然环境 · 轻松姿态" },
+  { id: "minimal", zh: "高级极简", en: "Minimal", detail: "克制构图 · 品牌质感" },
+];
+
+export default function EcommerceStudio() {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+  const [activeTool, setActiveTool] = useState<ToolKey>("tryon");
+  const [garments, setGarments] = useState<File[]>([]);
+  const [modelFile, setModelFile] = useState<File | null>(null);
+  const [modelChoice, setModelChoice] = useState("female");
+  const [selectedScenes, setSelectedScenes] = useState<string[]>(["studio", "street"]);
+  const [productName, setProductName] = useState("");
+  const [prompt, setPrompt] = useState("");
+  const [outputCount, setOutputCount] = useState("2");
+  const [notice, setNotice] = useState(false);
+  const previews = useMemo(() => garments.map((file) => ({ file, url: URL.createObjectURL(file) })), [garments]);
+
+  const addGarments = (files: FileList | null) => {
+    if (!files) return;
+    const next = Array.from(files).filter((file) => file.type.startsWith("image/")).slice(0, Math.max(0, 6 - garments.length));
+    setGarments((current) => [...current, ...next].slice(0, 6));
+  };
+  const toggleScene = (id: string) => setSelectedScenes((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+
+  return (
+    <section className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+      <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-300">NOBE CREATIVE STUDIO</div>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{isEnglish ? "AI commerce studio" : "AI 电商创作"}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{isEnglish ? "Create fashion and product visuals for your store in one workspace." : "为电商商品快速制作模特穿戴图、商品套图与详情页视觉素材。"}</p>
+        </div>
+        <span className="inline-flex w-fit items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300">● {isEnglish ? "Provider setup required" : "生成服务待配置"}</span>
+      </div>
+
+      <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:grid-cols-4">
+        {(Object.keys(toolLabels) as ToolKey[]).map((key) => (
+          <button key={key} type="button" onClick={() => setActiveTool(key)} className={`rounded-xl px-3 py-3 text-left transition ${activeTool === key ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
+            <span className="block text-sm font-semibold">{isEnglish ? toolLabels[key].en : toolLabels[key].zh}</span>
+            <span className={`mt-1 block text-[11px] ${activeTool === key ? "text-white/70 dark:text-slate-600" : "text-slate-400"}`}>{key === "tryon" ? (isEnglish ? "Fashion model" : "服装上身展示") : key === "suite" ? (isEnglish ? "Product gallery" : "商品视觉组合") : key === "aplus" ? (isEnglish ? "Detail page" : "详情页素材") : (isEnglish ? "Style reference" : "参考图创作")}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div><h2 className="text-base font-semibold">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Prepare source images and creative requirements." : toolLabels[activeTool].description}</p></div>
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-500 dark:bg-white/5 dark:text-slate-400">01 / 03</span>
+            </div>
+            <label className="mb-2 block text-sm font-medium">{activeTool === "tryon" ? (isEnglish ? "Garment reference images" : "服装参考图片") : (isEnglish ? "Product images" : "商品图片")} <span className="text-xs font-normal text-slate-400">{activeTool === "tryon" ? (isEnglish ? "Up to 6 images" : "最多 6 张") : (isEnglish ? "Upload product photos" : "上传商品素材")}</span></label>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {previews.map(({ file, url }, index) => <div key={file.name + index} className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"><img src={url} alt={file.name} className="h-full w-full object-cover"/><button type="button" onClick={() => setGarments((current) => current.filter((_, i) => i !== index))} className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-xs text-white">×</button></div>)}
+              {garments.length < 6 && <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-sky-400 hover:bg-sky-50/60 dark:border-white/15 dark:bg-white/[.03] dark:hover:bg-sky-400/5"><span className="mb-2 grid size-10 place-items-center rounded-full bg-white text-xl text-slate-500 shadow-sm dark:bg-white/10 dark:text-slate-300">＋</span><span className="text-xs font-medium text-slate-600 dark:text-slate-300">{isEnglish ? "Add images" : "添加图片"}</span><span className="mt-1 text-[10px] text-slate-400">{garments.length}/6</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => { addGarments(event.target.files); event.currentTarget.value = ""; }}/></label>}
+            </div>
+            <p className="mt-3 text-xs leading-5 text-slate-400">{isEnglish ? "For best garment fidelity, use clear front, back and detail photos of the same item." : "建议上传同一件服装的正面、背面及细节图，尽量使用清晰、背景简洁的商品照片。"}</p>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-medium">{isEnglish ? "Product name (optional)" : "商品名称（选填）"}<input value={productName} onChange={(event) => setProductName(event.target.value)} maxLength={100} placeholder={isEnglish ? "e.g. Women's knit cardigan" : "例如：女士针织开衫"} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/></label>
+              <label className="block text-sm font-medium">{isEnglish ? "Output quantity" : "生成数量"}<select value={outputCount} onChange={(event) => setOutputCount(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none dark:border-white/10 dark:bg-[#0b1b2b]"><option value="1">1</option><option value="2">2</option><option value="4">4</option><option value="6">6</option></select></label>
+            </div>
+          </div>
+
+          {activeTool === "tryon" ? <>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
+              <h2 className="text-base font-semibold">{isEnglish ? "Choose a model" : "选择参考模特"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Use a preset model profile or upload your own model photo." : "选择预设模特形象，或上传自己的模特照片。"}</p>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {[{id:"female",label:"女性模特",en:"Female model"},{id:"male",label:"男性模特",en:"Male model"},{id:"custom",label:"自定义模特",en:"Custom model"}].map((item) => <button key={item.id} type="button" onClick={() => setModelChoice(item.id)} className={`rounded-xl border p-3 text-left transition ${modelChoice === item.id ? "border-sky-500 bg-sky-50 ring-1 ring-sky-500/20 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}><span className="mb-3 grid aspect-[5/3] place-items-center rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 text-3xl dark:from-white/10 dark:to-white/5">{item.id === "female" ? "👩" : item.id === "male" ? "👨" : "＋"}</span><span className="text-sm font-medium">{isEnglish ? item.en : item.label}</span></button>)}
+              </div>
+              {modelChoice === "custom" && <label className="mt-4 flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-slate-300 p-4 text-sm dark:border-white/15"><span>{modelFile?.name || (isEnglish ? "Upload a model photo" : "上传模特照片")}</span><span className="text-sky-600">＋</span><input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => setModelFile(event.target.files?.[0] || null)}/></label>}
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
+              <div><h2 className="text-base font-semibold">{isEnglish ? "Choose scenes" : "选择拍摄场景"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Select multiple scenes for a consistent product campaign." : "支持多选场景，为同一件商品生成不同环境的展示图。"}</p></div>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{scenes.map((scene) => <button key={scene.id} type="button" onClick={() => toggleScene(scene.id)} className={`rounded-xl border p-3 text-left transition ${selectedScenes.includes(scene.id) ? "border-sky-500 bg-sky-50 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}><span className="flex items-center justify-between text-sm font-medium">{isEnglish ? scene.en : scene.zh}<span className={`grid size-4 place-items-center rounded border text-[10px] ${selectedScenes.includes(scene.id) ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 dark:border-white/20"}`}>{selectedScenes.includes(scene.id) ? "✓" : ""}</span></span><span className="mt-1 block text-[11px] text-slate-400">{scene.detail}</span></button>)}</div>
+            </div>
+          </> : <>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6"><h2 className="text-base font-semibold">{isEnglish ? "Creative direction" : "创作要求"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Describe the target platform, visual style and product highlights." : "描述目标平台、视觉风格、商品卖点或希望参考的画面特点。"}</p><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} maxLength={1500} placeholder={isEnglish ? "Describe your desired image style..." : "例如：突出面料纹理，保持商品颜色准确，画面简洁高级……"} className="mt-4 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/></div>
+          </>}
+        </div>
+
+        <aside className="space-y-4 xl:sticky xl:top-24">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235]">
+            <h2 className="text-sm font-semibold">{isEnglish ? "Generation summary" : "生成任务概览"}</h2>
+            <div className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Tool" : "创作类型"}</span><span className="font-medium">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Source images" : "参考图片"}</span><span className="font-medium tabular-nums">{garments.length}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Output quantity" : "生成数量"}</span><span className="font-medium tabular-nums">{outputCount}</span></div>{activeTool === "tryon" && <div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Selected scenes" : "已选场景"}</span><span className="font-medium tabular-nums">{selectedScenes.length}</span></div>}</div>
+            <div className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-white/[.04] dark:text-slate-400">{isEnglish ? "The generation provider and billing rules have not been configured by the administrator yet. No points will be charged on this preview page." : "当前为功能预览阶段，生成服务及积分规则尚未由管理员配置。本页面不会扣除积分，也不会提交虚假生成任务。"}</div>
+            <button type="button" disabled className="mt-4 w-full cursor-not-allowed rounded-xl bg-slate-300 px-4 py-3 text-sm font-semibold text-white dark:bg-white/10 dark:text-slate-500">{isEnglish ? "Generation unavailable" : "生成服务暂未开放"}</button>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#102235]"><h3 className="text-sm font-semibold">{isEnglish ? "Image quality tips" : "图片准备建议"}</h3><ul className="mt-3 space-y-2 text-xs leading-5 text-slate-500 dark:text-slate-400"><li>• {isEnglish ? "Use sharp, well-lit product photos." : "尽量使用清晰、光线均匀的商品照片。"}</li><li>• {isEnglish ? "Show the full garment without cropping." : "尽量完整展示服装，不要裁掉袖口、下摆等部位。"}</li><li>• {isEnglish ? "Include details such as fabric, buttons and patterns." : "补充面料、纽扣、印花等细节参考图。"}</li></ul></div>
+        </aside>
+      </div>
+      {notice && <div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">生成服务尚未配置。</div>}
+    </section>
+  );
+}

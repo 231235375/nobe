@@ -1,5 +1,11 @@
-import Auth from "@/components/Auth";
+import type { Metadata } from "next";
+import { getPageMetadata } from "@/lib/page-metadata";
+import PageClient from "./PageClient";
 
-export default function Signup() {
-  return <Auth type="signup" />;
+export async function generateMetadata(): Promise<Metadata> {
+  return getPageMetadata("注册");
+}
+
+export default function Page() {
+  return <PageClient />;
 }

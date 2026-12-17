@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 
-type WorkspaceSeoKey = "workspace" | "cutout" | "video" | "history";
+type WorkspaceSeoKey = "workspace" | "cutout" | "video" | "history" | "ecommerce";
 
 const pageSeo: Record<WorkspaceSeoKey, { title: string; description: string; keywords: string[] }> = {
   workspace: {
@@ -18,6 +18,11 @@ const pageSeo: Record<WorkspaceSeoKey, { title: string; description: string; key
     title: "图生视频",
     description: "使用 Nobe 图生视频工具，将图片转换为动态视频，探索 AI 视频生成与图像创作。",
     keywords: ["AI 图生视频", "图片生成视频", "AI 视频生成", "图片转视频", "图像动画"],
+  },
+  ecommerce: {
+    title: "电商创作",
+    description: "Nobe AI 电商创作工作台，制作服饰穿戴图、电商套图、商品详情图与爆款参考图。",
+    keywords: ["AI 电商创作", "服饰穿戴", "电商套图", "商品详情图", "商品图片生成", "爆款图复刻"],
   },
   history: {
     title: "处理历史",

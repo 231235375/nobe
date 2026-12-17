@@ -277,7 +277,6 @@ export default function EcommerceStudio() {
                     <div className="relative aspect-[4/5] overflow-hidden bg-slate-100 dark:bg-white/5"><img src={item.image} alt={isEnglish ? item.en : item.name} className="h-full w-full object-cover" loading="lazy"/>{selectedPresetId === item.id && <span className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-[10px] text-white">已选择</span>}</div>
                     <span className="block p-3"><span className="block text-xs font-semibold">{isEnglish ? item.en : item.name}</span><span className="mt-1 block text-[10px] text-slate-400">{item.heightLabel} · {item.body === "slim" ? "偏瘦" : item.body === "plus" ? "微胖" : item.body === "curvy" ? "丰满" : item.body === "athletic" ? "健壮" : "标准"}</span></span>
                   </button>)}
-                  {!visiblePresets.length && <p className="col-span-full rounded-xl bg-slate-50 p-5 text-center text-xs text-slate-500 dark:bg-white/5">{isEnglish ? "No matching models." : "没有符合条件的模特，请调整筛选条件。"}</p>}
                 </div>
               </> : <div className="mt-4">
                 <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center dark:border-white/15 dark:bg-white/[.03]">

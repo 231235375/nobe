@@ -33,7 +33,7 @@ async function refundPoints(userId: string, localTaskId: string, amount: number,
   });
 }
 
-function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0, aplusResolution = "1K", aplusRatio = "1:1", replicaResolution = "1K") {
+function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0, aplusResolution = "1K", aplusRatio = "1:1", replicaResolution = "1K", suiteType = "complete", suiteResolution = "1K", suiteRatio = "1:1") {
   const product = productName ? `商品名称：${productName}。` : "";
   const custom = prompt ? `用户补充要求：${prompt}。` : "";
   if (tool === "tryon") {
@@ -41,7 +41,11 @@ function buildPrompt(tool: string, prompt: string, productName: string, modelCho
     const sceneText = scenes.length ? scenes.join("、") : "高级简约摄影棚";
     return `你是一位资深电商视觉摄影师。请根据上传的服装参考图片，制作真实、高品质的电商模特穿戴展示图。模特：${model}；拍摄场景：${sceneText}。${product}准确还原服装的版型、颜色、面料纹理、印花、纽扣和细节，不得擅自改变商品设计。自然人体比例、真实布料褶皱、专业商业摄影布光，画面干净高级，商品清晰突出。不要添加水印或无关文字。${custom}`;
   }
-  if (tool === "suite") return `制作一张专业电商商品套图素材。围绕上传商品，突出真实外观、材质、功能卖点与使用场景，构图清晰、光线专业、视觉高级，适合电商商品主图和场景展示。保持商品外观、颜色、结构与参考图一致，不添加虚构品牌标识或水印。${product}${custom}`;
+  if (tool === "suite") {
+    const setTypes: Record<string, string> = { complete: "完整商品套图，覆盖商品主图、场景展示、局部细节和核心卖点", hero: "商品主图套图，突出商品主体、干净背景和清晰识别", scene: "场景展示套图，呈现商品在真实生活环境中的使用方式", detail: "细节卖点套图，突出材质纹理、结构细节和核心功能卖点" };
+    const sceneText = scenes.length ? scenes.join("、") : "高级简约商业摄影";
+    return `制作一组风格统一的专业电商商品套图。套图类型：${setTypes[suiteType] || setTypes.complete}。输出清晰度为 ${suiteResolution}，画面比例为 ${suiteRatio}。视觉方向：${sceneText}。每张图片应采用不同且互补的镜头、构图或信息重点，形成可连续浏览的商品图片组，而不是重复同一画面。上传的商品原图是唯一商品主体来源，必须保持商品外观、颜色、材质、纹理、结构、图案和细节一致，不得擅自改款或添加不存在的配件。画面具有真实商业摄影质感，背景与光线服务于商品展示，不添加虚构品牌标识、水印或乱码文字。${product}${custom}`;
+  }
   if (tool === "aplus") return `制作一张高品质电商商品详情页视觉图。输出清晰度为 ${aplusResolution}，画面比例为 ${aplusRatio}。以清晰的信息层级展示商品核心卖点、材质细节、使用价值和场景氛围，采用统一的商业视觉风格，排版整洁易读，避免乱码文字。商品外观必须忠实于上传的商品原图，不得添加参考图或虚构商品。${product}${custom}`;
   const categories: Record<string, string> = { main: "电商商品主图", detail: "商品详情页视觉", fashion: "服饰电商展示图", poster: "营销海报", social: "社交媒体图文", creative: "创意海报", other: "商业电商视觉" };
   const fidelity = replicaFidelity === "high" ? "尽可能高度还原参考图的构图结构、主体位置、镜头视角、留白、光线方向、色彩关系和视觉层级，但必须将画面中的商品替换为商品原图中的商品。" : "借鉴参考图的整体视觉风格、构图思路、光影氛围和色彩搭配，进行有辨识度的原创设计，不需要逐项照搬布局。";
@@ -73,6 +77,12 @@ export async function POST(request: NextRequest) {
   const files = isReplica ? [...productFiles, ...referenceFiles] : form.getAll("images").filter((item): item is File => item instanceof File);
   if (isReplica && (productFiles.length < 1 || productFiles.length > 3 || referenceFiles.length < 1 || referenceFiles.length > 5)) return NextResponse.json({ error: "爆款图复刻需要 1–3 张商品原图和 1–5 张参考图。" }, { status: 400 });
   if (!isReplica && (files.length < 1 || files.length > 6)) return NextResponse.json({ error: "请上传 1–6 张参考图片。" }, { status: 400 });
+  const suiteResolution = String(form.get("suiteResolution") || "1K");
+  const suiteRatio = String(form.get("suiteRatio") || "1:1");
+  const suiteType = String(form.get("suiteType") || "complete");
+  if (tool === "suite" && !["1K", "2K"].includes(suiteResolution)) return NextResponse.json({ error: "套图清晰度选项无效。" }, { status: 400 });
+  if (tool === "suite" && !["1:1", "4:3", "3:4", "16:9"].includes(suiteRatio)) return NextResponse.json({ error: "套图比例选项无效。" }, { status: 400 });
+  if (tool === "suite" && !["complete", "hero", "scene", "detail"].includes(suiteType)) return NextResponse.json({ error: "套图类型无效。" }, { status: 400 });
   const aplusResolution = String(form.get("aplusResolution") || "1K");
   const aplusRatio = String(form.get("aplusRatio") || "1:1");
   if (tool === "aplus" && !["1K", "2K"].includes(aplusResolution)) return NextResponse.json({ error: "图片清晰度选项无效。" }, { status: 400 });
@@ -136,7 +146,7 @@ export async function POST(request: NextRequest) {
   }
 
   const imageData = imageBytes.map((bytes, index) => dataUrl(files[index]!, bytes));
-  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length, aplusResolution, aplusRatio, replicaResolution);
+  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length, aplusResolution, aplusRatio, replicaResolution, suiteType, suiteResolution, suiteRatio);
   const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
   await mkdir(userDir, { recursive: true });
   const tasks: { taskId: string; status: string }[] = [];
@@ -156,8 +166,8 @@ export async function POST(request: NextRequest) {
         "2K": { "1:1": "2048x2048", "3:4": "1536x2048", "4:5": "1638x2048", "16:9": "2048x1152", "9:16": "1152x2048" },
       };
       const body = model === "nano-banana-3"
-        ? { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "aplus" ? aplusRatio : isReplica && replicaRatio !== "reference" ? replicaRatio : "1:1", imageSize: tool === "aplus" ? aplusResolution : isReplica ? replicaResolution : "1K", replyType: "json" }
-        : { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "aplus" ? aplusGptDimensions[aplusResolution]![aplusRatio]! : isReplica ? replicaGptDimensions[replicaResolution]![replicaRatio === "reference" ? "1:1" : replicaRatio]! : "1024x1024", quality: "auto", replyType: "json" };
+        ? { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "aplus" ? aplusRatio : tool === "suite" ? suiteRatio : isReplica && replicaRatio !== "reference" ? replicaRatio : "1:1", imageSize: tool === "aplus" ? aplusResolution : tool === "suite" ? suiteResolution : isReplica ? replicaResolution : "1K", replyType: "json" }
+        : { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "aplus" ? aplusGptDimensions[aplusResolution]![aplusRatio]! : tool === "suite" ? aplusGptDimensions[suiteResolution]![suiteRatio]! : isReplica ? replicaGptDimensions[replicaResolution]![replicaRatio === "reference" ? "1:1" : replicaRatio]! : "1024x1024", quality: "auto", replyType: "json" };
       const response = await fetch("https://grsaiapi.com/v1/api/generate", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },

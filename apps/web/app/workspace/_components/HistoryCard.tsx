@@ -9,7 +9,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { cn } from "@workspace/ui/lib/utils";
-import type { HistoryItem } from "@/app/workspace/page";
+import type { HistoryItem } from "@/app/workspace/_components/WorkspaceApp";
 import { useLanguage } from "@/components/language-provider";
 import ImageEditor from "@/components/ImageEditor";
 import RetentionNotice from "@/components/RetentionNotice";

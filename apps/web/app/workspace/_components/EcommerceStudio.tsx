@@ -115,7 +115,7 @@ export default function EcommerceStudio() {
           </>}
         </div>
 
-        <aside className="space-y-4">
+        <aside className="space-y-4 xl:sticky xl:top-24 self-start">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235]">
             <h2 className="text-sm font-semibold">{isEnglish ? "Generation summary" : "生成任务概览"}</h2>
             <div className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Tool" : "创作类型"}</span><span className="font-medium">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Source images" : "参考图片"}</span><span className="font-medium tabular-nums">{garments.length}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Output quantity" : "生成数量"}</span><span className="font-medium tabular-nums">{outputCount}</span></div>{activeTool === "tryon" && <div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Selected scenes" : "已选场景"}</span><span className="font-medium tabular-nums">{selectedScenes.length}</span></div>}</div>

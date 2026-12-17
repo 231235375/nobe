@@ -16,6 +16,7 @@ import SiteLogo from "@/components/SiteLogo";
 import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
+import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
 import HistoryCard from "@/app/workspace/_components/HistoryCard";
 import { IconArrowLeft, IconCpu, IconHistory, IconLoader, IconSparkles, IconTrash, IconVideo, IconPhoto } from "@tabler/icons-react";
 
@@ -132,15 +133,7 @@ export default function WorkspaceHistoryPage() {
       </header>
 
       <div className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-[1380px]">
-        <aside className="sticky top-[84px] hidden h-[calc(100vh-84px)] w-[224px] shrink-0 flex-col items-stretch justify-start border-r border-slate-200/70 px-3 py-5 dark:border-white/10 xl:flex">
-          <p className="mb-2 px-3 text-[10px] font-bold tracking-[.18em] text-slate-400">{t("workspaceLabel")}</p>
-          <Link href="/workspace" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-normal text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconSparkles size={19}/><span>{t("workspaceTitle")}</span></Link>
-          <p className="mb-2 mt-5 px-3 text-[10px] font-bold tracking-[.18em] text-slate-400">{t("aiTools")}</p>
-          {(briaApiEnabled || nanoApiEnabled) && <Link href="/workspace/cutout" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconCpu size={19}/><span>{language === "zh" ? "智能抠图" : "Smart cutout"}</span></Link>}
-          {videoApiEnabled && <Link href="/workspace?tool=video" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconVideo size={19}/><span>{language === "zh" ? "图生视频" : "Image to video"}</span></Link>}
-          <Link href="/workspace/ecommerce" className="mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-semibold text-slate-500 transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"><IconPhoto size={19}/><span>{language === "zh" ? "电商创作" : "E-commerce"}</span></Link>
-          <Link href="/workspace/history" aria-current="page" className="mb-1 flex w-full items-center gap-3 rounded-xl bg-sky-100 px-2.5 py-3 text-sm font-normal text-sky-800 dark:bg-sky-400/20 dark:text-sky-200"><IconHistory size={19}/><span>{t("history")}</span></Link>
-        </aside>
+        <WorkspaceSidebar currentPath="/workspace/history" videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
         <main className="min-w-0 min-h-[calc(100vh-64px)] flex-1 px-4 pb-28 pt-7 sm:px-7 xl:px-10">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">

@@ -63,16 +63,13 @@ export type HistoryItem = {
 export default function App() {
   const router = useRouter();
   const pathname = usePathname();
-  const [activeTool, setActiveTool] = useState<"video" | null>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tool") === "video" ? "video" : null);
+  const [activeTool, setActiveTool] = useState<"video" | null>(null);
   const isEcommerce = pathname === "/workspace/ecommerce";
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [state, setState] = useState<State>("idle");
   const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
-  const [activeMobileNav, setActiveMobileNav] = useState<"home" | "cutout" | "video">(() => {
-    if (typeof window === "undefined") return "home";
-    return new URLSearchParams(window.location.search).get("tool") === "video" || window.location.pathname === "/workspace/video" ? "video" : window.location.pathname === "/workspace/cutout" ? "cutout" : "home";
-  });
+  const [activeMobileNav, setActiveMobileNav] = useState<"home" | "cutout" | "video">("home");
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
   const isProcessing = state === "processing";
   const [processingState, setProcessingState] = useState<
@@ -136,6 +133,7 @@ export default function App() {
 
   useEffect(() => {
     const syncVideoView = () => setActiveTool(new URLSearchParams(window.location.search).get("tool") === "video" ? "video" : null);
+    syncVideoView();
     window.addEventListener("popstate", syncVideoView);
     return () => window.removeEventListener("popstate", syncVideoView);
   }, []);

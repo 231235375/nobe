@@ -68,6 +68,9 @@ export default function EcommerceStudio() {
   const [replicaResolution, setReplicaResolution] = useState("1K");
   const [aplusResolution, setAplusResolution] = useState("1K");
   const [aplusRatio, setAplusRatio] = useState("1:1");
+  const [suiteResolution, setSuiteResolution] = useState("1K");
+  const [suiteRatio, setSuiteRatio] = useState("1:1");
+  const [suiteType, setSuiteType] = useState("complete");
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [modelChoice, setModelChoice] = useState("female");
   const [selectedScenes, setSelectedScenes] = useState<string[]>(["studio", "street"]);
@@ -115,6 +118,11 @@ export default function EcommerceStudio() {
       if (activeTool === "aplus") {
         form.append("aplusResolution", aplusResolution);
         form.append("aplusRatio", aplusRatio);
+      }
+      if (activeTool === "suite") {
+        form.append("suiteResolution", suiteResolution);
+        form.append("suiteRatio", suiteRatio);
+        form.append("suiteType", suiteType);
       }
       form.append("model", selectedModel);
       form.append("tool", activeTool);
@@ -251,6 +259,16 @@ export default function EcommerceStudio() {
                 <label className="block text-sm font-medium">{isEnglish ? "Recreation fidelity" : "复刻程度"}<EcommerceSelect value={replicaFidelity} onChange={setReplicaFidelity} options={[{value:"style",label:isEnglish?"Reference style":"参考风格"},{value:"high",label:isEnglish?"High fidelity":"高度复刻"}]}/></label>
                 <label className="block text-sm font-medium">{isEnglish ? "Output aspect ratio" : "输出比例"}<EcommerceSelect value={replicaRatio} onChange={setReplicaRatio} options={[{value:"reference",label:isEnglish?"Follow reference image":"跟随参考图"},{value:"1:1",label:"1:1"},{value:"3:4",label:"3:4"},{value:"4:5",label:"4:5"},{value:"16:9",label:"16:9"},{value:"9:16",label:"9:16"}]}/></label>
                 <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "图片清晰度"}<EcommerceSelect value={replicaResolution} onChange={setReplicaResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>
+              </div>}
+              {activeTool === "suite" && <div className="mb-5 grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium">{isEnglish ? "Set type" : "套图类型"}<EcommerceSelect value={suiteType} onChange={setSuiteType} options={[{value:"complete",label:isEnglish?"Complete product set":"完整商品套图"},{value:"hero",label:isEnglish?"Hero image set":"商品主图套图"},{value:"scene",label:isEnglish?"Lifestyle scene set":"场景展示套图"},{value:"detail",label:isEnglish?"Detail and feature set":"细节卖点套图"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "图片清晰度"}<EcommerceSelect value={suiteResolution} onChange={setSuiteResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Image aspect ratio" : "图片比例"}<EcommerceSelect value={suiteRatio} onChange={setSuiteRatio} options={[{value:"1:1",label:"1:1"},{value:"4:3",label:"4:3"},{value:"3:4",label:"3:4"},{value:"16:9",label:"16:9"}]}/></label>
+              </div>}
+              {activeTool === "suite" && <div className="mb-5">
+                <h3 className="text-sm font-semibold">{isEnglish ? "Visual direction" : "套图场景风格"}</h3>
+                <p className="mt-1 text-xs text-slate-500">{isEnglish ? "Select a visual direction for a consistent product set." : "选择整套图片的视觉方向，生成结果会围绕同一商品保持风格统一。"}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{scenes.map((scene) => <button key={scene.id} type="button" onClick={() => toggleScene(scene.id)} className={`rounded-xl border p-3 text-left transition ${selectedScenes.includes(scene.id) ? "border-sky-500 bg-sky-50 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}><span className="flex items-center justify-between text-sm font-medium">{isEnglish ? scene.en : scene.zh}<span className={`grid size-4 place-items-center rounded border text-[10px] ${selectedScenes.includes(scene.id) ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 dark:border-white/20"}`}>{selectedScenes.includes(scene.id) ? "✓" : ""}</span></span><span className="mt-1 block text-[11px] text-slate-400">{scene.detail}</span></button>)}</div>
               </div>}
               {activeTool === "aplus" && <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "图片清晰度"}<EcommerceSelect value={aplusResolution} onChange={setAplusResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>

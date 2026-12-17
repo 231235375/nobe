@@ -40,7 +40,7 @@ export default function WorkspaceHistoryPage() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
-  const [videoApiEnabled, setVideoApiEnabled] = useState<boolean | null>(null);
+  const [videoApiEnabled, setVideoApiEnabled] = useState(false);
   const [showOriginalMap, setShowOriginalMap] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -133,7 +133,7 @@ export default function WorkspaceHistoryPage() {
       </header>
 
       <div className="mx-auto flex min-h-[calc(100vh-64px)] w-full max-w-[1380px]">
-        <WorkspaceSidebar currentPath="/workspace/history" videoEnabled={videoApiEnabled !== false} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
+        <WorkspaceSidebar currentPath="/workspace/history" videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
         <main className="min-w-0 min-h-[calc(100vh-64px)] flex-1 px-4 pb-28 pt-7 sm:px-7 xl:px-10">
         <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">

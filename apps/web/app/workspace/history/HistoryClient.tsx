@@ -18,7 +18,7 @@ import CheckinRewardButton from "@/components/CheckinRewardButton";
 import Footer from "@/components/Footer";
 import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
 import HistoryCard from "@/app/workspace/_components/HistoryCard";
-import { IconArrowLeft, IconCpu, IconHistory, IconLoader, IconSparkles, IconTrash, IconVideo, IconPhoto } from "@tabler/icons-react";
+import { IconArrowLeft, IconHistory, IconLoader, IconTrash } from "@tabler/icons-react";
 
 type HistoryItem = {
   id: string;

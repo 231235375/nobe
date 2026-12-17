@@ -33,11 +33,11 @@ async function refundPoints(userId: string, localTaskId: string, amount: number,
   });
 }
 
-function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0, aplusResolution = "1K", aplusRatio = "1:1", replicaResolution = "1K", suiteType = "complete", suiteResolution = "1K", suiteRatio = "1:1") {
+function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0, aplusResolution = "1K", aplusRatio = "1:1", replicaResolution = "1K", suiteType = "complete", suiteResolution = "1K", suiteRatio = "1:1", modelProfile = "") {
   const product = productName ? `商品名称：${productName}。` : "";
   const custom = prompt ? `用户补充要求：${prompt}。` : "";
   if (tool === "tryon") {
-    const model = modelChoice === "male" ? "成年男性模特" : modelChoice === "custom" ? "严格参考上传的模特照片" : "成年女性模特";
+    const model = modelChoice === "custom" ? "严格参考单独上传的真人模特照片，保持人物身份与外观" : modelProfile ? `严格参考预设真人模特照片（${modelProfile}）` : "参考上传的真人模特照片";
     const sceneText = scenes.length ? scenes.join("、") : "高级简约摄影棚";
     return `你是一位资深电商视觉摄影师。请根据上传的服装参考图片，制作真实、高品质的电商模特穿戴展示图。模特：${model}；拍摄场景：${sceneText}。${product}准确还原服装的版型、颜色、面料纹理、印花、纽扣和细节，不得擅自改变商品设计。自然人体比例、真实布料褶皱、专业商业摄影布光，画面干净高级，商品清晰突出。不要添加水印或无关文字。${custom}`;
   }
@@ -64,7 +64,9 @@ export async function POST(request: NextRequest) {
   const outputCount = Number(form.get("outputCount") || 1);
   const promptText = String(form.get("prompt") || "").trim();
   const productName = String(form.get("productName") || "").trim().slice(0, 100);
-  const modelChoice = String(form.get("modelChoice") || "female");
+  const modelChoice = String(form.get("modelChoice") || "preset");
+  const modelProfile = String(form.get("presetModelName") || form.get("presetModelProfile") || "").slice(0, 160);
+  const modelPhoto = form.get("modelPhoto") instanceof File ? form.get("modelPhoto") as File : null;
   const scenes = String(form.get("scenes") || "").split(",").filter(Boolean).slice(0, 6);
   if (!["gpt-image-2.6", "nano-banana-3"].includes(model)) return NextResponse.json({ error: "请选择有效的生成模型。" }, { status: 400 });
   if (!["tryon", "suite", "aplus", "replica"].includes(tool)) return NextResponse.json({ error: "请选择有效的创作类型。" }, { status: 400 });
@@ -75,6 +77,8 @@ export async function POST(request: NextRequest) {
   const productFiles = isReplica ? form.getAll("productImages").filter((item): item is File => item instanceof File) : [];
   const referenceFiles = isReplica ? form.getAll("referenceImages").filter((item): item is File => item instanceof File) : [];
   const files = isReplica ? [...productFiles, ...referenceFiles] : form.getAll("images").filter((item): item is File => item instanceof File);
+  if (tool === "tryon" && modelChoice === "custom" && !modelPhoto) return NextResponse.json({ error: "请上传真人模特照片。" }, { status: 400 });
+  if (tool === "tryon" && modelPhoto && (!allowedTypes.has(modelPhoto.type) || modelPhoto.size <= 0 || modelPhoto.size > 20 * 1024 * 1024)) return NextResponse.json({ error: "模特照片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。" }, { status: 415 });
   if (isReplica && (productFiles.length < 1 || productFiles.length > 3 || referenceFiles.length < 1 || referenceFiles.length > 5)) return NextResponse.json({ error: "爆款图复刻需要 1–3 张商品原图和 1–5 张参考图。" }, { status: 400 });
   if (!isReplica && (files.length < 1 || files.length > 6)) return NextResponse.json({ error: "请上传 1–6 张参考图片。" }, { status: 400 });
   const suiteResolution = String(form.get("suiteResolution") || "1K");
@@ -98,6 +102,7 @@ export async function POST(request: NextRequest) {
   if (files.some((file) => !allowedTypes.has(file.type) || file.size <= 0 || file.size > 20 * 1024 * 1024)) return NextResponse.json({ error: "每张图片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。" }, { status: 415 });
   if (files.reduce((total, file) => total + file.size, 0) > 50 * 1024 * 1024) return NextResponse.json({ error: "所有上传图片总大小不能超过 50MB。" }, { status: 413 });
   const imageBytes = await Promise.all(files.map(async (file) => Buffer.from(await file.arrayBuffer())));
+  const modelPhotoBytes = modelPhoto ? Buffer.from(await modelPhoto.arrayBuffer()) : null;
   for (let index = 0; index < files.length; index++) {
     const file = files[index]!;
     const bytes = imageBytes[index]!;
@@ -146,7 +151,8 @@ export async function POST(request: NextRequest) {
   }
 
   const imageData = imageBytes.map((bytes, index) => dataUrl(files[index]!, bytes));
-  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length, aplusResolution, aplusRatio, replicaResolution, suiteType, suiteResolution, suiteRatio);
+  if (modelPhoto && modelPhotoBytes) imageData.push(dataUrl(modelPhoto, modelPhotoBytes));
+  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length, aplusResolution, aplusRatio, replicaResolution, suiteType, suiteResolution, suiteRatio, modelProfile);
   const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
   await mkdir(userDir, { recursive: true });
   const tasks: { taskId: string; status: string }[] = [];

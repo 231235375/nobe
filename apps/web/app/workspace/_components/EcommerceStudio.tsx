@@ -65,6 +65,7 @@ export default function EcommerceStudio() {
   const [replicaType, setReplicaType] = useState("main");
   const [replicaFidelity, setReplicaFidelity] = useState("style");
   const [replicaRatio, setReplicaRatio] = useState("reference");
+  const [replicaResolution, setReplicaResolution] = useState("1K");
   const [aplusResolution, setAplusResolution] = useState("1K");
   const [aplusRatio, setAplusRatio] = useState("1:1");
   const [modelFile, setModelFile] = useState<File | null>(null);
@@ -109,6 +110,7 @@ export default function EcommerceStudio() {
         form.append("replicaType", replicaType);
         form.append("replicaFidelity", replicaFidelity);
         form.append("replicaRatio", replicaRatio);
+        form.append("replicaResolution", replicaResolution);
       } else files.forEach((file) => form.append("images", file));
       if (activeTool === "aplus") {
         form.append("aplusResolution", aplusResolution);
@@ -247,7 +249,8 @@ export default function EcommerceStudio() {
               {activeTool === "replica" && <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium">{isEnglish ? "Recreation category" : "复刻类型"}<EcommerceSelect value={replicaType} onChange={setReplicaType} options={[{value:"main",label:isEnglish?"Product hero image":"电商商品主图"},{value:"detail",label:isEnglish?"Product detail page":"商品详情页"},{value:"fashion",label:isEnglish?"Fashion e-commerce image":"服饰电商图"},{value:"poster",label:isEnglish?"Marketing poster":"营销海报"},{value:"social",label:isEnglish?"Social media creative":"社媒图文"},{value:"creative",label:isEnglish?"Creative poster":"创意海报"},{value:"other",label:isEnglish?"Other":"其他"}]}/></label>
                 <label className="block text-sm font-medium">{isEnglish ? "Recreation fidelity" : "复刻程度"}<EcommerceSelect value={replicaFidelity} onChange={setReplicaFidelity} options={[{value:"style",label:isEnglish?"Reference style":"参考风格"},{value:"high",label:isEnglish?"High fidelity":"高度复刻"}]}/></label>
-                <label className="block text-sm font-medium sm:col-span-2">{isEnglish ? "Output aspect ratio" : "输出比例"}<EcommerceSelect value={replicaRatio} onChange={setReplicaRatio} options={[{value:"reference",label:isEnglish?"Follow reference image":"跟随参考图"},{value:"1:1",label:"1:1"},{value:"3:4",label:"3:4"},{value:"4:5",label:"4:5"},{value:"16:9",label:"16:9"},{value:"9:16",label:"9:16"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Output aspect ratio" : "输出比例"}<EcommerceSelect value={replicaRatio} onChange={setReplicaRatio} options={[{value:"reference",label:isEnglish?"Follow reference image":"跟随参考图"},{value:"1:1",label:"1:1"},{value:"3:4",label:"3:4"},{value:"4:5",label:"4:5"},{value:"16:9",label:"16:9"},{value:"9:16",label:"9:16"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "图片清晰度"}<EcommerceSelect value={replicaResolution} onChange={setReplicaResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>
               </div>}
               {activeTool === "aplus" && <div className="mb-5 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "图片清晰度"}<EcommerceSelect value={aplusResolution} onChange={setAplusResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>

@@ -7,7 +7,7 @@ type ToolKey = "tryon" | "suite" | "aplus" | "replica";
 const toolLabels: Record<ToolKey, { zh: string; en: string; description: string }> = {
   tryon: { zh: "服饰穿戴", en: "Virtual try-on", description: "上传服装参考图，选择模特与拍摄场景，生成电商模特上身图。" },
   suite: { zh: "电商套图", en: "E-commerce set", description: "围绕同一商品制作主图、场景图、细节图与卖点展示图。" },
-  aplus: { zh: "A+ 详情图", en: "A+ content images", description: "根据商品资料和卖点，生成风格统一的详情页视觉素材。" },
+  aplus: { zh: "详情图", en: "Product detail images", description: "根据商品资料和卖点，生成风格统一的商品详情页视觉素材。" },
   replica: { zh: "爆款图复刻", en: "Reference image recreation", description: "参考优秀商品图的构图与视觉风格，为自己的商品生成新素材。" },
 };
 

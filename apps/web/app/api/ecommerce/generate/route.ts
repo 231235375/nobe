@@ -187,7 +187,6 @@ export async function GET(request: NextRequest) {
       if (status === "succeeded" && urls.length) {
         const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
         const imageId = task.localTaskId;
-        const sourcePath = path.join(userDir, imageId + "-source" + ".jpg");
         const sourceCandidates = await import("node:fs/promises").then(({ readdir }) => readdir(userDir));
         const sourceName = sourceCandidates.find((name) => name.startsWith(imageId + "-source."));
         if (!sourceName) throw new Error("原始参考图片暂时无法读取。");

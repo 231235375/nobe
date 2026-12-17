@@ -31,7 +31,6 @@ export default function EcommerceStudio() {
   const [productName, setProductName] = useState("");
   const [prompt, setPrompt] = useState("");
   const [outputCount, setOutputCount] = useState("2");
-  const [notice, setNotice] = useState(false);
   const previews = useMemo(() => garments.map((file) => ({ file, url: URL.createObjectURL(file) })), [garments]);
 
   const addGarments = (files: FileList | null) => {
@@ -107,7 +106,6 @@ export default function EcommerceStudio() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#102235]"><h3 className="text-sm font-semibold">{isEnglish ? "Image quality tips" : "图片准备建议"}</h3><ul className="mt-3 space-y-2 text-xs leading-5 text-slate-500 dark:text-slate-400"><li>• {isEnglish ? "Use sharp, well-lit product photos." : "尽量使用清晰、光线均匀的商品照片。"}</li><li>• {isEnglish ? "Show the full garment without cropping." : "尽量完整展示服装，不要裁掉袖口、下摆等部位。"}</li><li>• {isEnglish ? "Include details such as fabric, buttons and patterns." : "补充面料、纽扣、印花等细节参考图。"}</li></ul></div>
         </aside>
       </div>
-      {notice && <div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">生成服务尚未配置。</div>}
     </section>
   );
 }

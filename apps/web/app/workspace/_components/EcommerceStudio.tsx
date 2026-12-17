@@ -60,6 +60,11 @@ export default function EcommerceStudio() {
   const isEnglish = language === "en";
   const [activeTool, setActiveTool] = useState<ToolKey>("tryon");
   const [garments, setGarments] = useState<File[]>([]);
+  const [replicaProducts, setReplicaProducts] = useState<File[]>([]);
+  const [replicaReferences, setReplicaReferences] = useState<File[]>([]);
+  const [replicaType, setReplicaType] = useState("main");
+  const [replicaFidelity, setReplicaFidelity] = useState("style");
+  const [replicaRatio, setReplicaRatio] = useState("reference");
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [modelChoice, setModelChoice] = useState("female");
   const [selectedScenes, setSelectedScenes] = useState<string[]>(["studio", "street"]);
@@ -88,13 +93,21 @@ export default function EcommerceStudio() {
   const generateImages = async () => {
     if (generating) return;
     if (!selectedModelEnabled) { setGenerationMessage(isEnglish ? "This model is not enabled yet." : "所选模型暂未开放，请联系管理员。"); return; }
-    if (!garments.length) { setGenerationMessage(isEnglish ? "Please upload at least one product or garment image." : "请先上传至少一张商品或服装图片。"); return; }
+    if (activeTool === "replica") {
+      if (!replicaProducts.length || !replicaReferences.length) { setGenerationMessage(isEnglish ? "Upload at least one product image and one reference image." : "请分别上传至少一张商品原图和爆款参考图。"); return; }
+    } else if (!garments.length) { setGenerationMessage(isEnglish ? "Please upload at least one product or garment image." : "请先上传至少一张商品或服装图片。"); return; }
     if (activeTool === "tryon" && modelChoice === "custom" && !modelFile) { setGenerationMessage(isEnglish ? "Please upload your custom model photo." : "请先上传自定义模特照片。"); return; }
-    const files = [...garments, ...(activeTool === "tryon" && modelChoice === "custom" && modelFile ? [modelFile] : [])].slice(0, 6);
+    const files = activeTool === "replica" ? [...replicaProducts, ...replicaReferences] : [...garments, ...(activeTool === "tryon" && modelChoice === "custom" && modelFile ? [modelFile] : [])].slice(0, 6);
     setGenerating(true); setGenerationMessage(isEnglish ? "Submitting generation tasks…" : "正在提交生成任务…"); setGenerationErrors([]); setOutputs([]);
     try {
       const form = new FormData();
-      files.forEach((file) => form.append("images", file));
+      if (activeTool === "replica") {
+        replicaProducts.forEach((file) => form.append("productImages", file));
+        replicaReferences.forEach((file) => form.append("referenceImages", file));
+        form.append("replicaType", replicaType);
+        form.append("replicaFidelity", replicaFidelity);
+        form.append("replicaRatio", replicaRatio);
+      } else files.forEach((file) => form.append("images", file));
       form.append("model", selectedModel);
       form.append("tool", activeTool);
       form.append("outputCount", outputCount);
@@ -143,6 +156,11 @@ export default function EcommerceStudio() {
     const next = Array.from(files).filter((file) => file.type.startsWith("image/")).slice(0, Math.max(0, 6 - garments.length));
     setGarments((current) => [...current, ...next].slice(0, 6));
   };
+  const addReplicaFiles = (files: FileList | null, kind: "product" | "reference") => {
+    if (!files) return;
+    if (kind === "product") setReplicaProducts((current) => [...current, ...Array.from(files).filter((file) => file.type.startsWith("image/")).slice(0, Math.max(0, 3-current.length))].slice(0,3));
+    else setReplicaReferences((current) => [...current, ...Array.from(files).filter((file) => file.type.startsWith("image/")).slice(0, Math.max(0, 5-current.length))].slice(0,5));
+  };
   const toggleScene = (id: string) => setSelectedScenes((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
 
   return (
@@ -187,13 +205,20 @@ export default function EcommerceStudio() {
               <div><h2 className="text-base font-semibold">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Prepare source images and creative requirements." : toolLabels[activeTool].description}</p></div>
               
             </div>
-            <label className="mb-2 block text-sm font-medium">{activeTool === "tryon" ? (isEnglish ? "Garment reference images" : "服装参考图片") : (isEnglish ? "Product images" : "商品图片")} <span className="text-xs font-normal text-slate-400">{activeTool === "tryon" ? (isEnglish ? "Up to 6 images" : "最多 6 张") : (isEnglish ? "Upload product photos" : "上传商品素材")}</span></label>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {previews.map(({ file, url }, index) => <div key={file.name + index} className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"><img src={url} alt={file.name} className="h-full w-full object-cover"/><button type="button" onClick={() => setGarments((current) => current.filter((_, i) => i !== index))} className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-xs text-white">×</button></div>)}
-              {garments.length < 6 && <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center transition hover:border-sky-400 hover:bg-sky-50/60 dark:border-white/15 dark:bg-white/[.03] dark:hover:bg-sky-400/5"><span className="mb-2 grid size-10 place-items-center rounded-full bg-white text-xl text-slate-500 shadow-sm dark:bg-white/10 dark:text-slate-300">＋</span><span className="text-xs font-medium text-slate-600 dark:text-slate-300">{isEnglish ? "Add images" : "添加图片"}</span><span className="mt-1 text-[10px] text-slate-400">{garments.length}/6</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => { addGarments(event.target.files); event.currentTarget.value = ""; }}/></label>}
-            </div>
-            <p className="mt-3 text-xs leading-5 text-slate-400">{isEnglish ? "For best garment fidelity, use clear front, back and detail photos of the same item." : "建议上传同一件服装的正面、背面及细节图，尽量使用清晰、背景简洁的商品照片。"}</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {activeTool === "replica" ? <div className="grid gap-5 lg:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
+                <div className="mb-3"><h3 className="text-sm font-semibold">{isEnglish ? "Your product images" : "商品原图"} <span className="text-xs font-normal text-slate-400">{replicaProducts.length}/3</span></h3><p className="mt-1 text-xs text-slate-500">{isEnglish ? "The product to appear in the final image. Up to 3." : "上传最终画面中需要展示的商品，最多 3 张。"}</p></div>
+                <div className="grid grid-cols-3 gap-2">{replicaProducts.map((file,index)=><div key={file.name+index} className="relative aspect-square overflow-hidden rounded-lg"><img src={URL.createObjectURL(file)} alt={file.name} className="h-full w-full object-cover"/><button type="button" onClick={()=>setReplicaProducts((items)=>items.filter((_,i)=>i!==index))} className="absolute right-1 top-1 rounded-full bg-black/70 px-2 py-1 text-xs text-white">×</button></div>)}{replicaProducts.length<3&&<label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 dark:border-white/15 dark:bg-white/[.03]"><span className="text-2xl text-slate-400">＋</span><span className="text-xs text-slate-500">{isEnglish?"Add":"添加图片"}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event)=>{addReplicaFiles(event.target.files,"product");event.currentTarget.value="";}}/></label>}</div>
+              </div>
+              <div className="rounded-xl border border-slate-200 p-4 dark:border-white/10">
+                <div className="mb-3"><h3 className="text-sm font-semibold">{isEnglish ? "Winning reference images" : "爆款参考图"} <span className="text-xs font-normal text-slate-400">{replicaReferences.length}/5</span></h3><p className="mt-1 text-xs text-slate-500">{isEnglish ? "For layout, lighting, colors and style. Up to 5." : "用于借鉴构图、光影、配色和视觉风格，最多 5 张。"}</p></div>
+                <div className="grid grid-cols-3 gap-2">{replicaReferences.map((file,index)=><div key={file.name+index} className="relative aspect-square overflow-hidden rounded-lg"><img src={URL.createObjectURL(file)} alt={file.name} className="h-full w-full object-cover"/><button type="button" onClick={()=>setReplicaReferences((items)=>items.filter((_,i)=>i!==index))} className="absolute right-1 top-1 rounded-full bg-black/70 px-2 py-1 text-xs text-white">×</button></div>)}{replicaReferences.length<5&&<label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 dark:border-white/15 dark:bg-white/[.03]"><span className="text-2xl text-slate-400">＋</span><span className="text-xs text-slate-500">{isEnglish?"Add":"添加图片"}</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event)=>{addReplicaFiles(event.target.files,"reference");event.currentTarget.value="";}}/></label>}</div>
+              </div>
+            </div> : <>
+              <label className="mb-2 block text-sm font-medium">{activeTool === "tryon" ? (isEnglish ? "Garment reference images" : "服装参考图片") : (isEnglish ? "Product images" : "商品图片")} <span className="text-xs font-normal text-slate-400">{activeTool === "tryon" ? (isEnglish ? "Up to 6 images" : "最多 6 张") : (isEnglish ? "Upload product photos" : "上传商品素材")}</span></label>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{previews.map(({ file, url }, index) => <div key={file.name + index} className="group relative aspect-[4/5] overflow-hidden rounded-xl border border-slate-200 dark:border-white/10"><img src={url} alt={file.name} className="h-full w-full object-cover"/><button type="button" onClick={() => setGarments((current) => current.filter((_, i) => i !== index))} className="absolute right-2 top-2 rounded-full bg-black/65 px-2 py-1 text-xs text-white">×</button></div>)}{garments.length < 6 && <label className="flex aspect-[4/5] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center dark:border-white/15 dark:bg-white/[.03]"><span className="mb-2 grid size-10 place-items-center rounded-full bg-white text-xl text-slate-500 shadow-sm dark:bg-white/10 dark:text-slate-300">＋</span><span className="text-xs font-medium text-slate-600 dark:text-slate-300">{isEnglish ? "Add images" : "添加图片"}</span><span className="mt-1 text-[10px] text-slate-400">{garments.length}/6</span><input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => { addGarments(event.target.files); event.currentTarget.value = ""; }}/></label>}</div>
+              <p className="mt-3 text-xs leading-5 text-slate-400">{isEnglish ? "For best garment fidelity, use clear front, back and detail photos of the same item." : "建议上传同一件商品的正面、背面及细节图，尽量使用清晰、背景简洁的商品照片。"}</p>
+            </>}            <div className="mt-5 grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium">{isEnglish ? "Product name (optional)" : "商品名称（选填）"}<input value={productName} onChange={(event) => setProductName(event.target.value)} maxLength={100} placeholder={isEnglish ? "e.g. Women's knit cardigan" : "例如：女士针织开衫"} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/></label>
               <label className="block text-sm font-medium">{isEnglish ? "Output quantity" : "生成数量"}<EcommerceSelect value={outputCount} onChange={setOutputCount} options={[{value:"1",label:"1"},{value:"2",label:"2"},{value:"4",label:"4"},{value:"6",label:"6"}]}/></label>
             </div>
@@ -212,14 +237,21 @@ export default function EcommerceStudio() {
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{scenes.map((scene) => <button key={scene.id} type="button" onClick={() => toggleScene(scene.id)} className={`rounded-xl border p-3 text-left transition ${selectedScenes.includes(scene.id) ? "border-sky-500 bg-sky-50 dark:bg-sky-400/10" : "border-slate-200 hover:border-slate-300 dark:border-white/10"}`}><span className="flex items-center justify-between text-sm font-medium">{isEnglish ? scene.en : scene.zh}<span className={`grid size-4 place-items-center rounded border text-[10px] ${selectedScenes.includes(scene.id) ? "border-sky-600 bg-sky-600 text-white" : "border-slate-300 dark:border-white/20"}`}>{selectedScenes.includes(scene.id) ? "✓" : ""}</span></span><span className="mt-1 block text-[11px] text-slate-400">{scene.detail}</span></button>)}</div>
             </div>
           </> : <>
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6"><h2 className="text-base font-semibold">{isEnglish ? "Creative direction" : "创作要求"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Describe the target platform, visual style and product highlights." : "描述目标平台、视觉风格、商品卖点或希望参考的画面特点。"}</p><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} maxLength={1500} placeholder={isEnglish ? "Describe your desired image style..." : "例如：突出面料纹理，保持商品颜色准确，画面简洁高级……"} className="mt-4 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/></div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
+              {activeTool === "replica" && <div className="mb-5 grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium">{isEnglish ? "Recreation category" : "复刻类型"}<EcommerceSelect value={replicaType} onChange={setReplicaType} options={[{value:"main",label:isEnglish?"Product hero image":"电商商品主图"},{value:"detail",label:isEnglish?"Product detail page":"商品详情页"},{value:"fashion",label:isEnglish?"Fashion e-commerce image":"服饰电商图"},{value:"poster",label:isEnglish?"Marketing poster":"营销海报"},{value:"social",label:isEnglish?"Social media creative":"社媒图文"},{value:"creative",label:isEnglish?"Creative poster":"创意海报"},{value:"other",label:isEnglish?"Other":"其他"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Recreation fidelity" : "复刻程度"}<EcommerceSelect value={replicaFidelity} onChange={setReplicaFidelity} options={[{value:"style",label:isEnglish?"Reference style":"参考风格"},{value:"high",label:isEnglish?"High fidelity":"高度复刻"}]}/></label>
+                <label className="block text-sm font-medium sm:col-span-2">{isEnglish ? "Output aspect ratio" : "输出比例"}<EcommerceSelect value={replicaRatio} onChange={setReplicaRatio} options={[{value:"reference",label:isEnglish?"Follow reference image":"跟随参考图"},{value:"1:1",label:"1:1"},{value:"3:4",label:"3:4"},{value:"4:5",label:"4:5"},{value:"16:9",label:"16:9"},{value:"9:16",label:"9:16"}]}/></label>
+              </div>}
+              <h2 className="text-base font-semibold">{isEnglish ? "Creative direction" : "创作要求"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Describe the target platform, visual style and product highlights." : "描述目标平台、视觉风格、商品卖点或希望参考的画面特点。"}</p><textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} rows={5} maxLength={1500} placeholder={isEnglish ? "Describe your desired image style..." : "例如：突出面料纹理，保持商品颜色准确，画面简洁高级……"} className="mt-4 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-sky-400 dark:border-white/10 dark:bg-[#0b1b2b]"/>
+            </div>
           </>}
         </div>
 
         <aside className="space-y-4 xl:sticky xl:top-24 self-start">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235]">
             <h2 className="text-sm font-semibold">{isEnglish ? "Generation summary" : "生成任务概览"}</h2>
-            <div className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Tool" : "创作类型"}</span><span className="font-medium">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Source images" : "参考图片"}</span><span className="font-medium tabular-nums">{garments.length}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Output quantity" : "生成数量"}</span><span className="font-medium tabular-nums">{outputCount}</span></div>{activeTool === "tryon" && <div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Selected scenes" : "已选场景"}</span><span className="font-medium tabular-nums">{selectedScenes.length}</span></div>}</div>
+            <div className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Tool" : "创作类型"}</span><span className="font-medium">{isEnglish ? toolLabels[activeTool].en : toolLabels[activeTool].zh}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Source images" : "参考图片"}</span><span className="font-medium tabular-nums">{activeTool === "replica" ? replicaProducts.length + replicaReferences.length : garments.length}</span></div><div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Output quantity" : "生成数量"}</span><span className="font-medium tabular-nums">{outputCount}</span></div>{activeTool === "tryon" && <div className="flex justify-between gap-3"><span className="text-slate-500">{isEnglish ? "Selected scenes" : "已选场景"}</span><span className="font-medium tabular-nums">{selectedScenes.length}</span></div>}</div>
             <div className="mt-5 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500 dark:bg-white/[.04] dark:text-slate-400">{isEnglish ? `Selected model: ${selectedModel}. Cost: ${selectedModelCost} points per output. Total cost is based on the selected quantity.` : `当前模型：${selectedModel === "nano-banana-3" ? "Nano Banana 3" : "GPT Image 2.6"}。每张消耗 ${selectedModelCost} 积分，按生成数量累计扣除。`}</div>
             <button type="button" onClick={generateImages} disabled={!selectedModelEnabled || generating || !serviceConfig.loaded} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:bg-slate-300 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 dark:disabled:bg-white/10 dark:disabled:text-slate-500">{generating ? (isEnglish ? "Generating…" : "正在生成…") : (isEnglish ? "Generate images" : "确认并开始生成")}</button>
             {generationMessage && <p role="status" className="mt-3 text-xs leading-5 text-slate-500 dark:text-slate-400">{generationMessage}</p>}

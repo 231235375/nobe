@@ -146,26 +146,6 @@ export default function App() {
     setActiveMobileNav(isVideo ? "video" : isCutout ? "cutout" : "home");
   }, [pathname]);
 
-  useEffect(() => {
-    let active = true;
-    const isVideoPage = pathname === "/workspace/video";
-    const isCutoutPage = pathname === "/workspace/cutout";
-    const pageTitle = isVideoPage
-      ? tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")
-      : isCutoutPage
-        ? tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")
-        : tr("工作台","Workspace","ワークスペース","작업 공간","Espace de travail","Arbeitsbereich");
-    fetch(`/api/site-settings?lang=${language}`, { cache: "no-store" })
-      .then((response) => response.ok ? response.json() : { siteName: "Nobe" })
-      .then((settings: { siteName?: string }) => {
-        if (active) document.title = `${pageTitle} - ${settings.siteName?.trim() || "Nobe"}`;
-      })
-      .catch(() => {
-        if (active) document.title = `${pageTitle} - Nobe`;
-      });
-    return () => { active = false; };
-  }, [language, pathname]);
-
   const fetchPoints = async () => {
     try {
       const res = await axios.get(`/api/account/points?lang=${language}`);

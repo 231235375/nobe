@@ -12,6 +12,7 @@ export default function WorkspaceBottomNav() {
   const pathname = usePathname();
   const { t, language } = useLanguage();
   const [videoApiEnabled, setVideoApiEnabled] = useState<boolean | null>(null);
+  const [videoSelected, setVideoSelected] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -27,7 +28,7 @@ export default function WorkspaceBottomNav() {
 
   const isHome = pathname === "/workspace";
   const isCutout = pathname === "/workspace/cutout";
-  const isVideo = pathname === "/workspace/video";
+  const isVideo = pathname === "/workspace/video" || videoSelected;
   const isHistory = pathname === "/workspace/history";
   const isEcommerce = pathname === "/workspace/ecommerce";
   const itemClass = "flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition";
@@ -43,7 +44,7 @@ export default function WorkspaceBottomNav() {
         <IconCpu size={19}/><span className="leading-none">{language === "zh" ? "智能抠图" : "Smart cutout"}</span>
       </Link>
       {videoApiEnabled !== false && (
-        <Link href="/workspace/video" aria-current={isVideo ? "page" : undefined} className={cn(itemClass, isVideo ? activeClass : inactiveClass)}>
+        <Link href="/workspace?tool=video" onClick={() => setVideoSelected(true)} aria-current={isVideo ? "page" : undefined} className={cn(itemClass, isVideo ? activeClass : inactiveClass)}>
           <IconVideo size={19}/><span className="leading-none">{language === "zh" ? "图生视频" : "Image to video"}</span>
         </Link>
       )}

@@ -21,9 +21,8 @@ import SiteLogo from "@/components/SiteLogo";
 import CheckinRewardButton from "@/components/CheckinRewardButton";
 import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
-const loadImageToVideoTool = () => import("@/app/workspace/_components/ImageToVideoTool");
 const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
-const ImageToVideoTool = dynamic(() => loadImageToVideoTool(), {
+const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
   loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
 });
 import { useLanguage } from "@/components/language-provider";
@@ -64,7 +63,7 @@ export type HistoryItem = {
 export default function App() {
   const router = useRouter();
   const pathname = usePathname();
-  const activeTool = pathname === "/workspace/video" ? "video" : pathname === "/workspace/cutout" ? "cutout" : null;
+  const [activeTool, setActiveTool] = useState<"video" | null>(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).get("tool") === "video" ? "video" : null);
   const isEcommerce = pathname === "/workspace/ecommerce";
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
@@ -72,7 +71,7 @@ export default function App() {
   const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
   const [activeMobileNav, setActiveMobileNav] = useState<"home" | "cutout" | "video">(() => {
     if (typeof window === "undefined") return "home";
-    return window.location.pathname === "/workspace/video" ? "video" : window.location.pathname === "/workspace/cutout" ? "cutout" : "home";
+    return new URLSearchParams(window.location.search).get("tool") === "video" || window.location.pathname === "/workspace/video" ? "video" : window.location.pathname === "/workspace/cutout" ? "cutout" : "home";
   });
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
   const isProcessing = state === "processing";
@@ -135,18 +134,18 @@ export default function App() {
 
   const { data: session, isPending } = authClient.useSession();
 
-  // Warm the video tool chunk shortly after the workspace appears so switching tools feels immediate.
   useEffect(() => {
-    const timer = window.setTimeout(() => { void loadImageToVideoTool(); }, 250);
-    return () => window.clearTimeout(timer);
+    const syncVideoView = () => setActiveTool(new URLSearchParams(window.location.search).get("tool") === "video" ? "video" : null);
+    window.addEventListener("popstate", syncVideoView);
+    return () => window.removeEventListener("popstate", syncVideoView);
   }, []);
 
   useEffect(() => {
-    const isVideo = pathname === "/workspace/video";
+    const isVideo = activeTool === "video";
     const isCutout = pathname === "/workspace/cutout";
     setActiveWorkspaceView(isCutout);
     setActiveMobileNav(isVideo ? "video" : isCutout ? "cutout" : "home");
-  }, [pathname]);
+  }, [pathname, activeTool]);
 
   const fetchPoints = async () => {
     try {
@@ -522,7 +521,7 @@ export default function App() {
       <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1380px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
         <aside className="hidden shrink-0 xl:flex xl:sticky xl:sticky xl:inset-x-auto xl:bottom-auto xl:top-[84px] xl:z-40 xl:mt-6 xl:h-auto xl:self-stretch xl:w-[224px] xl:rounded-none xl:flex-col xl:items-stretch xl:justify-start xl:border-r xl:border-t-0 xl:px-3 xl:py-5 xl:shadow-[12px_0_36px_-30px_rgba(15,70,120,.28)]">
           <p className="mb-2 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("workspaceLabel")}</p>
-          <button type="button" onClick={() => { setActiveMobileNav("home"); setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={activeMobileNav === "home" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", activeMobileNav === "home" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          <button type="button" onClick={() => { setActiveTool(null); setActiveMobileNav("home"); setActiveWorkspaceView(false); router.replace("/workspace"); }} aria-current={activeMobileNav === "home" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", activeMobileNav === "home" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconSparkles size={19}/><span className="leading-none xl:text-sm">{t("workspaceTitle")}</span>
           </button>
           <p className="mb-2 mt-5 hidden px-3 text-[10px] font-bold tracking-[.18em] text-slate-400 xl:block">{t("aiTools")}</p>
@@ -530,9 +529,9 @@ export default function App() {
             <IconCpu size={19}/><span className="leading-none xl:text-sm">{t("smartCutout")}</span>
           </button>}
           {(briaApiEnabled || nanoApiEnabled) && <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveMobileNav("cutout"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} aria-current={activeMobileNav === "cutout" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:hidden", activeMobileNav === "cutout" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}><IconCpu size={19}/><span className="leading-none">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span></button>}
-          {videoApiEnabled !== false && <Link href="/workspace/video" onClick={() => setActiveMobileNav("video")} onMouseEnter={() => { void loadImageToVideoTool(); }} onTouchStart={() => { void loadImageToVideoTool(); }} aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", activeMobileNav === "video" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
+          {videoApiEnabled !== false && <button type="button" onClick={() => { setActiveTool("video"); setActiveMobileNav("video"); setActiveWorkspaceView(false); router.push("/workspace?tool=video"); }} aria-current={activeTool === "video" ? "page" : undefined} className={cn("flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition xl:mb-1 xl:min-w-0 xl:max-w-none xl:w-full xl:flex-none xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", activeMobileNav === "video" ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white")}>
             <IconVideo size={19}/><span className="leading-none xl:text-sm">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
-          </Link>}
+          </button>}
           <div className="flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] items-center justify-center xl:mt-1 xl:min-w-0 xl:max-w-none xl:block xl:flex-none">
             <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn("mb-1 flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-medium transition hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white xl:w-full xl:flex-row xl:justify-start xl:gap-3 xl:px-2.5 xl:py-3 xl:text-sm xl:font-normal", isEcommerce ? "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200" : "text-slate-500")}>
             <IconPhoto size={19}/><span className="leading-none font-normal xl:text-sm xl:font-normal">{tr("电商创作","E-commerce","EC制作","이커머스","E-commerce","E-Commerce")}</span>
@@ -544,7 +543,7 @@ export default function App() {
         </aside>
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
-          {(activeTool === "video" || pathname === "/workspace/video") ? (
+          {activeTool === "video" ? (
             <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled === true} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
           ) : isEcommerce ? (
             <EcommerceStudio />
@@ -578,7 +577,7 @@ export default function App() {
                   <h3 className="mt-4 text-lg font-semibold">{nanoDisplayName}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">{nanoDescription}</p>{nanoHybridCleanupEnabled && nanoProvider === "grsai" && <p className="mt-2 inline-flex items-center rounded-lg bg-violet-50 px-3 py-1.5 text-xs font-medium text-violet-700 dark:bg-violet-400/10 dark:text-violet-200">{tr("自动 GPT Image 智能精修 · 额外","Automatic GPT Image cleanup · +","GPT Image自動精修 · 追加","GPT Image 자동 정밀 보정 · 추가","Retouche GPT Image automatique · +","Automatische GPT Image-Verfeinerung · +")} {nanoHybridCleanupPointsCost} {tr("积分 / 张","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</p>}
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/10"><span className="text-sm font-semibold text-violet-700 dark:text-violet-300">{tr("智能抠图","Smart cutout","スマート切り抜き","스마트 배경 제거","Détourage intelligent","Intelligente Freistellung")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-3 py-2 text-xs font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>
                 </button>}
-                {videoApiEnabled === true && <button type="button" onClick={() => router.push("/workspace/video")} className="group rounded-[20px] border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-xl hover:shadow-fuchsia-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-5">
+                {videoApiEnabled === true && <button type="button" onClick={() => { setActiveTool("video"); setActiveMobileNav("video"); router.push("/workspace?tool=video"); }}} className="group rounded-[20px] border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-xl hover:shadow-fuchsia-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-5">
                   <div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-xl bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-300"><IconVideo size={20}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">{tr("已启用","Enabled","有効","사용 중","Activé","Aktiviert")}</span></div>
                   <h3 className="mt-4 text-lg font-semibold">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">{tr("上传图片并生成动态视频，让静态画面动起来。","Turn still images into dynamic videos with AI.","画像からAIで動きのある動画を生成します。","이미지를 업로드해 AI로 움직이는 영상을 만드세요.","Transformez vos images fixes en vidéos animées avec l’IA.","Erstellen Sie mit KI dynamische Videos aus Standbildern.")}</p>
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/10"><span className="text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">{videoPointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-fuchsia-600 px-3 py-2 text-xs font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>

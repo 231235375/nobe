@@ -32,7 +32,7 @@ export default function WorkspaceSidebar({ currentPath, videoEnabled, cutoutEnab
       {cutoutEnabled && <Link href="/workspace/cutout" aria-current={currentPath === "/workspace/cutout" ? "page" : undefined} className={linkClass(currentPath === "/workspace/cutout")}>
         <IconCpu size={19}/><span>{t("smartCutout")}</span>
       </Link>}
-      {videoEnabled && <Link href="/workspace?tool=video" className={linkClass(currentPath === "/workspace/video")}>
+      {videoEnabled && <Link href="/video" className={linkClass(currentPath === "/video")}>
         <IconVideo size={19}/><span>{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</span>
       </Link>}
       <Link href="/workspace/ecommerce" aria-current={currentPath === "/workspace/ecommerce" ? "page" : undefined} className={linkClass(currentPath === "/workspace/ecommerce")}>

@@ -212,6 +212,13 @@ export async function GET(request: NextRequest) {
       }
       const status = (result.status || "processing").toLowerCase();
       const urls = (result.results || []).map((item) => typeof item === "string" ? item : item?.url).filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
+      if (status === "succeeded" && !urls.length) {
+        const errorMessage = "GrsAI 已完成任务，但没有返回图片结果，已退还本次积分。";
+        await prisma.ecommerceGenerationTask.update({ where: { id: task.id }, data: { status: "failed", error: errorMessage } });
+        await refundPoints(session.user.id, task.localTaskId, task.pointsCost, task.model.replaceAll("-", "_").replaceAll(".", "_"));
+        tasks.push({ taskId: task.localTaskId, status: "failed", images: [], error: errorMessage });
+        continue;
+      }
       if (status === "succeeded" && urls.length) {
         const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
         const imageId = task.localTaskId;

@@ -113,6 +113,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "上传文件内容与图片格式不匹配，请重新选择图片。" }, { status: 415 });
     }
   }
+  if (modelPhoto && modelPhotoBytes) {
+    const png = modelPhotoBytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+    const jpeg = modelPhotoBytes[0] === 0xff && modelPhotoBytes[1] === 0xd8 && modelPhotoBytes[2] === 0xff;
+    const webp = modelPhotoBytes.length >= 12 && modelPhotoBytes.toString("ascii", 0, 4) === "RIFF" && modelPhotoBytes.toString("ascii", 8, 12) === "WEBP";
+    if (!(modelPhoto.type === "image/png" && png) && !(modelPhoto.type === "image/jpeg" && jpeg) && !(modelPhoto.type === "image/webp" && webp)) {
+      return NextResponse.json({ error: "模特照片内容与图片格式不匹配，请重新选择图片。" }, { status: 415 });
+    }
+  }
 
   const settings = await prisma.siteSetting.findUnique({
     where: { id: "global" },

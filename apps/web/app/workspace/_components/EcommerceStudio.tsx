@@ -88,8 +88,9 @@ export default function EcommerceStudio() {
   const generateImages = async () => {
     if (generating) return;
     if (!selectedModelEnabled) { setGenerationMessage(isEnglish ? "This model is not enabled yet." : "所选模型暂未开放，请联系管理员。"); return; }
-    const files = [...garments, ...(activeTool === "tryon" && modelChoice === "custom" && modelFile ? [modelFile] : [])];
-    if (!files.length) { setGenerationMessage(isEnglish ? "Please upload at least one reference image." : "请先上传至少一张参考图片。"); return; }
+    if (!garments.length) { setGenerationMessage(isEnglish ? "Please upload at least one product or garment image." : "请先上传至少一张商品或服装图片。"); return; }
+    if (activeTool === "tryon" && modelChoice === "custom" && !modelFile) { setGenerationMessage(isEnglish ? "Please upload your custom model photo." : "请先上传自定义模特照片。"); return; }
+    const files = [...garments, ...(activeTool === "tryon" && modelChoice === "custom" && modelFile ? [modelFile] : [])].slice(0, 6);
     setGenerating(true); setGenerationMessage(isEnglish ? "Submitting generation tasks…" : "正在提交生成任务…"); setGenerationErrors([]); setOutputs([]);
     try {
       const form = new FormData();

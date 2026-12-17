@@ -15,8 +15,8 @@ export default function SiteLogo() {
   }, []);
   return (
     <>
-      <Image src={logoUrl || "/nobe-logo-light.svg"} alt="nobe." width={240} height={94} unoptimized className={`h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px] ${logoUrl ? "" : "dark:hidden"}`} />
-      {!logoUrl && <Image src="/nobe-logo-dark.svg" alt="nobe." width={240} height={94} unoptimized className="hidden h-9 w-auto max-w-[150px] object-contain sm:h-10 sm:max-w-[170px] dark:block" />}
+      <Image src={logoUrl || "/nobe-logo-light.svg"} alt="nobe." width={240} height={94} unoptimized className={`h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px] ${logoUrl ? "" : "dark:hidden"}`} />
+      {!logoUrl && <Image src="/nobe-logo-dark.svg" alt="nobe." width={240} height={94} unoptimized className="hidden h-10 w-auto max-w-[180px] object-contain sm:h-12 sm:max-w-[220px] dark:block" />}
     </>
   );
 }

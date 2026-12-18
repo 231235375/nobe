@@ -508,7 +508,6 @@ export default function App() {
                 )}
               </div>
               <AvatarDropdown session={session} />
-              <AnnouncementHistoryButton />
               <CheckinRewardButton variant="mobile" authenticated />
               <MobileHeaderMenu authMode="authenticated" surface="app" isAdmin={isAdmin} pointsBalance={pointsBalance} />
             </div>

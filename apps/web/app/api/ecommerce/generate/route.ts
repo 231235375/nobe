@@ -33,13 +33,13 @@ async function refundPoints(userId: string, localTaskId: string, amount: number,
   });
 }
 
-function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0, aplusResolution = "1K", aplusRatio = "1:1", replicaResolution = "1K", suiteType = "complete", suiteResolution = "1K", suiteRatio = "1:1", modelProfile = "") {
+function buildPrompt(tool: string, prompt: string, productName: string, modelChoice: string, scenes: string[], replicaType = "main", replicaFidelity = "style", replicaRatio = "reference", productImageCount = 0, referenceImageCount = 0, aplusResolution = "1K", aplusRatio = "1:1", replicaResolution = "1K", suiteType = "complete", suiteResolution = "1K", suiteRatio = "1:1", modelProfile = "", tryonResolution = "1K", tryonRatio = "1:1") {
   const product = productName ? `商品名称：${productName}。` : "";
   const custom = prompt ? `用户补充要求：${prompt}。` : "";
   if (tool === "tryon") {
     const model = modelChoice === "custom" ? "严格参考单独上传的真人模特照片，保持人物身份与外观" : modelProfile ? `严格参考预设真人模特照片（${modelProfile}）` : "参考上传的真人模特照片";
     const sceneText = scenes.length ? scenes.join("、") : "高级简约摄影棚";
-    return `你是一位资深电商视觉摄影师。请根据上传的服装参考图片，制作真实、高品质的电商模特穿戴展示图。模特：${model}；拍摄场景：${sceneText}。${product}准确还原服装的版型、颜色、面料纹理、印花、纽扣和细节，不得擅自改变商品设计。自然人体比例、真实布料褶皱、专业商业摄影布光，画面干净高级，商品清晰突出。不要添加水印或无关文字。${custom}`;
+    return `你是一位资深电商视觉摄影师。请根据上传的服装参考图片，制作真实、高品质的电商模特穿戴展示图。输出清晰度为 ${tryonResolution}，画面比例为 ${tryonRatio}。模特：${model}；拍摄场景：${sceneText}。${product}准确还原服装的版型、颜色、面料纹理、印花、纽扣和细节，不得擅自改变商品设计。自然人体比例、真实布料褶皱、专业商业摄影布光，画面干净高级，商品清晰突出。不要添加水印或无关文字。${custom}`;
   }
   if (tool === "suite") {
     const setTypes: Record<string, string> = { complete: "完整商品套图，覆盖商品主图、场景展示、局部细节和核心卖点", hero: "商品主图套图，突出商品主体、干净背景和清晰识别", scene: "场景展示套图，呈现商品在真实生活环境中的使用方式", detail: "细节卖点套图，突出材质纹理、结构细节和核心功能卖点" };
@@ -81,6 +81,10 @@ export async function POST(request: NextRequest) {
   if (tool === "tryon" && modelPhoto && (!allowedTypes.has(modelPhoto.type) || modelPhoto.size <= 0 || modelPhoto.size > 20 * 1024 * 1024)) return NextResponse.json({ error: "模特照片必须是 20MB 以内的 JPG、PNG 或 WebP 图片。" }, { status: 415 });
   if (isReplica && (productFiles.length < 1 || productFiles.length > 3 || referenceFiles.length < 1 || referenceFiles.length > 5)) return NextResponse.json({ error: "爆款图复刻需要 1–3 张商品原图和 1–5 张参考图。" }, { status: 400 });
   if (!isReplica && (files.length < 1 || files.length > 6)) return NextResponse.json({ error: "请上传 1–6 张参考图片。" }, { status: 400 });
+  const tryonResolution = String(form.get("tryonResolution") || "1K");
+  const tryonRatio = String(form.get("tryonRatio") || "1:1");
+  if (tool === "tryon" && !["1K", "2K"].includes(tryonResolution)) return NextResponse.json({ error: "穿戴服饰分辨率选项无效。" }, { status: 400 });
+  if (tool === "tryon" && !["1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3", "21:9"].includes(tryonRatio)) return NextResponse.json({ error: "穿戴服饰图片比例选项无效。" }, { status: 400 });
   const suiteResolution = String(form.get("suiteResolution") || "1K");
   const suiteRatio = String(form.get("suiteRatio") || "1:1");
   const suiteType = String(form.get("suiteType") || "complete");
@@ -160,7 +164,7 @@ export async function POST(request: NextRequest) {
 
   const imageData = imageBytes.map((bytes, index) => dataUrl(files[index]!, bytes));
   if (modelPhoto && modelPhotoBytes) imageData.push(dataUrl(modelPhoto, modelPhotoBytes));
-  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length, aplusResolution, aplusRatio, replicaResolution, suiteType, suiteResolution, suiteRatio, modelProfile);
+  const creativePrompt = buildPrompt(tool, promptText, productName, modelChoice, scenes, replicaType, replicaFidelity, replicaRatio, productFiles.length, referenceFiles.length, aplusResolution, aplusRatio, replicaResolution, suiteType, suiteResolution, suiteRatio, modelProfile, tryonResolution, tryonRatio);
   const userDir = path.join(process.env.NOBE_STORAGE_DIR || "/data/nobe-images", session.user.id);
   await mkdir(userDir, { recursive: true });
   const tasks: { taskId: string; status: string }[] = [];
@@ -175,13 +179,17 @@ export async function POST(request: NextRequest) {
         "1K": { "1:1": "1024x1024", "4:3": "1365x1024", "3:4": "1024x1365", "16:9": "1536x864" },
         "2K": { "1:1": "2048x2048", "4:3": "2048x1536", "3:4": "1536x2048", "16:9": "2048x1152" },
       };
+      const tryonGptDimensions: Record<string, Record<string, string>> = {
+        "1K": { "1:1": "1024x1024", "4:3": "1365x1024", "3:4": "1024x1365", "16:9": "1536x864", "9:16": "864x1536", "3:2": "1536x1024", "2:3": "1024x1536", "21:9": "1536x658" },
+        "2K": { "1:1": "2048x2048", "4:3": "2048x1536", "3:4": "1536x2048", "16:9": "2048x1152", "9:16": "1152x2048", "3:2": "2048x1365", "2:3": "1365x2048", "21:9": "2048x878" },
+      };
       const replicaGptDimensions: Record<string, Record<string, string>> = {
         "1K": { "1:1": "1024x1024", "3:4": "1024x1365", "4:5": "1024x1280", "16:9": "1536x864", "9:16": "864x1536" },
         "2K": { "1:1": "2048x2048", "3:4": "1536x2048", "4:5": "1638x2048", "16:9": "2048x1152", "9:16": "1152x2048" },
       };
       const body = model === "nano-banana-3"
-        ? { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "aplus" ? aplusRatio : tool === "suite" ? suiteRatio : isReplica && replicaRatio !== "reference" ? replicaRatio : "1:1", imageSize: tool === "aplus" ? aplusResolution : tool === "suite" ? suiteResolution : isReplica ? replicaResolution : "1K", replyType: "json" }
-        : { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "aplus" ? aplusGptDimensions[aplusResolution]![aplusRatio]! : tool === "suite" ? aplusGptDimensions[suiteResolution]![suiteRatio]! : isReplica ? replicaGptDimensions[replicaResolution]![replicaRatio === "reference" ? "1:1" : replicaRatio]! : "1024x1024", quality: "auto", replyType: "json" };
+        ? { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "tryon" ? tryonRatio : tool === "aplus" ? aplusRatio : tool === "suite" ? suiteRatio : isReplica && replicaRatio !== "reference" ? replicaRatio : "1:1", imageSize: tool === "tryon" ? tryonResolution : tool === "aplus" ? aplusResolution : tool === "suite" ? suiteResolution : isReplica ? replicaResolution : "1K", replyType: "json" }
+        : { model, prompt: creativePrompt, images: imageData, aspectRatio: tool === "tryon" ? tryonGptDimensions[tryonResolution]![tryonRatio]! : tool === "aplus" ? aplusGptDimensions[aplusResolution]![aplusRatio]! : tool === "suite" ? aplusGptDimensions[suiteResolution]![suiteRatio]! : isReplica ? replicaGptDimensions[replicaResolution]![replicaRatio === "reference" ? "1:1" : replicaRatio]! : "1024x1024", quality: "auto", replyType: "json" };
       const response = await fetch("https://grsaiapi.com/v1/api/generate", {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },

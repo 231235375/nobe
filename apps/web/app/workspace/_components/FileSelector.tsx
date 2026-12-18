@@ -69,7 +69,13 @@ export default function FileSelector({
 
   return (
     <div className={cn("flex flex-col gap-3 rounded-xl", singleImageMode || videoStyle ? "p-0" : "border p-5", className)}>
-      {/* Drop area: hide immediately after one Nano image is selected */}
+      <input
+        {...getInputProps()}
+        className="sr-only"
+        aria-label={t("addImage")}
+      />
+
+      {/* Drop area: hide after an image is selected in single-image and video-style modes */}
       {!(singleImageMode && files.length > 0) && !(videoStyle && files.length > 0) && <div
         role="button"
         onClick={openFileDialog}
@@ -80,12 +86,6 @@ export default function FileSelector({
         data-dragging={isDragging || undefined}
         className={cn(videoStyle ? "flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-sky-300 bg-sky-50/50 px-5 py-8 text-center transition hover:cursor-pointer hover:border-sky-500 hover:bg-sky-50 dark:border-sky-400/20 dark:bg-sky-400/[.03] dark:hover:bg-sky-400/[.07]" : "flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-input p-4 transition-colors hover:cursor-cell hover:bg-accent/50 has-disabled:pointer-events-none has-disabled:opacity-50 has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50", dropAreaClassName)}
       >
-        <input
-          {...getInputProps()}
-          className="sr-only"
-          aria-label={t("addImage")}
-        />
-
         <div className="flex flex-col items-center justify-center text-center">
           <div
             className="mb-4 grid size-14 shrink-0 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"

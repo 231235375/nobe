@@ -105,6 +105,7 @@ export default function App() {
   const [briaDescription, setBriaDescription] = useState("快速一键智能抠图，精准识别主体并保留边缘细节。");
   const [nanoDisplayName, setNanoDisplayName] = useState("Nano Banana 3");
   const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与透明背景。");
+  const [workspaceHomeTitle, setWorkspaceHomeTitle] = useState("让每一张图片，都更出色。");
   const [workspaceUploadHint, setWorkspaceUploadHint] = useState("点击下方区域或拖放图片，开始处理。");
   const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、保留细节与高品质图像处理的创作空间。");
   const [isAdmin, setIsAdmin] = useState(false);
@@ -172,6 +173,7 @@ export default function App() {
       setNanoHybridCleanupEnabled(res.data.nanoHybridCleanupEnabled === true);
       setNanoHybridCleanupPointsCost(Math.max(0, Number(res.data.nanoHybridCleanupPointsCost ?? 1)));
       setNanoHybridCleanupRequested(res.data.nanoHybridCleanupEnabled === true);
+      setWorkspaceHomeTitle(typeof res.data.workspaceHomeTitle === "string" ? res.data.workspaceHomeTitle : "让每一张图片，都更出色。");
       setWorkspaceUploadHint(typeof res.data.workspaceUploadHint === "string" ? res.data.workspaceUploadHint : "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(typeof res.data.workspaceIntroText === "string" ? res.data.workspaceIntroText : "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
     } catch (error) {
@@ -556,7 +558,7 @@ export default function App() {
                 <div className="relative flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
                   <div className="max-w-2xl">
                     <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1.5 text-[10px] font-bold tracking-[.2em] text-sky-100"><IconSparkles size={13}/> {tr("NOBE 创作工作室","NOBE CREATIVE STUDIO","NOBEクリエイティブスタジオ","NOBE 크리에이티브 스튜디오","STUDIO CRÉATIF NOBE","NOBE KREATIVSTUDIO")}</span>
-                    <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{t("welcomeHeadline")}</h1>
+                    <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{workspaceHomeTitle}</h1>
                     <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">{workspaceIntroText}</p>
                     <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); router.push("/workspace/cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> {t("startCreating")} <IconChevronRight size={16}/></button>
                   </div>

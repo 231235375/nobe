@@ -122,6 +122,7 @@ export default function AdminPage() {
   const [nanoDescription, setNanoDescription] = useState("AI 精细抠图，支持自定义描述词与透明背景。");
   const [briaApiEnabled, setBriaApiEnabled] = useState(true);
   const [nanoApiEnabled, setNanoApiEnabled] = useState(true);
+  const [workspaceHomeTitle, setWorkspaceHomeTitle] = useState("让每一张图片，都更出色。");
   const [workspaceUploadHint, setWorkspaceUploadHint] = useState("点击下方区域或拖放图片，开始处理。");
   const [workspaceIntroText, setWorkspaceIntroText] = useState("专注于精准抠图、保留细节与高品质图像处理的创作空间。");
   const [apiDisplayBusy, setApiDisplayBusy] = useState(false);
@@ -369,6 +370,7 @@ export default function AdminPage() {
       setNanoDescription(points.nanoDescription || "AI 精细抠图，支持自定义描述词与透明背景。");
       setBriaApiEnabled(points.briaApiEnabled !== false);
       setNanoApiEnabled(points.nanoApiEnabled !== false);
+      setWorkspaceHomeTitle(points.workspaceHomeTitle || "让每一张图片，都更出色。");
       setWorkspaceUploadHint(points.workspaceUploadHint || "点击下方区域或拖放图片，开始处理。");
       setWorkspaceIntroText(points.workspaceIntroText || "专注于精准抠图、保留细节与高品质图像处理的创作空间。");
       setBriaPointsCost(String(points.briaPointsCost ?? points.pointsPerImage ?? 1));
@@ -387,7 +389,7 @@ export default function AdminPage() {
   async function saveApiDisplaySettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setApiDisplayBusy(true); setApiDisplayMessage("");
     try {
-      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled }) });
+      const response = await fetch("/api/admin/points", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ briaDisplayName, briaDescription, nanoDisplayName, nanoDescription, workspaceHomeTitle, workspaceUploadHint, workspaceIntroText, briaApiEnabled, nanoApiEnabled }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "API 显示设置保存失败");
       setApiDisplayMessage("API 显示及启用状态已保存，工作台将立即更新。");
@@ -1175,10 +1177,11 @@ export default function AdminPage() {
             </form>
             <div className="mt-6 border-t pt-5">
               <h3 className="font-medium">{tr("工作台文字设置", "Workspace text settings", "ワークスペースのテキスト設定", "작업 공간 텍스트 설정", "Textes de l’espace de travail", "Texteinstellungen des Arbeitsbereichs")}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{tr("编辑工作台首页的标题和介绍文字；首页内容区域保持空白，可随时在这里调整展示文案。","Edit the workspace landing title and introduction. The content area stays blank and can be customized here at any time.","ワークスペースのトップページのタイトルと紹介文を編集します。コンテンツ領域は空白のままで、いつでもここで調整できます。","작업 공간 첫 화면의 제목과 소개 문구를 편집합니다. 콘텐츠 영역은 비워 두며 언제든 여기서 조정할 수 있습니다.","Modifiez le titre et l’introduction de l’accueil de l’espace de travail. La zone de contenu reste vide et peut être personnalisée ici à tout moment.","Bearbeiten Sie Titel und Einführung der Arbeitsbereich-Startseite. Der Inhaltsbereich bleibt leer und kann jederzeit hier angepasst werden.")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{tr("编辑工作台首页主标题、副标题，以及抠图上传区域的提示文字。","Edit the workspace landing title and introduction. The content area stays blank and can be customized here at any time.","ワークスペースのトップページのタイトルと紹介文を編集します。コンテンツ領域は空白のままで、いつでもここで調整できます。","작업 공간 첫 화면의 제목과 소개 문구를 편집합니다. 콘텐츠 영역은 비워 두며 언제든 여기서 조정할 수 있습니다.","Modifiez le titre et l’introduction de l’accueil de l’espace de travail. La zone de contenu reste vide et peut être personnalisée ici à tout moment.","Bearbeiten Sie Titel und Einführung der Arbeitsbereich-Startseite. Der Inhaltsbereich bleibt leer und kann jederzeit hier angepasst werden.")}</p>
               <div className="mt-4 grid gap-3 md:grid-cols-2">
-                <label className="block text-sm">{tr("工作台首页标题", "Workspace homepage title", "ワークスペースのホームタイトル", "작업 공간 홈 제목", "Titre de l’accueil de l’espace", "Startseitentitel des Arbeitsbereichs")}<textarea required maxLength={240} rows={3} value={workspaceUploadHint} onChange={e=>setWorkspaceUploadHint(e.target.value)} className={field}/></label>
-                <label className="block text-sm">{tr("工作台首页介绍", "Workspace homepage introduction", "ワークスペースの紹介", "작업 공간 소개", "Présentation de l’espace de travail", "Einführung des Arbeitsbereichs")}<textarea required maxLength={240} rows={3} value={workspaceIntroText} onChange={e=>setWorkspaceIntroText(e.target.value)} className={field}/></label>
+                <label className="block text-sm">{tr("工作台首页主标题", "Workspace homepage headline", "ワークスペースのメイン見出し", "작업 공간 메인 제목", "Titre principal de l’espace de travail", "Hauptüberschrift des Arbeitsbereichs")}<textarea required maxLength={240} rows={2} value={workspaceHomeTitle} onChange={e=>setWorkspaceHomeTitle(e.target.value)} className={field}/></label>
+                <label className="block text-sm">{tr("工作台首页副标题", "Workspace homepage subtitle", "ワークスペースのサブ見出し", "작업 공간 부제목", "Sous-titre de l’espace de travail", "Unterüberschrift des Arbeitsbereichs")}<textarea required maxLength={240} rows={2} value={workspaceIntroText} onChange={e=>setWorkspaceIntroText(e.target.value)} className={field}/></label>
+                <label className="block text-sm md:col-span-2">{tr("抠图上传区域提示", "Cutout upload area hint", "切り抜きアップロード領域のヒント", "배경 제거 업로드 영역 안내", "Indication de la zone d’importation", "Hinweis zum Freistellungs-Uploadbereich")}<textarea required maxLength={240} rows={2} value={workspaceUploadHint} onChange={e=>setWorkspaceUploadHint(e.target.value)} className={field}/></label>
               </div>
             </div>
             {apiDisplayMessage&&<p role="status" className="mt-3 text-sm">{apiDisplayMessage}</p>}

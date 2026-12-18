@@ -85,8 +85,9 @@ export async function GET() {
     update: {},
     select: { pointsPerImage: true, briaPointsCost: true, nanoPointsCost: true, briaDisplayName: true, briaDescription: true, nanoDisplayName: true, nanoDescription: true, workspaceUploadHint: true, workspaceIntroText: true, translationsJson: true, briaApiEnabled: true, nanoApiEnabled: true, inviterRewardPoints: true, inviteeRewardPoints: true, nano1KPointsCost: true, nano2KPointsCost: true, nano4KPointsCost: true, nano8KPointsCost: true, dailyCheckinPoints: true, checkin7DayThreshold: true, checkin7DayBonusPoints: true, checkin30DayThreshold: true, checkin30DayBonusPoints: true },
   });
+  const translations = parseLocalizedFields(settings.translationsJson);
   const { translationsJson, ...rest } = settings;
-  return NextResponse.json({ ...rest, translations: parseLocalizedFields(translationsJson) });
+  return NextResponse.json({ ...rest, workspaceHomeTitle: translations.workspaceHomeTitle?.zh || "让每一张图片，都更出色。", translations });
 }
 
 export async function PUT(request: NextRequest) {
@@ -107,7 +108,10 @@ export async function PUT(request: NextRequest) {
   const nanoDescription = typeof body?.nanoDescription === "string" ? body.nanoDescription.trim() : current.nanoDescription;
   const workspaceUploadHint = typeof body?.workspaceUploadHint === "string" ? body.workspaceUploadHint.trim() : current.workspaceUploadHint;
   const workspaceIntroText = typeof body?.workspaceIntroText === "string" ? body.workspaceIntroText.trim() : current.workspaceIntroText;
-  const translationsJson = body?.translations ? JSON.stringify(mergeLocalizedFields(parseLocalizedFields(current.translationsJson), body.translations, ["briaDisplayName", "briaDescription", "nanoDisplayName", "nanoDescription", "workspaceUploadHint", "workspaceIntroText"])) : current.translationsJson;
+  const currentTranslations = parseLocalizedFields(current.translationsJson);
+  const mergedTranslations = body?.translations ? mergeLocalizedFields(currentTranslations, body.translations, ["briaDisplayName", "briaDescription", "nanoDisplayName", "nanoDescription", "workspaceUploadHint", "workspaceIntroText"]) : currentTranslations;
+  if (typeof body?.workspaceHomeTitle === "string") mergedTranslations.workspaceHomeTitle = { ...(mergedTranslations.workspaceHomeTitle || {}), zh: body.workspaceHomeTitle.trim().slice(0, 240) };
+  const translationsJson = JSON.stringify(mergedTranslations);
   const briaApiEnabled = typeof body?.briaApiEnabled === "boolean" ? body.briaApiEnabled : current.briaApiEnabled;
   const nanoApiEnabled = typeof body?.nanoApiEnabled === "boolean" ? body.nanoApiEnabled : current.nanoApiEnabled;
   const inviterRewardPoints = Number(body?.inviterRewardPoints ?? current.inviterRewardPoints);

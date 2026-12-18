@@ -32,6 +32,7 @@ export async function GET(request: Request) {
     briaDescription: localize("briaDescription", settings?.briaDescription ?? "快速一键智能抠图，精准识别主体并保留边缘细节。"),
     nanoDisplayName: localize("nanoDisplayName", settings?.nanoDisplayName ?? "Nano Banana 3"),
     nanoDescription: localize("nanoDescription", settings?.nanoDescription ?? "AI 精细抠图，支持自定义描述词与透明背景。"),
+    workspaceHomeTitle: localize("workspaceHomeTitle", "让每一张图片，都更出色。"),
     workspaceUploadHint: localize("workspaceUploadHint", settings?.workspaceUploadHint ?? "点击下方区域或拖放图片，开始处理。"),
     workspaceIntroText: localize("workspaceIntroText", settings?.workspaceIntroText ?? "专注于精准抠图、保留细节与高品质图像处理的创作空间。"), briaApiEnabled: settings?.briaApiEnabled ?? true, nanoApiEnabled: settings?.nanoApiEnabled ?? true, nanoProvider: settings?.nanoProvider === "bananaapi" ? "bananaapi" : "grsai", videoApiEnabled: settings?.videoApiEnabled ?? false, videoPointsPerSecond: settings?.videoPointsPerSecond ?? 1, nanoHybridCleanupEnabled: settings?.nanoHybridCleanupEnabled ?? false, nanoHybridCleanupPointsCost: settings?.nanoHybridCleanupPointsCost ?? 1 });
 }

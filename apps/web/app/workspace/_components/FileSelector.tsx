@@ -52,7 +52,7 @@ export default function FileSelector({
     multiple: !singleImageMode,
     accept: "image/jpeg,image/png,image/webp",
     maxFiles: singleImageMode ? 1 : 10,
-    maxSize: 50 * 1024 * 1024, // 50 MB
+    maxSize: (videoStyle ? 10 : 50) * 1024 * 1024, // Bria: 10 MB; other upload modes: 50 MB
   });
 
   useEffect(() => {
@@ -101,7 +101,7 @@ export default function FileSelector({
             <div className="flex flex-wrap justify-center gap-1 text-sm text-muted-foreground/70">
               <span>{t("maxFiles")}</span>
               <span> • </span>
-              <span>{t("each")}</span>
+              <span>{videoStyle ? t("briaEach") : t("each")}</span>
             </div>
           )}
         </div>

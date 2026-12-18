@@ -14,7 +14,7 @@ import { getOssConfig, uploadOssObject, buildOssImageKey } from "@/lib/oss";
 export const runtime = "nodejs";
 export const maxDuration = 180;
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 class ProcessError extends Error {
@@ -165,7 +165,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The uploaded file is not a valid supported image." }, { status: 415 });
     }
     if (file.size <= 0 || file.size > MAX_FILE_SIZE) {
-      return NextResponse.json({ error: "Image size must be between 1 byte and 50 MB." }, { status: 413 });
+      return NextResponse.json({ error: "Image size must be between 1 byte and 10 MB." }, { status: 413 });
     }
 
     const submittedTaskId = form.get("taskId");

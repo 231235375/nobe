@@ -22,6 +22,7 @@ import CheckinRewardButton from "@/components/CheckinRewardButton";
 import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
 import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
+import { workspaceFlowPanelClassName } from "@/app/workspace/_components/WorkspaceFlow";
 const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
 const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
   loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
@@ -581,7 +582,7 @@ export default function App() {
               <div className={cn("grid min-w-0 items-start gap-4", selectedEngine === "bria" ? "grid-cols-1" : "2xl:grid-cols-[minmax(0,1fr)_390px]")}>
                 <section className="min-w-0 space-y-4">
                   {selectedEngine === "bria" && (
-                    <div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
+                    <div className={`${workspaceFlowPanelClassName} p-5`}>
                     <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"><IconCpu size={20}/></span><div><h2 className="text-sm font-semibold">{briaDisplayName}</h2><p className="text-xs text-slate-400">{tr("智能背景移除","AI background removal","AI背景除去","AI 배경 제거","Suppression d’arrière-plan IA","KI-Hintergrundentfernung")}</p></div></div>
                     <p className="mt-4 text-sm leading-6 text-slate-500 dark:text-slate-400">{briaDescription}</p>
                     <div className="mt-5 rounded-xl bg-sky-50 p-4 dark:bg-sky-400/5"><p className="text-xs text-sky-700 dark:text-sky-300">{tr("本次处理费用","Processing cost","今回の処理料金","이번 처리 비용","Coût du traitement","Verarbeitungskosten")}</p><p className="mt-1 text-2xl font-bold text-sky-800 dark:text-sky-200">{briaPointsCost}<span className="ml-1 text-xs font-medium">{tr("积分 / 张","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</span></p></div>
@@ -609,7 +610,7 @@ export default function App() {
                 </section>
 
                 {selectedEngine === "nano" && <aside className="min-w-0 space-y-4 2xl:sticky 2xl:top-24">
-                    <div className="space-y-4 rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0d2032] sm:p-5">
+                    <div className={`space-y-4 ${workspaceFlowPanelClassName} p-4 sm:p-5`}>
                       <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid size-9 place-items-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={19}/></span><div><h2 className="text-sm font-semibold">{tr("处理设置","Processing settings","処理設定","처리 설정","Paramètres de traitement","Verarbeitungseinstellungen")}</h2><p className="text-[11px] text-slate-400">Nano Banana 3</p></div></div></div>
                       {/* Nano Banana 3 layer separation controls are hidden on desktop and mobile. */}
                       {nanoProvider === "bananaapi" && nanoMode === "background" && <div className="rounded-xl border border-slate-200 p-3 dark:border-white/10"><NanoMaskEditor sourceFile={nanoFileCount>0?filesListRef.current[0]||null:null} onMaskChange={setNanoMaskFile}/></div>}

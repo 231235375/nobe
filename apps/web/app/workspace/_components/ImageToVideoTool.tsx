@@ -5,28 +5,10 @@ import { useLanguage } from "@/components/language-provider";
 import { useRouter } from "next/navigation";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";
 import { Button } from "@workspace/ui/components/button";
-import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, IconChevronRight, IconPlus } from "@tabler/icons-react";
+import { IconVideo, IconUpload, IconLoader2, IconWand, IconDownload, IconClock, IconPlus } from "@tabler/icons-react";
+import { WorkspaceFlowHeader, WorkspaceFlowSelect, workspaceFlowPanelClassName } from "@/app/workspace/_components/WorkspaceFlow";
 
 type Task = { id: string; status: string; videoUrl: string | null; error?: string | null };
-
-type DropdownOption<T extends string | number> = { value: T; label: string };
-function VideoSelect<T extends string | number>({ value, options, onChange }: { value: T; options: DropdownOption<T>[]; onChange: (value: T) => void }) {
-  const [open, setOpen] = useState(false);
-  const selected = options.find((option) => option.value === value);
-  return <div className="relative mt-2">
-    <button type="button" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-sm transition hover:border-sky-300 dark:border-white/10 dark:bg-[#102235]">
-      <span>{selected?.label}</span><IconChevronRight className={`size-4 rotate-90 text-slate-400 transition ${open ? "-rotate-90" : ""}`} />
-    </button>
-    {open && <>
-      <button type="button" aria-label="Close options" className="fixed inset-0 z-30 cursor-default" onClick={() => setOpen(false)} />
-      <div role="listbox" className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-white/10 dark:bg-[#102235]">
-        {options.map((option) => <button key={String(option.value)} type="button" role="option" aria-selected={option.value === value} onClick={() => { onChange(option.value); setOpen(false); }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition ${option.value === value ? "bg-sky-50 font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
-          <span>{option.label}</span>{option.value === value && <span className="text-sky-600 dark:text-sky-300">✓</span>}
-        </button>)}
-      </div>
-    </>}
-  </div>;
-}
 
 export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onPointsRefresh }: { points: number; enabled: boolean; pointsPerSecond: number; onPointsRefresh: () => Promise<void> }) {
   const { t, language } = useLanguage();
@@ -167,20 +149,17 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
 
         <div className="min-w-0 w-full overflow-x-hidden">
           <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
-            <div className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-white/10">
-              <div>
-                <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</h1>
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{tr("上传一张图片，描述你希望发生的画面变化，生成一段动态视频。","Upload an image, describe the motion you want, and create a video.","画像をアップロードし、動きの内容を説明して動画を生成します。","이미지를 업로드하고 원하는 움직임을 설명해 동영상을 생성하세요.","Importez une image, décrivez le mouvement souhaité et créez une vidéo.","Laden Sie ein Bild hoch, beschreiben Sie die gewünschte Bewegung und erstellen Sie ein Video.")}</p>
-              </div>
-              
-            </div>
+            <WorkspaceFlowHeader
+              title={tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}
+              description={tr("上传图片并描述画面变化，生成一段动态视频。","Upload images and describe the motion to create a video.","画像をアップロードし、動きを説明して動画を生成します。","이미지를 업로드하고 움직임을 설명해 동영상을 생성하세요.","Importez des images et décrivez le mouvement souhaité.","Laden Sie Bilder hoch und beschreiben Sie die gewünschte Bewegung.")}
+            />
 
             {!enabled ? (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-[#102235]">{tr("图生视频功能暂未开放，请稍后再试。","Image-to-video is not currently available. Please try again later.","画像から動画への機能は現在利用できません。後でもう一度お試しください。","이미지 동영상 기능은 현재 사용할 수 없습니다. 나중에 다시 시도하세요.","La fonction image en vidéo n’est pas disponible actuellement. Réessayez plus tard.","Die Bild-zu-Video-Funktion ist derzeit nicht verfügbar. Bitte versuchen Sie es später erneut.")}</div>
             ) : (
               <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_390px]">
                 <section className="space-y-4">
-                  <div className="rounded-[24px] border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-[#0d2032] sm:p-6">
+                  <div className={`${workspaceFlowPanelClassName} p-4 sm:p-6`}>
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><h2 className="font-semibold">{tr("参考图片","Reference images","参照画像","참조 이미지","Images de référence","Referenzbilder")}</h2><p className="mt-1 text-xs text-slate-400">{tr("最多上传 9 张，单张不超过 20MB","Up to 9 images, 20MB each","最大9枚、1枚20MBまで","최대 9장, 장당 20MB","Jusqu’à 9 images, 20 Mo chacune","Bis zu 9 Bilder, jeweils maximal 20 MB")}</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold tabular-nums text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">{files.length} / 9</span></div>
                     <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => addFiles(event.target.files)}/>
                     {files.length > 0 ? (
@@ -210,7 +189,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
                 <aside className="space-y-4 xl:sticky xl:top-24">
                   <form onSubmit={submit} className="space-y-5 rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
                     <div><h2 className="font-semibold">{tr("生成设置","Generation settings","生成設定","생성 설정","Paramètres de génération","Generierungseinstellungen")}</h2><p className="mt-1 text-xs text-slate-400">{tr("可根据需要调整视频规格。","Adjust the video specifications as needed.","必要に応じて動画仕様を調整します。","필요에 따라 동영상 사양을 조정하세요.","Ajustez les spécifications vidéo selon vos besoins.","Passen Sie die Videospezifikationen nach Bedarf an.")}</p></div>
-                    <div className="block text-sm font-medium">{tr("视频比例","Aspect ratio","アスペクト比","화면 비율","Format","Seitenverhältnis")}<VideoSelect value={aspectRatio} onChange={setAspectRatio} options={[{value:"portrait",label:tr("竖屏 9:16","Portrait 9:16","縦 9:16","세로 9:16","Portrait 9:16","Hochformat 9:16")},{value:"landscape",label:tr("横屏 16:9","Landscape 16:9","横 16:9","가로 16:9","Paysage 16:9","Querformat 16:9")}]}/></div>
+                    <div className="block text-sm font-medium">{tr("视频比例","Aspect ratio","アスペクト比","화면 비율","Format","Seitenverhältnis")}<WorkspaceFlowSelect value={aspectRatio} onChange={setAspectRatio} options={[{value:"portrait",label:tr("竖屏 9:16","Portrait 9:16","縦 9:16","세로 9:16","Portrait 9:16","Hochformat 9:16")},{value:"landscape",label:tr("横屏 16:9","Landscape 16:9","横 16:9","가로 16:9","Paysage 16:9","Querformat 16:9")}]}/></div>
                     <div className="block text-sm font-medium">{tr("输出分辨率","Resolution","解像度","해상도","Résolution","Auflösung")}<VideoSelect value={resolution} onChange={setResolution} options={[{value:"480p",label:"480p"},{value:"768p",label:"768p"},{value:"1080p",label:"1080p"}]}/></div>
                     <div className="block text-sm font-medium">{tr("视频时长","Duration","動画の長さ","동영상 길이","Durée","Dauer")}<VideoSelect value={duration} onChange={setDuration} options={Array.from({length: resolution === "1080p" ? 10 : 15}, (_, i) => i + 1).map((seconds) => ({value:seconds,label:`${seconds} ${tr("秒","seconds","秒","초","secondes","Sekunden")}`}))}/></div>
                     <div className="rounded-xl bg-sky-50 p-4 dark:bg-sky-400/5"><div className="flex items-center justify-between text-sm"><span className="text-sky-700 dark:text-sky-300">{tr("预计消耗积分","Estimated points","予想消費ポイント","예상 포인트","Points estimés","Geschätzte Punkte")}</span><strong className="text-xl tabular-nums text-sky-800 dark:text-sky-200">{estimatedPoints}</strong></div><p className="mt-1 text-[11px] text-sky-700/70 dark:text-sky-300/70">{pointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</p></div>
@@ -218,7 +197,7 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
                     <p className="text-center text-[11px] leading-5 text-slate-400">{tr("视频生成通常需要数分钟，请勿重复提交。","Video generation usually takes several minutes. Please do not submit duplicate requests.","動画生成には数分かかります。重複して送信しないでください。","동영상 생성에는 몇 분이 걸립니다. 중복 제출하지 마세요.","La génération vidéo prend généralement plusieurs minutes. Évitez les demandes en double.","Die Videogenerierung dauert normalerweise einige Minuten. Bitte senden Sie keine doppelten Anfragen.")}</p>
                   </form>
 
-                  {(busy || task || videoUrl) && <div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
+                  {(busy || task || videoUrl) && <div className={`${workspaceFlowPanelClassName} p-5`}>
                     <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">{tr("生成进度","Generation progress","生成状況","생성 진행","Progression","Fortschritt")}</h3>{busy && <span className="rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">{tr("处理中","Processing","処理中","처리 중","En cours","In Bearbeitung")}</span>}</div>
                     {busy && <div className="mt-4"><div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10"><div className="h-full w-1/3 animate-pulse rounded-full bg-sky-500"/></div><p className="mt-3 flex items-center gap-2 text-xs text-slate-400"><IconClock size={14}/>{Math.floor(elapsed / 60).toString().padStart(2, "0")}:{(elapsed % 60).toString().padStart(2, "0")} · {tr("正在等待视频结果","Waiting for the video result","動画の結果を待っています","동영상 결과 대기 중","En attente du résultat vidéo","Warten auf das Videoergebnis")}</p></div>}
                     {videoUrl && <div className="mt-4 space-y-3"><video controls playsInline preload="metadata" src={videoUrl} className="w-full rounded-xl bg-black"/><a href={videoUrl + "?download=1"} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 dark:bg-sky-600 dark:hover:bg-sky-500"><IconDownload size={17}/>{tr("下载视频","Download video","動画をダウンロード","동영상 다운로드","Télécharger la vidéo","Video herunterladen")}</a></div>}

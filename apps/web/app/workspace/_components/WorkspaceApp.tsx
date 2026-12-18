@@ -520,7 +520,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1600px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
+      <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1600px] min-w-0 overflow-x-clip bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
         <WorkspaceSidebar currentPath={isHistory ? "/workspace/history" : isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/workspace/video" : "/workspace"} videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">

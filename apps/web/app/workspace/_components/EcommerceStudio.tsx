@@ -76,6 +76,8 @@ export default function EcommerceStudio() {
   const [suiteRatio, setSuiteRatio] = useState("1:1");
   const [suiteType, setSuiteType] = useState("complete");
   const [modelFile, setModelFile] = useState<File | null>(null);
+  const [tryonResolution, setTryonResolution] = useState("1K");
+  const [tryonRatio, setTryonRatio] = useState("1:1");
   const [modelChoice, setModelChoice] = useState("preset");
   const [selectedPresetId, setSelectedPresetId] = useState("female-east-asian-standard");
   const presetModels = [
@@ -130,6 +132,8 @@ export default function EcommerceStudio() {
         form.append("replicaResolution", replicaResolution);
       } else files.forEach((file) => form.append("images", file));
       if (activeTool === "tryon") {
+        form.append("tryonResolution", tryonResolution);
+        form.append("tryonRatio", tryonRatio);
         form.append("modelChoice", modelChoice);
         if (modelChoice === "custom" && modelFile) form.append("modelPhoto", modelFile);
         if (modelChoice === "preset") {
@@ -282,6 +286,13 @@ export default function EcommerceStudio() {
           </div>
 
           {activeTool === "tryon" ? <>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
+              <h2 className="text-base font-semibold">{isEnglish ? "Output settings" : "生成图片设置"}</h2>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium">{isEnglish ? "Image resolution" : "生成分辨率"}<EcommerceSelect value={tryonResolution} onChange={setTryonResolution} options={[{value:"1K",label:"1K"},{value:"2K",label:"2K"}]}/></label>
+                <label className="block text-sm font-medium">{isEnglish ? "Image aspect ratio" : "图片尺寸比例"}<EcommerceSelect value={tryonRatio} onChange={setTryonRatio} options={[{value:"1:1",label:"1:1"},{value:"4:3",label:"4:3"},{value:"3:4",label:"3:4"},{value:"16:9",label:"16:9"},{value:"9:16",label:"9:16"},{value:"3:2",label:"3:2"},{value:"2:3",label:"2:3"},{value:"21:9",label:"21:9"}]}/></label>
+              </div>
+            </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:p-6">
               <h2 className="text-base font-semibold">{isEnglish ? "Choose a model" : "选择参考模特"}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{isEnglish ? "Use a preset model profile or upload your own model photo." : "选择预设模特形象，或上传自己的模特照片。"}</p>
               <div className="mt-4 flex flex-wrap gap-2">

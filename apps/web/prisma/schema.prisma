@@ -1,0 +1,366 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id
+  uid           Int       @unique @default(autoincrement())
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  processedImages ProcessedImage[]
+  nanoProcessingTasks NanoProcessingTask[]
+  videoGenerations VideoGenerationTask[]
+  ecommerceGenerations EcommerceGenerationTask[]
+  role          String    @default("user")
+  banned        Boolean   @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  referralCode  String    @unique @default(cuid())
+  pointsAccount PointsAccount?
+  pointsTransactions PointsTransaction[]
+  dailyCheckins DailyCheckin[]
+  sentInvitations Invitation[] @relation("Inviter")
+  receivedInvitation Invitation? @relation("Invitee")
+
+  @@unique([email])
+  @@map("user")
+}
+
+model ProcessedImage {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalName String
+  sourceUrl    String
+  resultUrl    String
+  taskId       String?
+  apiModel     String   @default("bria_rmbg_3")
+  sourceStorageKey String?
+  resultStorageKey String?
+  layerStorageKeysJson String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@unique([userId, taskId])
+  @@map("processed_image")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  impersonatedBy String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model PointsAccount {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("points_account")
+}
+
+model PointsTransaction {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount         Int
+  type           String
+  transactionKey String   @unique
+  description    String?
+  apiModel       String?
+  createdById    String?
+  createdAt      DateTime @default(now())
+  @@index([userId, createdAt])
+  @@map("points_transaction")
+}
+
+model Invitation {
+  id             String   @id @default(cuid())
+  inviterId      String
+  inviter        User     @relation("Inviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitedUserId  String   @unique
+  invitedUser    User     @relation("Invitee", fields: [invitedUserId], references: [id], onDelete: Cascade)
+  referralCode   String
+  status         String   @default("pending")
+  createdAt      DateTime @default(now())
+  rewardedAt     DateTime?
+  @@index([inviterId, createdAt])
+  @@map("invitation")
+}
+
+model PointsCoupon {
+  id           String   @id @default(cuid())
+  batchId      String
+  codeHash     String   @unique
+  codeHint     String
+  points       Int
+  expiresAt    DateTime?
+  disabledAt   DateTime?
+  redeemedAt   DateTime?
+  redeemedById String?
+  createdById  String
+  createdAt    DateTime @default(now())
+
+  @@index([batchId])
+  @@index([redeemedAt, expiresAt])
+  @@map("points_coupon")
+}
+
+
+model SiteSetting {
+  id          String   @id @default("global")
+  siteName    String   @default("Nobe")
+  translationsJson String @default("{}")
+  description String   @default("Remove image backgrounds with AI. Upload, process, and download transparent PNG images in seconds.")
+  keywords    String   @default("AI background remover, background removal, transparent PNG, image editing")
+  footerText  String   @default("Powered by Nobe")
+  installedAt DateTime?
+  termsOfServiceUrl String @default("")
+  privacyPolicyUrl  String @default("")
+  termsOfServiceContent String @default("") @db.Text
+  privacyPolicyContent String @default("") @db.Text
+  logoUrl     String?
+  photoroomApiKeyEncrypted String?
+  briaApiKeyEncrypted String?
+  grsaiApiKeyEncrypted String?
+  minimaxH3ApiKeyEncrypted String?
+  videoApiEnabled Boolean @default(false)
+  ecommerceGptEnabled Boolean @default(false)
+  ecommerceGptPointsCost Int @default(5)
+  ecommerceNanoEnabled Boolean @default(false)
+  ecommerceNanoPointsCost Int @default(5)
+  videoPointsPerSecond Int @default(1)
+  bananaApiKeyEncrypted String?
+  nanoProvider String @default("grsai")
+  nanoHybridCleanupEnabled Boolean @default(false)
+  nanoHybridCleanupPointsCost Int @default(1)
+  ossEnabled Boolean @default(false)
+  ossRegion String?
+  ossEndpoint String?
+  ossBucket String?
+  ossAccessKeyId String?
+  ossAccessKeySecretEncrypted String?
+  ossCustomDomain String?
+  ossPathPrefix String @default("nobe")
+  pointsPerImage Int @default(1)
+  briaPointsCost Int @default(1)
+  nanoPointsCost Int @default(1)
+  nano1KPointsCost Int @default(1)
+  nano2KPointsCost Int @default(1)
+  nano4KPointsCost Int @default(1)
+  nano8KPointsCost Int @default(1)
+  briaApiEnabled Boolean @default(true)
+  nanoApiEnabled Boolean @default(true)
+  briaDisplayName String @default("Bria RMBG 3.0")
+  briaDescription String @default("快速一键智能抠图，精准识别主体并保留边缘细节。")
+  nanoDisplayName String @default("Nano Banana 3")
+  nanoDescription String @default("AI 精细抠图，支持自定义描述词与透明背景。")
+  workspaceUploadHint String @default("点击下方区域或拖放图片，开始处理。")
+  workspaceIntroText String @default("专注于精准抠图、保留细节与高品质图像处理的创作空间。")
+  inviterRewardPoints Int @default(10)
+  inviteeRewardPoints Int @default(5)
+  dailyCheckinPoints Int @default(5)
+  checkin7DayThreshold Int @default(7)
+  checkin7DayBonusPoints Int @default(20)
+  checkin30DayThreshold Int @default(30)
+  checkin30DayBonusPoints Int @default(100)
+  paymentPackagesJson String @default("[]")
+  alipayOfficialEnabled Boolean @default(false)
+  alipayOfficialAppId String?
+  alipayOfficialPrivateKeyEncrypted String?
+  alipayOfficialPublicKey String?
+  alipayOfficialGateway String @default("https://openapi.alipay.com/gateway.do")
+  alipayOfficialNotifyUrl String?
+  alipayOfficialReturnUrl String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_setting")
+}
+
+
+model FriendLink {
+  id        String   @id @default(cuid())
+  name      String
+  translationsJson String @default("{}")
+  url       String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([active, sortOrder])
+  @@map("friend_link")
+}
+
+model NavigationItem {
+  id          String   @id @default(cuid())
+  label       String
+  translationsJson String @default("{}")
+  url         String
+  parentId    String?
+  parent      NavigationItem?  @relation("NavigationTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    NavigationItem[] @relation("NavigationTree")
+  sortOrder   Int      @default(0)
+  showOnHome  Boolean  @default(true)
+  showInApp   Boolean  @default(false)
+  showOnMobile Boolean @default(true)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([parentId, sortOrder])
+  @@map("navigation_item")
+}
+
+
+model Announcement {
+  id          String   @id @default(cuid())
+  title       String
+  content     String   @db.Text
+  translationsJson String @default("{}")
+  style       String   @default("banner")
+  buttonText  String   @default("知道了")
+  active      Boolean  @default(false)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([active, startsAt, endsAt])
+  @@map("announcement")
+}
+
+
+model NanoProcessingTask {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localTaskId    String
+  providerTaskId String   @unique
+  provider       String   @default("grsai")
+  status         String   @default("processing")
+  resultUrlsJson String?
+  error          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([userId, localTaskId])
+  @@index([userId, status, createdAt])
+  @@map("nano_processing_task")
+}
+
+
+model DailyCheckin {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dateKey     String
+  streakDays  Int
+  dailyPoints Int
+  bonusPoints Int @default(0)
+  createdAt   DateTime @default(now())
+
+  @@unique([userId, dateKey])
+  @@index([userId, dateKey])
+  @@map("daily_checkin")
+}
+
+
+model VideoGenerationTask {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerTaskId String   @unique
+  status         String   @default("processing")
+  prompt         String   @db.Text
+  originalName   String
+  fileName       String?
+  resolution     String
+  duration       Int
+  aspectRatio    String
+  pointsCost     Int      @default(0)
+  error          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+  @@map("video_generation_task")
+}
+
+
+model EcommerceGenerationTask {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localTaskId    String   @unique
+  providerTaskId String   @unique
+  model          String
+  tool           String
+  status         String   @default("processing")
+  prompt         String   @db.Text
+  originalName   String
+  resultUrlsJson String?
+  error          String?
+  pointsCost     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([userId, status])
+  @@map("ecommerce_generation_task")
+}

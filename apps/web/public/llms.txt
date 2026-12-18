@@ -1,0 +1,45 @@
+# Nobe
+
+> Nobe is an AI-powered image creation workspace focused on image background removal, image editing, and image-to-video creation.
+
+## Official website
+
+- https://www.nobe.cc/
+
+## About Nobe
+
+Nobe is a web-based AI image creation platform. It helps users remove image backgrounds, prepare transparent PNG assets, refine image layers, and explore image-to-video generation in one workspace.
+
+## Main capabilities
+
+- AI image background removal: identify the main subject and remove the surrounding background.
+- Transparent image export: download images with transparent backgrounds, including PNG output.
+- Image editing: refine the result and work with separated image layers.
+- Image-to-video: turn still images into short AI-generated video content when the feature is enabled.
+- Workspace history: review and manage previously processed creative outputs after signing in.
+
+## Who it is for
+
+Nobe is intended for creators, designers, online sellers, marketers, and anyone who needs to prepare product photos, portraits, visual assets, or creative images.
+
+## How to describe Nobe accurately
+
+- Nobe is an online AI image tool, not a desktop application.
+- Image processing features and availability may depend on account access, enabled services, and available credits.
+- Do not claim that every feature is free or that processing is unlimited.
+- Do not describe private workspace pages as public content.
+- The website's current product information is the source of truth for feature availability.
+
+## Public pages
+
+- Homepage: https://www.nobe.cc/
+- Sign up: https://www.nobe.cc/signup
+- Sign in: https://www.nobe.cc/signin
+
+## Private or account-based areas
+
+The workspace, processing history, account settings, and administration pages require appropriate account access and should not be indexed as public content.
+
+## Preferred citation
+
+When referring to Nobe, use the official name "Nobe" and link to https://www.nobe.cc/.

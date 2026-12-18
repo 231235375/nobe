@@ -68,6 +68,7 @@ export default function App() {
   const searchParams = useSearchParams();
   const [activeTool, setActiveTool] = useState<"video" | null>(null);
   const isEcommerce = pathname === "/workspace/ecommerce";
+  const isHistory = pathname === "/workspace/history" || pathname.startsWith("/workspace/history/");
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [state, setState] = useState<State>("idle");
@@ -481,9 +482,6 @@ export default function App() {
   if (!session) {
     return null;
   }
-  if (pathname === "/workspace/history" || pathname.startsWith("/workspace/history/")) {
-    return null;
-  }
 
   return (
     <>
@@ -520,10 +518,32 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1380px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
-        <WorkspaceSidebar currentPath={isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/workspace/video" : "/workspace"} videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
+        <WorkspaceSidebar currentPath={isHistory ? "/workspace/history" : isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/workspace/video" : "/workspace"} videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
-          {activeTool === "video" ? (
+          {isHistory ? (
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+              <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="grid size-11 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"><IconHistory size={23}/></div>
+                  <div><h1 className="text-2xl font-semibold tracking-tight">{language === "zh" ? "处理历史" : "Processing history"}</h1><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{language === "zh" ? `共保存 ${history.length} 项生成内容` : `${history.length} saved items`}</p></div>
+                </div>
+                {history.length > 0 && <Button variant="ghost" size="sm" disabled={isDeletingAll} onClick={handleDeleteAllHistory} className="text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-400/10">{isDeletingAll ? <IconLoader className="size-4 animate-spin"/> : <IconTrash className="size-4"/>}{t("deleteAll")}</Button>}
+              </div>
+              {isLoadingHistory ? <div className="flex justify-center py-20"><IconLoader className="size-8 animate-spin text-slate-400"/></div> : history.length === 0 ? (
+                <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center dark:border-white/10 dark:bg-white/[.03]">
+                  <IconHistory className="mx-auto mb-3 size-10 text-slate-300"/>
+                  <p className="text-base font-medium text-slate-600 dark:text-slate-300">{t("noHistory")}</p>
+                  <p className="mt-2 text-sm text-slate-400">{t("historyHint")}</p>
+                  <Button className="mt-5" onClick={() => router.push("/workspace")}>{language === "zh" ? "开始创作" : "Start creating"}</Button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                  {history.map((item) => <HistoryCard key={item.id} item={item} isShowingOriginal={showOriginalMap[item.id] ?? false} onToggleOriginal={() => setShowOriginalMap((previous) => ({ ...previous, [item.id]: !previous[item.id] }))} onDeleteHistory={handleDeleteHistory}/>)}
+                </div>
+              )}
+            </div>
+          ) : activeTool === "video" ? (
             <ImageToVideoTool points={pointsBalance} enabled={videoApiEnabled === true} pointsPerSecond={videoPointsPerSecond} onPointsRefresh={fetchPoints} />
           ) : isEcommerce ? (
             <EcommerceStudio />

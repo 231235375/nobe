@@ -21,6 +21,7 @@ export default function FileSelector({
   showContinue = true,
   onFilesChange,
   singleImageMode = false,
+  videoStyle = false,
   dropAreaClassName,
 }: {
   className?: string;
@@ -31,6 +32,7 @@ export default function FileSelector({
   showContinue?: boolean;
   onFilesChange?: (count: number) => void;
   singleImageMode?: boolean;
+  videoStyle?: boolean;
   dropAreaClassName?: string;
 }) {
   const { t } = useLanguage();
@@ -66,9 +68,9 @@ export default function FileSelector({
   };
 
   return (
-    <div className={cn("flex flex-col gap-2 rounded-xl", singleImageMode ? "p-0" : "border p-5", className)}>
+    <div className={cn("flex flex-col gap-3 rounded-xl", singleImageMode || videoStyle ? "p-0" : "border p-5", className)}>
       {/* Drop area: hide immediately after one Nano image is selected */}
-      {!(singleImageMode && files.length > 0) && <div
+      {!(singleImageMode && files.length > 0) && !(videoStyle && files.length > 0) && <div
         role="button"
         onClick={openFileDialog}
         onDragEnter={handleDragEnter}
@@ -76,7 +78,7 @@ export default function FileSelector({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
         data-dragging={isDragging || undefined}
-        className={cn("flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-input p-4 transition-colors hover:cursor-cell hover:bg-accent/50 has-disabled:pointer-events-none has-disabled:opacity-50 has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50", dropAreaClassName)}
+        className={cn(videoStyle ? "flex min-h-[220px] w-full flex-col items-center justify-center rounded-2xl border border-dashed border-sky-300 bg-sky-50/50 px-5 py-8 text-center transition hover:cursor-pointer hover:border-sky-500 hover:bg-sky-50 dark:border-sky-400/20 dark:bg-sky-400/[.03] dark:hover:bg-sky-400/[.07]" : "flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-input p-4 transition-colors hover:cursor-cell hover:bg-accent/50 has-disabled:pointer-events-none has-disabled:opacity-50 has-[input:focus]:border-ring has-[input:focus]:ring-[3px] has-[input:focus]:ring-ring/50 data-[dragging=true]:bg-accent/50", dropAreaClassName)}
       >
         <input
           {...getInputProps()}
@@ -117,8 +119,19 @@ export default function FileSelector({
 
       {/* File list */}
       {files.length > 0 && (
-        <div className="space-y-2">
-          {files.map((file) => (
+        <div className={cn(videoStyle ? "grid grid-cols-2 gap-3 sm:grid-cols-3" : "space-y-2")}>
+          {videoStyle ? files.map((file) => (
+            <div key={file.id} className="group relative min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-black/20">
+              <div className="flex aspect-square w-full items-center justify-center overflow-hidden p-1.5">
+                {file.file instanceof File ? <img src={file.preview} alt={file.file.name} className="max-h-full max-w-full object-contain" /> : <IconPhoto className="size-8 opacity-50" />}
+              </div>
+              <div className="border-t border-slate-200 bg-white px-2 py-1.5 dark:border-white/10 dark:bg-[#102235]">
+                <p className="truncate text-[11px] text-slate-500">{file.file.name}</p>
+                <p className="text-[10px] text-slate-400">{formatBytes(file.file.size)}</p>
+              </div>
+              <button type="button" aria-label="Remove image" onClick={() => removeFile(file.id)} className="absolute right-2 top-2 grid size-7 place-items-center rounded-full bg-slate-900/75 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-600">×</button>
+            </div>
+          )) : files.map((file) => (
             <div
               key={file.id}
               className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch border-0 p-0")}
@@ -130,7 +143,7 @@ export default function FileSelector({
                     <img
                       src={file.preview}
                       alt={file.file.name}
-                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[420px] min-h-40 w-full object-contain bg-transparent")}
+                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[min(65vh,640px)] min-h-40 w-full object-contain bg-transparent")}
                     />
                   ) : (
                     <IconPhoto
@@ -185,8 +198,10 @@ export default function FileSelector({
             </div>
           ))}
 
+          {videoStyle && files.length < 10 && <button type="button" onClick={openFileDialog} className="flex aspect-square min-w-0 flex-col items-center justify-center rounded-xl border border-dashed border-sky-300 bg-sky-50/50 text-sky-700 transition hover:border-sky-500 hover:bg-sky-50 dark:border-sky-400/20 dark:bg-sky-400/[.03] dark:text-sky-300"><IconPhotoPlus size={24}/><span className="mt-2 text-xs font-medium">{t("addImage")}</span></button>}
+
           {/* Action buttons */}
-          {files.length > 0 && !singleImageMode && (
+          {files.length > 0 && !singleImageMode && !videoStyle && (
             <div className="flex justify-between items-center mt-5">
               <Button
                 size="sm"

@@ -688,7 +688,7 @@ export default function App() {
         </div>
       )}
 
-      {pathname !== "/workspace/video" && <div className="hidden md:block pb-20 xl:pb-0"><Footer showFriendLinks={false} alwaysShow /></div>}
+      <div className="hidden md:block pb-20 xl:pb-0"><Footer showFriendLinks={false} alwaysShow /></div>
     </>
   );
 }

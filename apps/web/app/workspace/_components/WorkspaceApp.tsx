@@ -66,7 +66,7 @@ export default function App() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [activeTool, setActiveTool] = useState<"video" | null>(null);
+
   const isEcommerce = pathname === "/workspace/ecommerce";
   const isHistory = pathname === "/workspace/history" || pathname.startsWith("/workspace/history/");
   const { t, language } = useLanguage();
@@ -135,22 +135,24 @@ export default function App() {
 
   const { data: session, isPending } = authClient.useSession();
 
+  const activeTool: "video" | null =
+    pathname === "/workspace/video" || (pathname === "/workspace" && searchParams.get("tool") === "video")
+      ? "video"
+      : null;
+  const previousPathnameRef = useRef(pathname);
+
   useLayoutEffect(() => {
-    if (pathname !== "/workspace/video" || window.innerWidth >= 768) return;
-    // Prevent the previously tapped mobile navigation link from retaining focus
-    // and pulling the newly rendered video page down to the bottom.
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    if (previousPathnameRef.current === pathname) return;
+    previousPathnameRef.current = pathname;
+    // Workspace tools share a persistent layout. Reset scroll synchronously
+    // when the route changes so a shorter tool page cannot clamp the old
+    // scroll position to its footer.
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
 
   useEffect(() => {
-    setActiveTool(pathname === "/workspace/video" || (pathname === "/workspace" && searchParams.get("tool") === "video") ? "video" : null);
-  }, [pathname, searchParams]);
-
-  useEffect(() => {
-    const isVideo = activeTool === "video" && (pathname === "/workspace/video" || pathname === "/workspace");
+    const isVideo = activeTool === "video";
     const isCutout = pathname === "/workspace/cutout";
-    if (pathname !== "/workspace/video" && pathname !== "/workspace" && activeTool !== null) setActiveTool(null);
     setActiveWorkspaceView(isCutout);
     setActiveMobileNav(isVideo ? "video" : isCutout ? "cutout" : "home");
   }, [pathname, activeTool]);
@@ -590,7 +592,7 @@ export default function App() {
                   <h3 className="mt-4 text-lg font-semibold">{tr("电商创作","E-commerce creative studio","EC制作","이커머스 크리에이티브","Création e-commerce","E-Commerce-Kreation")}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">{tr("一站式制作商品主图、服饰展示图、电商套图与详情图。","Create product images, fashion visuals, e-commerce image sets and detail pages in one place.","商品画像、ファッション画像、EC画像セットや詳細画像をまとめて作成。","상품 이미지, 패션 비주얼, 이커머스 이미지 세트와 상세 이미지를 한곳에서 제작하세요.","Créez visuels produits, mode, séries e-commerce et images détaillées au même endroit.","Erstellen Sie Produktbilder, Fashion-Visuals, E-Commerce-Sets und Detailbilder an einem Ort.")}</p>
                   <div className="mt-4 flex items-center justify-end border-t border-slate-100 pt-3 dark:border-white/10"><span className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white">{tr("进入电商创作","Open e-commerce studio","EC制作を開く","이커머스 제작 열기","Ouvrir le studio e-commerce","E-Commerce-Studio öffnen")} <IconChevronRight size={16}/></span></div>
                 </Link>
-                {videoApiEnabled === true && <button type="button" onClick={() => { setActiveTool("video"); setActiveMobileNav("video"); setActiveWorkspaceView(false); router.push("/workspace/video"); }} className="group rounded-[20px] border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-xl hover:shadow-fuchsia-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-5">
+                {videoApiEnabled === true && <button type="button" onClick={() => { setActiveMobileNav("video"); setActiveWorkspaceView(false); router.push("/workspace/video", { scroll: false }); }} className="group rounded-[20px] border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-xl hover:shadow-fuchsia-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-5">
                   <div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-xl bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-300"><IconVideo size={20}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">{tr("已启用","Enabled","有効","사용 중","Activé","Aktiviert")}</span></div>
                   <h3 className="mt-4 text-lg font-semibold">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">{tr("上传图片并生成动态视频，让静态画面动起来。","Turn still images into dynamic videos with AI.","画像からAIで動きのある動画を生成します。","이미지를 업로드해 AI로 움직이는 영상을 만드세요.","Transformez vos images fixes en vidéos animées avec l’IA.","Erstellen Sie mit KI dynamische Videos aus Standbildern.")}</p>
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/10"><span className="text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">{videoPointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-fuchsia-600 px-3 py-2 text-xs font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>

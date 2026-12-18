@@ -39,7 +39,7 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen overflow-hidden bg-[#f7fbff] text-slate-950 dark:bg-[#071321] dark:text-white">
-      <header className="sticky top-0 z-50 border-b border-sky-100/80 bg-white/85 px-4 py-3 backdrop-blur-2xl dark:border-white/10 dark:bg-[#071321]/85 sm:px-7">
+      <header className="sticky top-0 z-50 border-b border-sky-100/80 bg-white/85 px-4 py-2 backdrop-blur-2xl dark:border-white/10 dark:bg-[#071321]/85 sm:px-7 md:py-3">
         <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-4">
           <Link href="/" className="shrink-0"><SiteLogo /></Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex"><DynamicNavigation surface="home" /></nav>

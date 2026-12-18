@@ -488,7 +488,7 @@ export default function App() {
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100/80 bg-white/95 px-4 py-3 shadow-[0_10px_35px_-28px_rgba(25,118,210,.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-7 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
+      <header className="sticky top-0 z-[100] w-full max-w-full border-b border-sky-100/80 bg-white/95 px-4 py-2 shadow-[0_10px_35px_-28px_rgba(25,118,210,.45)] backdrop-blur-2xl dark:border-white/10 dark:bg-[#081827]/95 sm:px-7 md:py-3 md:[&_*]:font-sans" style={{ zIndex: 100 }}>
         <div className="flex justify-center items-center w-full">
           <div className="flex min-w-0 justify-between items-center gap-3 w-full max-w-[1380px]">
             <Link

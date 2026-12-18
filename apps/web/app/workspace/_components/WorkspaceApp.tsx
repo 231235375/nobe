@@ -481,6 +481,9 @@ export default function App() {
   if (!session) {
     return null;
   }
+  if (pathname === "/workspace/history" || pathname.startsWith("/workspace/history/")) {
+    return null;
+  }
 
   return (
     <>

@@ -144,11 +144,11 @@ export default function ImageToVideoTool({ points, enabled, pointsPerSecond, onP
     <>
 
 
-      <div className="w-full min-w-0 bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
+      <div className="w-full min-w-0 text-slate-900 dark:text-slate-100">
 
 
-        <div className="min-w-0 w-full overflow-x-hidden">
-          <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+        <div className="mx-auto min-h-[calc(100vh-68px)] min-w-0 w-full max-w-[1440px] overflow-x-hidden px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+          <div className="w-full">
             <WorkspaceFlowHeader
               title={tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}
               description={tr("上传图片并描述画面变化，生成一段动态视频。","Upload images and describe the motion to create a video.","画像をアップロードし、動きを説明して動画を生成します。","이미지를 업로드하고 움직임을 설명해 동영상을 생성하세요.","Importez des images et décrivez le mouvement souhaité.","Laden Sie Bilder hoch und beschreiben Sie die gewünschte Bewegung.")}

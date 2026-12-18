@@ -5,7 +5,7 @@ import { IconChevronRight } from "@tabler/icons-react";
 
 /** Shared visual primitives for tools rendered inside the Nobe workspace shell. */
 export const workspaceFlowPanelClassName =
-  "rounded-[24px] border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#0d2032]";
+  "rounded-2xl border border-slate-200/90 bg-white shadow-sm dark:border-white/10 dark:bg-[#102235]";
 
 export function WorkspaceFlowHeader({
   title,
@@ -15,7 +15,7 @@ export function WorkspaceFlowHeader({
   description: string;
 }) {
   return (
-    <header className="mb-7 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-white/10">
+    <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-5 dark:border-white/10">
       <div>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-400">{description}</p>

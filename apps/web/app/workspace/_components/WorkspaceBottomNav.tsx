@@ -31,7 +31,7 @@ export default function WorkspaceBottomNav() {
   const isHistory = pathname === "/workspace/history";
   const isEcommerce = pathname === "/workspace/ecommerce";
   const itemClass = "flex min-w-[64px] max-w-[88px] shrink-0 flex-[0_0_20%] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[10px] font-semibold transition";
-  const activeClass = "bg-sky-100 text-sky-800 dark:bg-sky-400/20 dark:text-sky-200";
+  const activeClass = "bg-violet-100 text-violet-800 dark:bg-violet-400/20 dark:text-violet-200";
   const inactiveClass = "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white";
 
   return (

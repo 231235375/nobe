@@ -217,7 +217,7 @@ export default function EcommerceStudio() {
         <span className={`inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium ${selectedModelEnabled ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300" : "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300"}`}>● {selectedModelEnabled ? (isEnglish ? "Service available" : "生成服务可用") : (serviceConfig.loaded ? (isEnglish ? "Service unavailable" : "生成服务暂未开放") : (isEnglish ? "Checking service…" : "正在检查服务…"))}</span>
       </div>
 
-      <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-sm dark:border-white/10 dark:bg-[#102235] sm:grid-cols-4">
         {(Object.keys(toolLabels) as ToolKey[]).map((key) => (
           <button key={key} type="button" onClick={() => setActiveTool(key)} className={`rounded-xl px-3 py-3 text-left transition ${activeTool === key ? "bg-slate-900 text-white shadow-sm dark:bg-white dark:text-slate-900" : "text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"}`}>
             <span className="block text-sm font-semibold">{isEnglish ? toolLabels[key].en : toolLabels[key].zh}</span>

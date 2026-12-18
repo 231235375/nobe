@@ -23,14 +23,13 @@ import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
 import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
 import { workspaceFlowPanelClassName } from "@/app/workspace/_components/WorkspaceFlow";
-const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
+const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:px-10"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
 const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
   loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:px-10"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
 });
 import { useLanguage } from "@/components/language-provider";
 import {
   IconCloudUpload,
-  IconDots,
   IconLoader,
   IconAlertOctagon,
   IconHistory,
@@ -72,8 +71,7 @@ export default function App() {
   const { t, language } = useLanguage();
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) => ({ zh, en, ja, ko, fr, de })[language];
   const [state, setState] = useState<State>("idle");
-  const [activeWorkspaceView, setActiveWorkspaceView] = useState(false);
-  const [activeMobileNav, setActiveMobileNav] = useState<"home" | "cutout" | "video">("home");
+  const activeWorkspaceView = pathname === "/workspace/cutout";
   // Keep the processing flag separate so JSX branch narrowing does not make valid state checks impossible.
   const isProcessing = state === "processing";
   const [processingState, setProcessingState] = useState<
@@ -149,13 +147,6 @@ export default function App() {
     // scroll position to its footer.
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, [pathname]);
-
-  useEffect(() => {
-    const isVideo = activeTool === "video";
-    const isCutout = pathname === "/workspace/cutout";
-    setActiveWorkspaceView(isCutout);
-    setActiveMobileNav(isVideo ? "video" : isCutout ? "cutout" : "home");
-  }, [pathname, activeTool]);
 
   const fetchPoints = async () => {
     try {
@@ -527,7 +518,7 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1380px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
+      <main className="mx-auto flex min-h-[calc(100vh-60px)] w-full max-w-[1600px] min-w-0 overflow-hidden bg-[#f4f7fb] text-slate-900 dark:bg-[#071321] dark:text-slate-100">
         <WorkspaceSidebar currentPath={isHistory ? "/workspace/history" : isEcommerce ? "/workspace/ecommerce" : activeWorkspaceView ? "/workspace/cutout" : activeTool === "video" ? "/workspace/video" : "/workspace"} videoEnabled={videoApiEnabled} cutoutEnabled={briaApiEnabled || nanoApiEnabled} />
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
@@ -535,7 +526,7 @@ export default function App() {
             <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="grid size-11 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/15 dark:text-sky-300"><IconHistory size={23}/></div>
+                  <div className="grid size-11 place-items-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300"><IconHistory size={23}/></div>
                   <div><h1 className="text-2xl font-semibold tracking-tight">{language === "zh" ? "处理历史" : "Processing history"}</h1><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{language === "zh" ? `共保存 ${history.length} 项生成内容` : `${history.length} saved items`}</p></div>
                 </div>
                 {history.length > 0 && <Button variant="ghost" size="sm" disabled={isDeletingAll} onClick={handleDeleteAllHistory} className="text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-400/10">{isDeletingAll ? <IconLoader className="size-4 animate-spin"/> : <IconTrash className="size-4"/>}{t("deleteAll")}</Button>}
@@ -567,7 +558,7 @@ export default function App() {
                     <span className="inline-flex items-center gap-2 rounded-full border border-sky-200/20 bg-sky-200/10 px-3 py-1.5 text-[10px] font-bold tracking-[.2em] text-sky-100"><IconSparkles size={13}/> {tr("NOBE 创作工作室","NOBE CREATIVE STUDIO","NOBEクリエイティブスタジオ","NOBE 크리에이티브 스튜디오","STUDIO CRÉATIF NOBE","NOBE KREATIVSTUDIO")}</span>
                     <h1 className="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">{t("welcomeHeadline")}</h1>
                     <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">{workspaceIntroText}</p>
-                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); setActiveWorkspaceView(true); router.push("/workspace/cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> {t("startCreating")} <IconChevronRight size={16}/></button>
+                    <button type="button" onClick={() => { setSelectedEngine(briaApiEnabled ? "bria" : "nano"); router.push("/workspace/cutout"); }} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-slate-900 shadow-lg transition hover:-translate-y-0.5 hover:bg-sky-50"><IconPhoto size={17}/> {t("startCreating")} <IconChevronRight size={16}/></button>
                   </div>
                   <div className="grid grid-cols-2 gap-3 lg:min-w-[310px]">
                     <div className="rounded-2xl border border-white/10 bg-white/[.08] p-4 backdrop-blur"><p className="text-xs text-slate-300">{t("availablePoints")}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pointsBalance.toLocaleString()}</p><Link href="/recharge" className="mt-3 inline-flex rounded-lg bg-sky-400/15 px-3 py-1.5 text-xs font-semibold text-sky-200 hover:bg-sky-400/25">{t("topUpPoints")}</Link></div>
@@ -592,7 +583,7 @@ export default function App() {
                   <h3 className="mt-4 text-lg font-semibold">{tr("电商创作","E-commerce creative studio","EC制作","이커머스 크리에이티브","Création e-commerce","E-Commerce-Kreation")}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">{tr("一站式制作商品主图、服饰展示图、电商套图与详情图。","Create product images, fashion visuals, e-commerce image sets and detail pages in one place.","商品画像、ファッション画像、EC画像セットや詳細画像をまとめて作成。","상품 이미지, 패션 비주얼, 이커머스 이미지 세트와 상세 이미지를 한곳에서 제작하세요.","Créez visuels produits, mode, séries e-commerce et images détaillées au même endroit.","Erstellen Sie Produktbilder, Fashion-Visuals, E-Commerce-Sets und Detailbilder an einem Ort.")}</p>
                   <div className="mt-4 flex items-center justify-end border-t border-slate-100 pt-3 dark:border-white/10"><span className="inline-flex items-center gap-2 rounded-lg bg-sky-600 px-3 py-2 text-xs font-semibold text-white">{tr("进入电商创作","Open e-commerce studio","EC制作を開く","이커머스 제작 열기","Ouvrir le studio e-commerce","E-Commerce-Studio öffnen")} <IconChevronRight size={16}/></span></div>
                 </Link>
-                {videoApiEnabled === true && <button type="button" onClick={() => { setActiveMobileNav("video"); setActiveWorkspaceView(false); router.push("/workspace/video", { scroll: false }); }} className="group rounded-[20px] border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-xl hover:shadow-fuchsia-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-5">
+                {videoApiEnabled === true && <button type="button" onClick={() => { router.push("/workspace/video", { scroll: false }); }} className="group rounded-[20px] border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-xl hover:shadow-fuchsia-900/5 dark:border-white/10 dark:bg-[#102235] sm:p-5">
                   <div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-xl bg-fuchsia-50 text-fuchsia-700 dark:bg-fuchsia-400/10 dark:text-fuchsia-300"><IconVideo size={20}/></span><span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300">{tr("已启用","Enabled","有効","사용 중","Activé","Aktiviert")}</span></div>
                   <h3 className="mt-4 text-lg font-semibold">{tr("图生视频","Image to video","画像から動画","이미지에서 동영상","Image en vidéo","Bild zu Video")}</h3><p className="mt-1 max-w-md text-xs leading-5 text-slate-500 dark:text-slate-400">{tr("上传图片并生成动态视频，让静态画面动起来。","Turn still images into dynamic videos with AI.","画像からAIで動きのある動画を生成します。","이미지를 업로드해 AI로 움직이는 영상을 만드세요.","Transformez vos images fixes en vidéos animées avec l’IA.","Erstellen Sie mit KI dynamische Videos aus Standbildern.")}</p>
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-white/10"><span className="text-sm font-semibold text-fuchsia-700 dark:text-fuchsia-300">{videoPointsPerSecond} {tr("积分 / 秒","points / second","ポイント / 秒","포인트 / 초","points / seconde","Punkte / Sekunde")}</span><span className="inline-flex items-center gap-2 rounded-lg bg-fuchsia-600 px-3 py-2 text-xs font-semibold text-white">{tr("进入工作区","Open workspace","ワークスペースを開く","작업 공간 열기","Ouvrir l’espace de travail","Arbeitsbereich öffnen")} <IconChevronRight size={16}/></span></div>
@@ -601,7 +592,7 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1600px] px-3 py-4 sm:px-5 sm:py-6 xl:px-8">
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-white/10">
                 <div><h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{selectedEngine === "bria" ? tr("智能抠图工作区","Smart cutout workspace","スマート切り抜きワークスペース","스마트 배경 제거 작업 공간","Espace de détourage intelligent","Arbeitsbereich für intelligente Freistellung") : tr("Nano Banana 创作工作区","Nano Banana workspace","Nano Bananaワークスペース","Nano Banana 작업 공간","Espace de travail Nano Banana","Nano-Banana-Arbeitsbereich")}</h1><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tr("上传图片，在画布中预览，并在设置面板中调整处理参数。","Upload an image, preview it on the canvas, and adjust processing settings in the side panel.","画像をアップロードしてキャンバスでプレビューし、設定パネルで処理内容を調整します。","이미지를 업로드하고 캔버스에서 미리 본 다음 설정 패널에서 처리 옵션을 조정하세요.","Importez une image, prévisualisez-la sur la zone de travail et ajustez les paramètres dans le panneau latéral.","Laden Sie ein Bild hoch, sehen Sie es auf der Arbeitsfläche an und passen Sie die Verarbeitung im Seitenbereich an.")}</p></div>
                 

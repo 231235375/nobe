@@ -52,7 +52,7 @@ export default function FileSelector({
     multiple: !singleImageMode,
     accept: "image/jpeg,image/png,image/webp",
     maxFiles: singleImageMode ? 1 : 10,
-    maxSize: (videoStyle ? 10 : 50) * 1024 * 1024, // Bria: 10 MB; other upload modes: 50 MB
+    maxSize: (singleImageMode ? 20 : videoStyle ? 10 : 50) * 1024 * 1024, // Nano Banana: 20 MB; Bria: 10 MB
   });
 
   useEffect(() => {
@@ -97,11 +97,10 @@ export default function FileSelector({
           <p className="mb-2 text-xs text-slate-400">
             {t("dragDrop")}
           </p>
-          {!singleImageMode && (
+          {(singleImageMode || !singleImageMode) && (
             <div className="flex flex-wrap justify-center gap-1 text-sm text-muted-foreground/70">
-              <span>{t("maxFiles")}</span>
-              <span> • </span>
-              <span>{videoStyle ? t("briaEach") : t("each")}</span>
+              <span>{singleImageMode ? t("nanoEach") : videoStyle ? t("briaEach") : t("maxFiles")}</span>
+              {!singleImageMode && <><span> • </span><span>{videoStyle ? t("briaEach") : t("each")}</span></>}
             </div>
           )}
         </div>

@@ -133,16 +133,16 @@ export default function FileSelector({
           )) : files.map((file) => (
             <div
               key={file.id}
-              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch border-0 p-0")}
+              className={cn("flex items-center justify-between gap-3 rounded-xl border p-3 pe-3", singleImageMode && "flex-col items-stretch border-0 p-0 xl:flex-row xl:gap-6 xl:rounded-2xl xl:border-slate-200 xl:bg-white xl:p-5 xl:shadow-sm dark:xl:border-white/10 dark:xl:bg-[#102235]/70")}
             >
-              <div className="flex items-center gap-3 overflow-hidden">
-                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[720px] rounded-xl border-0")}>
+              <div className={cn("flex items-center gap-3 overflow-hidden", singleImageMode && "w-full flex-col xl:w-auto xl:flex-1 xl:flex-row xl:items-center xl:gap-6")}>
+                <div className={cn("flex aspect-square size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border", singleImageMode && "mx-auto aspect-auto h-auto w-full max-w-[720px] rounded-xl border-0 xl:mx-0 xl:h-56 xl:w-64 xl:max-w-none xl:shrink-0 xl:overflow-hidden xl:rounded-xl xl:bg-slate-50 xl:p-2 dark:xl:bg-black/20")}>
                   {file.file instanceof File ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={file.preview}
                       alt={file.file.name}
-                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[min(65vh,640px)] min-h-40 w-full object-contain bg-transparent")}
+                      className={cn("h-full w-full rounded object-cover", singleImageMode && "max-h-[min(65vh,640px)] min-h-40 w-full object-contain bg-transparent xl:h-full xl:max-h-full xl:min-h-0")}
                     />
                   ) : (
                     <IconPhoto
@@ -151,7 +151,7 @@ export default function FileSelector({
                     />
                   )}
                 </div>
-                <div className={cn("flex min-w-0 flex-col gap-0.5", singleImageMode && "w-full text-center")}>
+                <div className={cn("flex min-w-0 flex-col gap-0.5", singleImageMode && "w-full text-center xl:min-w-0 xl:flex-1 xl:text-left")}>
                   <p className="truncate text-sm font-medium">
                     {file.file.name}
                   </p>
@@ -186,7 +186,7 @@ export default function FileSelector({
                 variant={singleImageMode ? "secondary" : "ghost"}
                 className={cn(
                   "-me-2 size-8 text-muted-foreground/80 hover:bg-transparent hover:text-foreground hover:cursor-pointer",
-                  singleImageMode && "mt-2 h-11 min-w-32 self-center rounded-lg border border-primary/20 bg-primary/10 px-5 text-sm font-medium text-primary shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/15 hover:text-primary"
+                  singleImageMode && "mt-2 h-11 min-w-32 self-center rounded-lg border border-primary/20 bg-primary/10 px-5 text-sm font-medium text-primary shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/15 hover:text-primary xl:mt-0 xl:shrink-0"
                 )}
                 onClick={() => removeFile(file.id)}
                 aria-label={singleImageMode ? t("replaceImage") : "Remove file"}

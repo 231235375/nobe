@@ -24,7 +24,7 @@ const messages = {
     errorTitle: "出现了一些问题，请重试。", tryAgain: "重试", processedImages: "已处理图片",
     deleteAll: "全部删除", noHistory: "暂无处理记录。", historyHint: "上传图片移除背景后，处理记录会显示在这里。",
     footer: "由 Nobe 提供", addImage: "添加图片", dragDrop: "拖放图片，或点击浏览", maxFiles: "最多 10 张",
-    each: "每张最大 50MB", briaEach: "单张不超过 10MB", nanoEach: "单张不超过 20MB", removeAll: "移除全部", continue: "继续", original: "原图",
+    each: "每张最大 50MB", briaEach: "单张不超过 10MB", nanoEach: "不超过 20MB", removeAll: "移除全部", continue: "继续", original: "原图",
     deleteHistory: "从历史记录删除", account: "账户", settings: "设置", signOut: "退出登录",
     email: "邮箱地址", password: "密码", name: "昵称", submitSignIn: "登录", submitSignUp: "创建账户",
     processing: "正在处理…", passwordHint: "密码至少 8 位", points: "积分余额",

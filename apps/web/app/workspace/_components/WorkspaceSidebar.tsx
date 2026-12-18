@@ -23,7 +23,7 @@ export default function WorkspaceSidebar({ currentPath, videoEnabled, cutoutEnab
   );
 
   return (
-    <aside className="sticky top-0 hidden h-[calc(100vh-60px)] w-[224px] shrink-0 flex-col items-stretch justify-start border-r border-slate-200/70 px-3 pt-0 pb-5 dark:border-white/10 xl:flex">
+    <aside className="sticky top-9 mt-9 hidden h-fit w-[224px] shrink-0 flex-col items-stretch justify-start rounded-2xl border border-slate-200/70 px-3 py-3 dark:border-white/10 xl:flex xl:self-start">
       <Link href="/workspace" aria-current={currentPath === "/workspace" ? "page" : undefined} className={linkClass(currentPath === "/workspace")}>
         <IconSparkles size={19}/><span>{t("workspaceTitle")}</span>
       </Link>

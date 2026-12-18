@@ -10,6 +10,8 @@ import LanguageToggle from "@/components/LanguageToggle";
 import DynamicNavigation from "@/components/DynamicNavigation";
 import SiteLogo from "@/components/SiteLogo";
 import MobileHeaderMenu from "@/components/MobileHeaderMenu";
+import CheckinRewardButton from "@/components/CheckinRewardButton";
+import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import { useLanguage } from "@/components/language-provider";
 import { IconArrowUpRight, IconCheck, IconSparkles, IconWand, IconLayersIntersect, IconShieldCheck, IconBolt, IconPhoto, IconScissors, IconCloud } from "@tabler/icons-react";
 
@@ -42,12 +44,12 @@ export default function Landing() {
           <Link href="/" className="shrink-0"><SiteLogo /></Link>
           <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300 md:flex"><DynamicNavigation surface="home" /></nav>
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden items-center gap-3 md:flex"><LanguageToggle /><AnimatedThemeToggler className="hover:cursor-pointer" />
+            <div className="hidden items-center gap-3 md:flex"><LanguageToggle /><AnimatedThemeToggler className="hover:cursor-pointer" /><AnnouncementHistoryButton /><CheckinRewardButton authenticated={!!session} />
               {isPending ? <div className="h-9 w-24 animate-pulse rounded-full bg-slate-100 dark:bg-white/10" /> : session ?
                 <Button className="rounded-full bg-[#1976D2] px-5 text-white hover:bg-[#145fae]" render={<Link href="/workspace" />} nativeButton={false}>{t("goToApp")} <IconArrowUpRight className="ml-1 size-4" /></Button> :
                 <><Button className="rounded-full bg-[#1976D2] px-5 text-white hover:bg-[#145fae]" render={<Link href="/signup" />} nativeButton={false}>{t("signUp")}</Button><Button variant="ghost" className="rounded-full" render={<Link href="/signin" />} nativeButton={false}>{t("signIn")}</Button></>}
             </div>
-            <MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} surface="home" />
+            <div className="flex items-center gap-2 md:hidden"><AnnouncementHistoryButton /><CheckinRewardButton variant="mobile" authenticated={!!session} /><MobileHeaderMenu authMode={isPending ? "pending" : session ? "authenticated" : "guest"} surface="home" /></div>
           </div>
         </div>
       </header>

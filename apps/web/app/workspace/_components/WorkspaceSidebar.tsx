@@ -16,14 +16,14 @@ export default function WorkspaceSidebar({ currentPath, videoEnabled, cutoutEnab
   const tr = (zh: string, en: string, ja: string, ko: string, fr: string, de: string) =>
     ({ zh, en, ja, ko, fr, de })[language];
   const linkClass = (active: boolean) => cn(
-    "mb-1 flex w-full items-center gap-3 rounded-xl px-2.5 py-3 text-sm font-normal transition",
+    "mb-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-medium transition-all duration-200",
     active
-      ? "bg-violet-200 text-violet-900 dark:bg-violet-400/30 dark:text-violet-100"
-      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-white"
+      ? "border-violet-200/80 bg-violet-100 text-violet-900 shadow-sm dark:border-violet-300/15 dark:bg-violet-400/20 dark:text-violet-100"
+      : "text-slate-500 hover:border-slate-200/80 hover:bg-white hover:text-slate-900 hover:shadow-sm dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-white"
   );
 
   return (
-    <aside className="sticky top-20 mt-0 hidden h-fit w-[224px] shrink-0 flex-col items-stretch justify-start rounded-2xl border border-slate-200/70 px-3 py-3 dark:border-white/10 xl:flex xl:self-start">
+    <aside className="sticky top-20 mt-0 hidden h-fit w-[224px] shrink-0 flex-col items-stretch justify-start rounded-2xl border border-slate-200/80 bg-white/95 px-3 py-4 shadow-sm shadow-slate-200/50 backdrop-blur-sm dark:border-white/10 dark:bg-[#0d1b2a]/95 dark:shadow-black/10 xl:flex xl:self-start">
       <Link scroll={false} href="/workspace" aria-current={currentPath === "/workspace" ? "page" : undefined} className={linkClass(currentPath === "/workspace")}>
         <IconSparkles size={19}/><span>{t("workspaceTitle")}</span>
       </Link>

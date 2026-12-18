@@ -1,1 +1,0 @@
-ALTER TABLE "site_setting" ADD COLUMN "pointsPerImage" INTEGER NOT NULL DEFAULT 1;

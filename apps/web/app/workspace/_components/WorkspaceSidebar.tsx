@@ -18,7 +18,7 @@ export default function WorkspaceSidebar({ currentPath, videoEnabled, cutoutEnab
   const linkClass = (active: boolean) => cn(
     "mb-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-3 text-sm font-medium transition-all duration-200",
     active
-      ? "border-violet-200/80 bg-violet-100 text-violet-900 shadow-sm dark:border-violet-300/15 dark:bg-violet-400/20 dark:text-violet-100"
+      ? "bg-violet-100 text-violet-900 shadow-sm dark:bg-violet-400/20 dark:text-violet-100"
       : "text-slate-500 hover:border-slate-200/80 hover:bg-white hover:text-slate-900 hover:shadow-sm dark:text-slate-400 dark:hover:border-white/10 dark:hover:bg-white/5 dark:hover:text-white"
   );
 

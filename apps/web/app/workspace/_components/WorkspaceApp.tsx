@@ -25,7 +25,7 @@ import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
 import { workspaceFlowPanelClassName } from "@/app/workspace/_components/WorkspaceFlow";
 const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
 const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
-  loading: () => <div className="mx-auto min-h-[420px] w-full max-w-[1440px] animate-pulse px-4 py-6"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
+  loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:px-10"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
 });
 import { useLanguage } from "@/components/language-provider";
 import {

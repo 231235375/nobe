@@ -7,7 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { AnimatedThemeToggler } from "@workspace/ui/components/animated-theme-toggler";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useLanguage } from "@/components/language-provider";
-import { IconDots, IconX, IconSunMoon, IconChevronDown, IconLogout } from "@tabler/icons-react";
+import { IconDots, IconX, IconSunMoon, IconChevronDown, IconLogout, IconUserCircle } from "@tabler/icons-react";
 
 type Item = { id: string; label: string; url: string; parentId: string | null };
 type Props = {
@@ -95,6 +95,7 @@ export default function MobileHeaderMenu({ authMode = "authenticated", surface =
             ) : (
               <div className="mt-3 space-y-1">
                 {surface === "home" && <Link href="/workspace" onClick={close} className={menuLink}>{t("goToApp")}</Link>}
+                <Link href="/account" onClick={close} className={menuLink}><IconUserCircle className="size-4 text-muted-foreground" />{t("account")}</Link>
                 {surface === "app" && isAdmin && <Link href="/admin" onClick={close} className={menuLink + " bg-[#111] text-white hover:bg-[#292929]"}>{t("adminTitle")}</Link>}
               </div>
             )}

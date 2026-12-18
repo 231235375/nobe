@@ -23,9 +23,9 @@ import AnnouncementHistoryButton from "@/components/AnnouncementHistoryButton";
 import Footer from "@/components/Footer";
 import WorkspaceSidebar from "@/app/workspace/_components/WorkspaceSidebar";
 import { workspaceFlowPanelClassName } from "@/app/workspace/_components/WorkspaceFlow";
-const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:px-10"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
+const EcommerceStudio = dynamic(() => import("@/app/workspace/_components/EcommerceStudio"), { loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:pl-10 xl:pr-0"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 h-[420px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div> });
 const ImageToVideoTool = dynamic(() => import("@/app/workspace/_components/ImageToVideoTool"), {
-  loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:px-10"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
+  loading: () => <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] animate-pulse px-4 py-6 sm:px-7 sm:py-9 xl:pl-10 xl:pr-0"><div className="h-8 w-48 rounded-lg bg-slate-200/70 dark:bg-white/10"/><div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_390px]"><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/><div className="h-[360px] rounded-3xl bg-slate-200/70 dark:bg-white/10"/></div></div>,
 });
 import { useLanguage } from "@/components/language-provider";
 import {
@@ -525,7 +525,7 @@ export default function App() {
 
         <div className="min-w-0 flex-1 overflow-x-hidden pb-24 xl:pb-0">
           {isHistory ? (
-            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:pl-10 xl:pr-0">
               <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                   <div className="grid size-11 place-items-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300"><IconHistory size={23}/></div>
@@ -551,7 +551,7 @@ export default function App() {
           ) : isEcommerce ? (
             <EcommerceStudio />
           ) : !activeWorkspaceView ? (
-            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:pl-10 xl:pr-0">
               <div className="relative overflow-hidden rounded-[28px] bg-[#0b2340] px-5 py-8 text-white shadow-[0_24px_70px_-38px_rgba(12,74,130,.6)] sm:px-9 sm:py-10">
                 <div className="pointer-events-none absolute -right-20 -top-28 size-80 rounded-full border-[42px] border-sky-300/10"/>
                 <div className="pointer-events-none absolute -bottom-28 right-1/3 size-64 rounded-full bg-blue-500/20 blur-3xl"/>
@@ -594,7 +594,7 @@ export default function App() {
               </div>
             </div>
           ) : (
-            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:px-10">
+            <div className="mx-auto min-h-[calc(100vh-68px)] w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-9 xl:pl-10 xl:pr-0">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-white/10">
                 <div><h1 className="mt-1 text-xl font-semibold tracking-tight sm:text-2xl">{selectedEngine === "bria" ? tr("智能抠图工作区","Smart cutout workspace","スマート切り抜きワークスペース","스마트 배경 제거 작업 공간","Espace de détourage intelligent","Arbeitsbereich für intelligente Freistellung") : tr("Nano Banana 创作工作区","Nano Banana workspace","Nano Bananaワークスペース","Nano Banana 작업 공간","Espace de travail Nano Banana","Nano-Banana-Arbeitsbereich")}</h1><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{tr("上传图片，在画布中预览，并在设置面板中调整处理参数。","Upload an image, preview it on the canvas, and adjust processing settings in the side panel.","画像をアップロードしてキャンバスでプレビューし、設定パネルで処理内容を調整します。","이미지를 업로드하고 캔버스에서 미리 본 다음 설정 패널에서 처리 옵션을 조정하세요.","Importez une image, prévisualisez-la sur la zone de travail et ajustez les paramètres dans le panneau latéral.","Laden Sie ein Bild hoch, sehen Sie es auf der Arbeitsfläche an und passen Sie die Verarbeitung im Seitenbereich an.")}</p></div>
                 

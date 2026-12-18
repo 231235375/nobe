@@ -36,21 +36,21 @@ export default function WorkspaceBottomNav() {
 
   return (
     <nav aria-label={language === "zh" ? "工作台菜单" : "Workspace menu"} className="fixed inset-x-2 bottom-2 z-[110] flex h-[60px] flex-nowrap items-center justify-start gap-1 overflow-x-auto overscroll-x-contain touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-2xl border border-slate-200/80 bg-white/95 px-2 py-1 shadow-[0_-12px_36px_-30px_rgba(15,70,120,.28)] backdrop-blur-xl dark:border-white/10 dark:bg-[#0b1b2b]/95 xl:hidden">
-      <Link href="/workspace" aria-current={isHome ? "page" : undefined} className={cn(itemClass, isHome ? activeClass : inactiveClass)}>
+      <Link scroll={false} href="/workspace" aria-current={isHome ? "page" : undefined} className={cn(itemClass, isHome ? activeClass : inactiveClass)}>
         <IconSparkles size={19}/><span className="leading-none">{t("workspaceTitle")}</span>
       </Link>
-      <Link href="/workspace/cutout" aria-current={isCutout ? "page" : undefined} className={cn(itemClass, isCutout ? activeClass : inactiveClass)}>
+      <Link scroll={false} href="/workspace/cutout" aria-current={isCutout ? "page" : undefined} className={cn(itemClass, isCutout ? activeClass : inactiveClass)}>
         <IconCpu size={19}/><span className="leading-none">{language === "zh" ? "智能抠图" : "Smart cutout"}</span>
       </Link>
       {videoApiEnabled !== false && (
-        <Link href="/workspace/video" aria-current={isVideo ? "page" : undefined} className={cn(itemClass, isVideo ? activeClass : inactiveClass)}>
+        <Link scroll={false} href="/workspace/video" aria-current={isVideo ? "page" : undefined} className={cn(itemClass, isVideo ? activeClass : inactiveClass)}>
           <IconVideo size={19}/><span className="leading-none">{language === "zh" ? "图生视频" : "Image to video"}</span>
         </Link>
       )}
-      <Link href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn(itemClass, isEcommerce ? activeClass : inactiveClass)}>
+      <Link scroll={false} href="/workspace/ecommerce" aria-current={isEcommerce ? "page" : undefined} className={cn(itemClass, isEcommerce ? activeClass : inactiveClass)}>
         <IconShoppingBag size={19}/><span className="leading-none">{language === "zh" ? "电商创作" : "E-commerce"}</span>
       </Link>
-      <Link href="/workspace/history" aria-current={isHistory ? "page" : undefined} className={cn(itemClass, isHistory ? activeClass : inactiveClass)}>
+      <Link scroll={false} href="/workspace/history" aria-current={isHistory ? "page" : undefined} className={cn(itemClass, isHistory ? activeClass : inactiveClass)}>
         <IconHistory size={19}/><span className="leading-none">{t("history")}</span>
       </Link>
     </nav>

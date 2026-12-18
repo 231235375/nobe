@@ -86,13 +86,13 @@ export default function FileSelector({
 
         <div className="flex flex-col items-center justify-center text-center">
           <div
-            className="mb-2 flex size-12 shrink-0 items-center justify-center rounded-full border bg-background"
+            className="mb-4 grid size-14 shrink-0 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300"
             aria-hidden="true"
           >
-            <IconPhotoPlus className="size-6 opacity-60" />
+            <IconPhotoPlus className="size-7" />
           </div>
-          {!singleImageMode && <p className="mb-1.5 text-lg font-medium">{t("addImage")}</p>}
-          <p className="mb-2 text-muted-foreground">
+          <p className="mb-2 text-sm font-semibold text-slate-800 dark:text-slate-100">{singleImageMode ? t("addImage") : t("addImage")}</p>
+          <p className="mb-2 text-xs text-slate-400">
             {t("dragDrop")}
           </p>
           {!singleImageMode && (

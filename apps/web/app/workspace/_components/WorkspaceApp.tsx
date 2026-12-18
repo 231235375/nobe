@@ -135,6 +135,14 @@ export default function App() {
 
   const { data: session, isPending } = authClient.useSession();
 
+  useLayoutEffect(() => {
+    if (pathname !== "/workspace/video" || window.innerWidth >= 768) return;
+    // Prevent the previously tapped mobile navigation link from retaining focus
+    // and pulling the newly rendered video page down to the bottom.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
   useEffect(() => {
     setActiveTool(pathname === "/workspace/video" || (pathname === "/workspace" && searchParams.get("tool") === "video") ? "video" : null);
   }, [pathname, searchParams]);

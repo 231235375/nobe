@@ -129,22 +129,25 @@ async function refundPoints(userId: string, taskId: string, amount: number, apiM
   });
 }
 
-async function runGrsaiHybridCleanup(imageBytes: Buffer, apiKey: string, level: "standard" | "detailed", customPrompt: string) {
+async function runGrsaiHybridCleanup(imageBytes: Buffer, originalBytes: Buffer, apiKey: string, level: "standard" | "detailed", customPrompt: string, nanoPrompt: string) {
   const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
   if (imageBytes.length < 8 || !imageBytes.subarray(0, 8).equals(pngSignature)) {
     throw new Error("Nano Banana 3 result is not a PNG; skip cleanup to preserve transparency.");
   }
   const imageData = `data:image/png;base64,${imageBytes.toString("base64")}`;
+  const originalMime = originalBytes.subarray(0, 8).equals(pngSignature) ? "image/png" : originalBytes[0] === 0xff && originalBytes[1] === 0xd8 ? "image/jpeg" : "image/webp";
+  const originalData = `data:${originalMime};base64,${originalBytes.toString("base64")}`;
   const intensityInstruction = level === "detailed" ? "请进行更细致的边缘检查，重点识别孤立像素、细小背景碎片和不自然的边缘色块；仍然不得误删真实主体细节。" : "采用标准强度，仅清理明显的背景残留、孤立像素和杂边，优先保留自然边缘与细小细节。";
   const extraInstruction = customPrompt ? ` 用户补充修图要求：${customPrompt}` : "";
-  const prompt = `你正在精修一张已经完成透明背景抠图的 PNG 图片。请只检查并清理主体轮廓以外、透明区域中的多余孤立像素、背景残留碎片、漂浮色块和明显杂边。必须保留原图主体的身份、形状、比例、颜色、纹理、文字、Logo、发丝、透明/半透明材质、镂空和所有细节；不得重新绘制、重设计、裁剪、缩放或改变主体。主体内部及边缘真实细节不得删除。保持原画布尺寸和主体位置，背景必须保持完全透明，输出 PNG。若没有明显瑕疵，则原样保留图片，不要做任何美化或改动。${intensityInstruction}${extraInstruction}`;
+  const sourceInstruction = nanoPrompt ? ` Nano Banana 3 原始抠图描述词（用于理解原任务目标）：${nanoPrompt}` : "";
+  const prompt = `你将收到两张参考图：第一张是 Nano Banana 3 已处理的透明背景 PNG，第二张是用户上传的原始图片。请以第二张原图为唯一事实依据，对第一张抠图结果进行高精度二次修复。逐项比对两张图，找回第一张中被错误删除、截断或损坏、但确实存在于原图中的主体细节，包括发丝、毛发、手指、细小配件、透明/半透明材质、文字、Logo、镂空和复杂轮廓；只恢复原图可确认的真实内容，绝不臆造。与此同时，检查第一张图主体轮廓之外及透明背景区域，彻底清理游离的透明或半透明像素块、孤立像素、残余背景碎片、漂浮色块、色边、杂点和不自然光晕。保留真实的半透明主体细节，不能把它们误判为垃圾像素。严格保持原主体身份、形状、比例、颜色、纹理、构图、画布尺寸和位置，不得美化、重设计、裁剪或缩放。最终输出背景完全透明的 PNG，边缘自然干净。若没有发现明确问题，则尽量原样保留第一张图。${sourceInstruction}${intensityInstruction}${extraInstruction}`;
   const submitResponse = await fetch("https://grsaiapi.com/v1/api/generate", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: "gpt-image-2.6-sunburst",
       prompt,
-      images: [imageData],
+      images: [imageData, originalData],
       aspectRatio: "auto",
       quality: "high",
       background: "transparent",
@@ -541,7 +544,10 @@ export async function POST(request: NextRequest) {
         const firstPassResponse = await fetch(resultUrls[0], { signal: AbortSignal.timeout(30000), cache: "no-store" });
         if (!firstPassResponse.ok) throw new Error("无法下载 Nano Banana 3 的初次抠图结果。");
         const firstPassBytes = Buffer.from(await firstPassResponse.arrayBuffer());
-        const cleanedUrl = await runGrsaiHybridCleanup(firstPassBytes, apiKey, hybridCleanupLevel, hybridCleanupPrompt);
+        const originalBytes = sourcePath ? await readFile(sourcePath) : Buffer.from(await file.arrayBuffer());
+        const submittedNanoPrompt = form.get("nanoPrompt");
+        const nanoPrompt = typeof submittedNanoPrompt === "string" ? submittedNanoPrompt.trim().slice(0, 4000) : "";
+        const cleanedUrl = await runGrsaiHybridCleanup(firstPassBytes, originalBytes, apiKey, hybridCleanupLevel, hybridCleanupPrompt, nanoPrompt);
         resultUrls[0] = cleanedUrl;
         cleanupApplied = true;
       } catch (cleanupError) {

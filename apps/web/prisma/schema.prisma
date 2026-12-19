@@ -176,7 +176,6 @@ model SiteSetting {
   termsOfServiceContent String @default("") @db.Text
   privacyPolicyContent String @default("") @db.Text
   logoUrl     String?
-  photoroomApiKeyEncrypted String?
   briaApiKeyEncrypted String?
   grsaiApiKeyEncrypted String?
   minimaxH3ApiKeyEncrypted String?

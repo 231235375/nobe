@@ -1,16 +1,9 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { isAdmin as requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { getGrsAIApiKey } from "@/lib/grsai";
 
-async function requireAdmin() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return false;
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, role: true } });
-  const configuredAdmin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  return user?.role === "admin" || (!!configuredAdmin && user?.email.toLowerCase() === configuredAdmin);
-}
+
 
 export async function GET() {
   if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });

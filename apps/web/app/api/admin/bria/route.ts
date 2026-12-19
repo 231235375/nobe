@@ -1,19 +1,12 @@
 import { NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { isAdmin as requireAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import { encryptBriaApiKey } from "@/lib/bria";
 
-async function isAdmin() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) return false;
-  const user = await prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, role: true } });
-  const configuredAdmin = process.env.ADMIN_EMAIL?.trim().toLowerCase();
-  return user?.role === "admin" || (!!configuredAdmin && user?.email.toLowerCase() === configuredAdmin);
-}
+
 
 export async function GET() {
-  if (!await isAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const setting = await prisma.siteSetting.findUnique({
     where: { id: "global" },
     select: { briaApiKeyEncrypted: true },
@@ -27,7 +20,7 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
-  if (!await isAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  if (!await requireAdmin()) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 

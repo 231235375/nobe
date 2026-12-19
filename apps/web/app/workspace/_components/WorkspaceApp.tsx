@@ -123,6 +123,8 @@ export default function App() {
   const [nanoHybridCleanupRequested, setNanoHybridCleanupRequested] = useState(false);
   const [nanoHybridCleanupLevel, setNanoHybridCleanupLevel] = useState<"standard" | "detailed">("standard");
   const [nanoHybridCleanupPrompt, setNanoHybridCleanupPrompt] = useState("");
+  const [nanoHybridCleanupSubmissionPrompt, setNanoHybridCleanupSubmissionPrompt] = useState("");
+  const [isGeneratingHybridPrompt, setIsGeneratingHybridPrompt] = useState(false);
   const [nanoLayerSelection, setNanoLayerSelection] = useState<"auto" | "manual">("auto");
   const [nanoNumLayers, setNanoNumLayers] = useState<"3" | "4" | "5" | "6">("3");
   const [nanoLayerPrompts, setNanoLayerPrompts] = useState(["背景", "主体人物或产品", "文字与标志", "装饰元素", "前景物件", "其他细节"]);
@@ -246,6 +248,63 @@ export default function App() {
     }
   };
 
+
+  const generateHybridCleanupPrompt = async () => {
+    if (isGeneratingHybridPrompt) return;
+    const sourceFile = filesListRef.current.find((file) => file instanceof File);
+    if (!sourceFile) {
+      showErrorDialog("请先上传原图，再生成混合修图描述词。");
+      return;
+    }
+    if (!nanoCustomPrompt.trim()) {
+      showErrorDialog("请先填写或使用 AI 生成 Nano Banana 3 的抠图描述词。");
+      return;
+    }
+    setIsGeneratingHybridPrompt(true);
+    try {
+      const bitmap = await createImageBitmap(sourceFile);
+      const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("无法读取图片，请重新上传后重试。");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const previewBlob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("图片处理失败，请重试。")), "image/jpeg", 0.82));
+      const imageDataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("图片读取失败，请重试。"));
+        reader.onerror = () => reject(new Error("图片读取失败，请重试。"));
+        reader.readAsDataURL(previewBlob);
+      });
+      const response = await fetch("/api/nano/prompt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          purpose: "hybrid",
+          mode: nanoMode,
+          currentPrompt: nanoHybridCleanupPrompt,
+          nanoPrompt: nanoCustomPrompt,
+          preserveDetails,
+          language: "zh",
+          imageDataUrl,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "AI 混合修图描述词生成失败，请稍后重试。");
+      if (typeof result.prompt !== "string" || !result.prompt.trim() || typeof result.promptEnglish !== "string" || !result.promptEnglish.trim()) {
+        throw new Error("AI 未返回有效的中英文修图描述词，请重试。");
+      }
+      setNanoHybridCleanupPrompt(result.prompt.trim());
+      setNanoHybridCleanupSubmissionPrompt(result.promptEnglish.trim());
+    } catch (error) {
+      showErrorDialog(error instanceof Error ? error.message : "AI 混合修图描述词生成失败，请稍后重试。");
+    } finally {
+      setIsGeneratingHybridPrompt(false);
+    }
+  };
+
   const handleDeleteHistory = async (id: string) => {
     try {
       const itemToDelete = history.find((item) => item.id === id);
@@ -345,7 +404,8 @@ export default function App() {
           form.append("layerPrompts", JSON.stringify(nanoLayerPrompts.slice(0, Number(nanoNumLayers))));
           form.append("hybridCleanup", nanoHybridCleanupRequested && nanoHybridCleanupEnabled && nanoMode === "background" ? "true" : "false");
           form.append("hybridCleanupLevel", nanoHybridCleanupLevel);
-          form.append("hybridCleanupPrompt", nanoHybridCleanupPrompt.trim());
+          form.append("hybridCleanupPrompt", (nanoHybridCleanupSubmissionPrompt.trim() || nanoHybridCleanupPrompt.trim()));
+          form.append("nanoPrompt", (nanoSubmissionPrompt.trim() || nanoCustomPrompt.trim()));
           if (nanoProvider === "bananaapi" && nanoMode === "background" && nanoMaskFile) form.append("mask", nanoMaskFile);
         }
         const endpoint = selectedEngine === "nano" ? "/api/process/nano" : "/api/process";
@@ -701,7 +761,7 @@ export default function App() {
                           <div className="min-w-0"><div className="flex items-center gap-2"><IconSparkles size={16} className="text-violet-600 dark:text-violet-300"/><p className="text-sm font-semibold text-violet-900 dark:text-violet-100">{tr("混合智能修图","Hybrid AI refinement","ハイブリッドAI補正","하이브리드 AI 보정","Retouche IA hybride","Hybride KI-Verfeinerung")}</p></div><p className="mt-1 text-[11px] leading-5 text-violet-700/80 dark:text-violet-200/70">{tr("先由 Nano Banana 3 抠图，再由 GPT Image 2.6 清理主体周围的残留像素、碎片和杂边。","Nano Banana 3 removes the background first, then GPT Image 2.6 cleans stray pixels, fragments, and rough edges around the subject.","Nano Banana 3で背景を削除した後、GPT Image 2.6で被写体周辺の不要なピクセルや境界を整えます。","Nano Banana 3가 배경을 제거한 다음 GPT Image 2.6이 피사체 주변의 불필요한 픽셀과 가장자리를 정리합니다.","Nano Banana 3 détoure d’abord le sujet, puis GPT Image 2.6 nettoie les pixels et contours résiduels.","Nano Banana 3 entfernt zuerst den Hintergrund; GPT Image 2.6 bereinigt anschließend Pixelreste und Kanten.")}</p></div>
                           <label className="relative inline-flex shrink-0 cursor-pointer items-center"><input type="checkbox" checked={nanoHybridCleanupRequested} disabled={!nanoHybridCleanupEnabled} onChange={e=>setNanoHybridCleanupRequested(e.target.checked)} className="peer sr-only"/><span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5"/></label>
                         </div>
-                        {!nanoHybridCleanupEnabled ? <p className="rounded-lg bg-white/70 px-3 py-2 text-xs text-amber-700 dark:bg-black/10 dark:text-amber-300">{tr("该功能暂未由管理员开放。","This feature has not been enabled by the administrator.","この機能は管理者によってまだ有効化されていません。","관리자가 아직 이 기능을 활성화하지 않았습니다.","Cette fonction n’a pas encore été activée par l’administrateur.","Diese Funktion wurde vom Administrator noch nicht aktiviert.")}</p> : <><div className="space-y-2"><p className="text-xs font-semibold text-violet-900 dark:text-violet-100">{tr("精修强度","Refinement level","補正レベル","보정 강도","Niveau de retouche","Verfeinerungsstufe")}</p><div className="grid grid-cols-2 gap-2"><button type="button" aria-pressed={nanoHybridCleanupLevel==="standard"} onClick={()=>setNanoHybridCleanupLevel("standard")} className={cn("rounded-lg border px-3 py-2 text-left text-xs transition",nanoHybridCleanupLevel==="standard"?"border-violet-500 bg-white font-semibold text-violet-700 shadow-sm dark:bg-[#102235] dark:text-violet-200":"border-violet-200/70 bg-white/50 text-violet-800 dark:border-white/10 dark:bg-white/5 dark:text-violet-200")}><span className="block">{tr("标准清理","Standard cleanup","標準クリーニング","표준 정리","Nettoyage standard","Standardbereinigung")}</span><span className="mt-1 block text-[10px] opacity-70">{tr("清除明显碎片，保留自然边缘","Remove obvious artifacts, keep natural edges","目立つ残留物を除去し自然な輪郭を維持","눈에 띄는 잔여물을 제거하고 자연스러운 가장자리 유지","Supprime les artefacts visibles en conservant les contours naturels","Entfernt sichtbare Artefakte und erhält natürliche Kanten")}</span></button><button type="button" aria-pressed={nanoHybridCleanupLevel==="detailed"} onClick={()=>setNanoHybridCleanupLevel("detailed")} className={cn("rounded-lg border px-3 py-2 text-left text-xs transition",nanoHybridCleanupLevel==="detailed"?"border-violet-500 bg-white font-semibold text-violet-700 shadow-sm dark:bg-[#102235] dark:text-violet-200":"border-violet-200/70 bg-white/50 text-violet-800 dark:border-white/10 dark:bg-white/5 dark:text-violet-200")}><span className="block">{tr("精细清理","Detailed cleanup","詳細クリーニング","정밀 정리","Nettoyage détaillé","Detailbereinigung")}</span><span className="mt-1 block text-[10px] opacity-70">{tr("更仔细检查杂边与孤立像素","Inspect stray pixels and rough edges more closely","不要なピクセルや輪郭をより細かく確認","불필요한 픽셀과 가장자리를 더 세밀하게 검사","Examine plus attentivement les pixels et contours résiduels","Prüft Pixelreste und Kanten besonders sorgfältig")}</span></button></div></div><label className="block space-y-1"><span className="text-xs font-semibold text-violet-900 dark:text-violet-100">{tr("补充修图要求（选填）","Additional refinement instructions (optional)","追加の補正指示（任意）","추가 보정 지침(선택 사항)","Instructions supplémentaires (facultatif)","Zusätzliche Anweisungen (optional)")}</span><textarea value={nanoHybridCleanupPrompt} onChange={e=>setNanoHybridCleanupPrompt(e.target.value.slice(0,1000))} rows={2} maxLength={1000} placeholder={tr("例如：重点清理主体右侧的漂浮碎片，保留细小发丝。","e.g. Focus on floating fragments to the right of the subject while preserving fine hair.","例：被写体の右側にある浮遊片を重点的に除去し、細い髪は残してください。","예: 피사체 오른쪽의 떠다니는 조각을 집중적으로 제거하고 잔머리는 보존하세요.","Ex. : nettoyez surtout les fragments à droite du sujet en préservant les cheveux fins.","z. B. schwebende Fragmente rechts vom Motiv entfernen und feine Haare erhalten.")} className="w-full resize-y rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs leading-5 text-slate-800 outline-none focus:border-violet-400 dark:border-white/10 dark:bg-[#102235] dark:text-slate-100"/></label><p className="text-[10px] text-violet-700/80 dark:text-violet-200/70">{tr("额外消耗","Additional cost","追加料金","추가 비용","Coût supplémentaire","Zusatzkosten")}：{nanoHybridCleanupPointsCost} {tr("积分 / 张","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</p></>}
+                        {!nanoHybridCleanupEnabled ? <p className="rounded-lg bg-white/70 px-3 py-2 text-xs text-amber-700 dark:bg-black/10 dark:text-amber-300">{tr("该功能暂未由管理员开放。","This feature has not been enabled by the administrator.","この機能は管理者によってまだ有効化されていません。","관리자가 아직 이 기능을 활성화하지 않았습니다.","Cette fonction n’a pas encore été activée par l’administrateur.","Diese Funktion wurde vom Administrator noch nicht aktiviert.")}</p> : <>{nanoHybridCleanupRequested && <div className="space-y-3"><div className="space-y-2"><p className="text-xs font-semibold text-violet-900 dark:text-violet-100">{tr("精修强度","Refinement level","補正レベル","보정 강도","Niveau de retouche","Verfeinerungsstufe")}</p><div className="grid grid-cols-2 gap-2"><button type="button" aria-pressed={nanoHybridCleanupLevel==="standard"} onClick={()=>setNanoHybridCleanupLevel("standard")} className={cn("rounded-lg border px-3 py-2 text-left text-xs transition",nanoHybridCleanupLevel==="standard"?"border-violet-500 bg-white font-semibold text-violet-700 shadow-sm dark:bg-[#102235] dark:text-violet-200":"border-violet-200/70 bg-white/50 text-violet-800 dark:border-white/10 dark:bg-white/5 dark:text-violet-200")}><span className="block">{tr("标准清理","Standard cleanup","標準クリーニング","표준 정리","Nettoyage standard","Standardbereinigung")}</span><span className="mt-1 block text-[10px] opacity-70">{tr("清除明显碎片，保留自然边缘","Remove obvious artifacts, keep natural edges","目立つ残留物を除去し自然な輪郭を維持","눈에 띄는 잔여물을 제거하고 자연스러운 가장자리 유지","Supprime les artefacts visibles en conservant les contours naturels","Entfernt sichtbare Artefakte und erhält natürliche Kanten")}</span></button><button type="button" aria-pressed={nanoHybridCleanupLevel==="detailed"} onClick={()=>setNanoHybridCleanupLevel("detailed")} className={cn("rounded-lg border px-3 py-2 text-left text-xs transition",nanoHybridCleanupLevel==="detailed"?"border-violet-500 bg-white font-semibold text-violet-700 shadow-sm dark:bg-[#102235] dark:text-violet-200":"border-violet-200/70 bg-white/50 text-violet-800 dark:border-white/10 dark:bg-white/5 dark:text-violet-200")}><span className="block">{tr("精细清理","Detailed cleanup","詳細クリーニング","정밀 정리","Nettoyage détaillé","Detailbereinigung")}</span><span className="mt-1 block text-[10px] opacity-70">{tr("更仔细检查杂边与孤立像素","Inspect stray pixels and rough edges more closely","不要なピクセルや輪郭をより細かく確認","불필요한 픽셀과 가장자리를 더 세밀하게 검사","Examine plus attentivement les pixels et contours résiduels","Prüft Pixelreste und Kanten besonders sorgfältig")}</span></button></div></div><label className="block space-y-1"><span className="text-xs font-semibold text-violet-900 dark:text-violet-100">{tr("补充修图要求（选填）","Additional refinement instructions (optional)","追加の補正指示（任意）","추가 보정 지침(선택 사항)","Instructions supplémentaires (facultatif)","Zusätzliche Anweisungen (optional)")}</span><div className="mb-1 flex items-center justify-between gap-2"><span className="text-xs font-semibold text-violet-900 dark:text-violet-100">{tr("AI 修图描述词","AI refinement prompt","AI補正プロンプト","AI 보정 프롬프트","Prompt de retouche IA","KI-Verfeinerungsprompt")}</span><button type="button" onClick={generateHybridCleanupPrompt} disabled={isGeneratingHybridPrompt} className="inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-violet-600 via-fuchsia-500 to-sky-500 px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm disabled:cursor-wait disabled:opacity-60"><IconSparkles size={12}/>{isGeneratingHybridPrompt?tr("AI 正在分析…","AI is analyzing…","AIが分析中…","AI 분석 중…","Analyse IA…","KI analysiert…"):tr("AI 自动生成","Generate with AI","AI自動生成","AI 자동 생성","Générer avec l’IA","Mit KI generieren")}</button></div><textarea value={nanoHybridCleanupPrompt} onChange={e=>{setNanoHybridCleanupPrompt(e.target.value.slice(0,1000));setNanoHybridCleanupSubmissionPrompt("");}} rows={2} maxLength={1000} placeholder={tr("例如：重点清理主体右侧的漂浮碎片，保留细小发丝。","e.g. Focus on floating fragments to the right of the subject while preserving fine hair.","例：被写体の右側にある浮遊片を重点的に除去し、細い髪は残してください。","예: 피사체 오른쪽의 떠다니는 조각을 집중적으로 제거하고 잔머리는 보존하세요.","Ex. : nettoyez surtout les fragments à droite du sujet en préservant les cheveux fins.","z. B. schwebende Fragmente rechts vom Motiv entfernen und feine Haare erhalten.")} className="w-full resize-y rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs leading-5 text-slate-800 outline-none focus:border-violet-400 dark:border-white/10 dark:bg-[#102235] dark:text-slate-100"/></label></div>}<p className="text-[10px] text-violet-700/80 dark:text-violet-200/70">{tr("额外消耗","Additional cost","追加料金","추가 비용","Coût supplémentaire","Zusatzkosten")}：{nanoHybridCleanupPointsCost} {tr("积分 / 张","points / image","ポイント / 枚","포인트 / 장","points / image","Punkte / Bild")}</p></>}
                       </div>}
                       <div className="rounded-xl bg-violet-50 p-3 dark:bg-violet-400/5"><div className="flex items-center justify-between"><span className="text-xs text-violet-700 dark:text-violet-300">{tr("预计消耗积分","Estimated points","予想消費ポイント","예상 소모 포인트","Points estimés","Voraussichtliche Punkte")}</span><span className="text-lg font-bold text-violet-800 dark:text-violet-200">{nanoSizePointsCosts[nanoImageSize] + (nanoMode === "background" && nanoProvider === "grsai" && nanoHybridCleanupEnabled && nanoHybridCleanupRequested ? nanoHybridCleanupPointsCost : 0)}</span></div><p className="mt-1 text-[10px] text-violet-600/70 dark:text-violet-300/70">{tr("按所选输出尺寸计费，提交前请确认参数。","Charges depend on the selected output size. Confirm settings before submitting.","選択した出力サイズに応じて課金されます。送信前に設定を確認してください。","선택한 출력 크기에 따라 포인트가 차감됩니다. 제출 전에 설정을 확인하세요.","La facturation dépend de la taille choisie. Vérifiez les paramètres avant l’envoi.","Die Kosten richten sich nach der Ausgabegröße. Prüfen Sie die Einstellungen vor dem Absenden.")}</p></div>
                       <Button type="button" className="h-11 w-full bg-violet-600 font-semibold text-white hover:bg-violet-700" disabled={nanoFileCount===0||isProcessing||isUploading} onClick={event=>{if(nanoMaskFile&&nanoFileCount!==1){setProcessingError(tr("使用蒙版编辑时，请一次只上传一张图片。","Only one image can be uploaded when using mask editing.","マスク編集では一度に1枚の画像のみアップロードできます。","마스크 편집을 사용할 때는 한 번에 한 장의 이미지만 업로드할 수 있습니다.","Une seule image peut être importée avec l’édition par masque.","Bei der Maskenbearbeitung kann jeweils nur ein Bild hochgeladen werden."));setState("error");return;}processingScrollPositionRef.current=window.scrollY;event.currentTarget.blur();setState("processing");}}>{isProcessing||isUploading?<><IconLoader size={17} className="animate-spin"/>{tr("正在处理...","Processing…","処理中…","처리 중…","Traitement…","Verarbeitung läuft…")}</>:<><IconSparkles size={17}/>{tr("确认并开始处理","Confirm and process","確認して処理を開始","확인하고 처리 시작","Confirmer et traiter","Bestätigen und verarbeiten")}</>}</Button>

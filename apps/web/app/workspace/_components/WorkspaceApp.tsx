@@ -718,7 +718,7 @@ export default function App() {
                 {nanoApiEnabled && <button type="button" onClick={() => setSelectedEngine("nano")} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition", selectedEngine === "nano" ? "bg-violet-600 text-white shadow-md shadow-violet-600/15" : "text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-white/5")}><IconSparkles size={17}/> {nanoDisplayName}</button>}
               </div>
 
-              <div className={cn("grid min-w-0 items-start gap-4", selectedEngine === "bria" ? "grid-cols-1" : "2xl:grid-cols-[minmax(0,1fr)_390px]")}>
+              <div className={cn("grid min-w-0 items-start gap-4", selectedEngine === "bria" || (selectedEngine === "nano" && state === "processing") ? "grid-cols-1" : "2xl:grid-cols-[minmax(0,1fr)_390px]")}>
                 <section className="min-w-0 space-y-4">
                   {selectedEngine === "bria" && (
                     <div className={`${workspaceFlowPanelClassName} p-5`}>
@@ -733,7 +733,7 @@ export default function App() {
                   <div className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-[#0d2032]">
                     <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-white/10 sm:px-5"><div><h2 className="text-sm font-semibold">{tr("画布 / 图片预览","Canvas / image preview","キャンバス / 画像プレビュー","캔버스 / 이미지 미리보기","Zone de travail / aperçu","Arbeitsfläche / Bildvorschau")}</h2><p className="mt-0.5 text-[11px] text-slate-400">{tr("在这里添加图片并查看处理素材","Add images here and preview your materials","ここに画像を追加して素材をプレビュー","여기에 이미지를 추가하고 미리보기","Ajoutez des images ici et prévisualisez vos éléments","Fügen Sie hier Bilder hinzu und sehen Sie Ihre Materialien in der Vorschau an")}</p></div></div>
                     <div className="min-h-0 bg-[radial-gradient(circle_at_1px_1px,rgba(148,163,184,.18)_1px,transparent_0)] [background-size:18px_18px] p-3 sm:p-5">
-                      {(state === "idle" || (selectedEngine === "nano" && (state === "processing" || state === "done" || state === "error"))) && (
+                      {(state === "idle" || (selectedEngine === "nano" && (state === "done" || state === "error"))) && (
                         selectedEngine === "bria" ? (
                           <FileSelector filesListRef={filesListRef} setState={setState} videoStyle dropAreaClassName="text-slate-800 dark:text-slate-100" className="mx-auto w-full max-w-4xl border-0 bg-transparent p-0"/>
                         ) : (
@@ -748,7 +748,7 @@ export default function App() {
                   {state === "error" && <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/5 dark:text-rose-300">{tr("处理未完成，请根据弹窗提示检查后重试。","Processing did not finish. Follow the dialog and try again.","処理が完了しませんでした。ダイアログの案内に従って再試行してください。","처리가 완료되지 않았습니다. 안내 창을 확인한 후 다시 시도하세요.","Le traitement n’a pas abouti. Suivez les instructions de la fenêtre et réessayez.","Die Verarbeitung wurde nicht abgeschlossen. Folgen Sie dem Dialog und versuchen Sie es erneut.")}</div>}
                 </section>
 
-                {selectedEngine === "nano" && <aside className="min-w-0 space-y-4 2xl:sticky 2xl:top-24">
+                {selectedEngine === "nano" && state !== "processing" && <aside className="min-w-0 space-y-4 2xl:sticky 2xl:top-24">
                     <div className={`space-y-4 ${workspaceFlowPanelClassName} p-4 sm:p-5`}>
                       <div className="flex items-center justify-between"><div className="flex items-center gap-2"><span className="grid size-9 place-items-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300"><IconSparkles size={19}/></span><div><h2 className="text-sm font-semibold">{tr("处理设置","Processing settings","処理設定","처리 설정","Paramètres de traitement","Verarbeitungseinstellungen")}</h2><p className="text-[11px] text-slate-400">Nano Banana 3</p></div></div></div>
                       {/* Nano Banana 3 layer separation controls are hidden on desktop and mobile. */}

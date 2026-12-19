@@ -1251,7 +1251,7 @@ export default function AdminPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-semibold">AI 电商创作模型配置</h2>
-                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">复用上方已加密保存的 GrsAI API Key。分别控制 GPT Image 2.6 与 Nano Banana 3 是否开放，并独立设置每次生成的 Nobe 积分消耗。生成数量大于 1 时按实际提交次数累计扣分，失败任务自动退款。</p>
+                <p className="mt-1 max-w-2xl text-sm text-muted-foreground">复用上方已加密保存的 GrsAI API Key；该密钥同时用于 Nano Banana 3 和 Gemini 3.8 Flash AI 描述词生成。分别控制 GPT Image 2.6 与 Nano Banana 3 是否开放，并独立设置每次生成的 Nobe 积分消耗。生成数量大于 1 时按实际提交次数累计扣分，失败任务自动退款。</p>
               </div>
               <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${grsaiConfigured ? "bg-emerald-500/10 text-emerald-600" : "bg-amber-500/10 text-amber-600"}`}>{grsaiConfigured ? "GrsAI 已配置" : "请先配置 GrsAI Key"}</span>
             </div>

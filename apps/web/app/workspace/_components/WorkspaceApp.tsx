@@ -196,12 +196,30 @@ export default function App() {
 
   const generateNanoPrompt = async () => {
     if (isGeneratingNanoPrompt) return;
-    if (nanoFileCount <= 0 || !filesListRef.current.some(Boolean)) {
+    const sourceFile = filesListRef.current.find((file) => file instanceof File);
+    if (nanoFileCount <= 0 || !sourceFile) {
       showErrorDialog("请先上传图片，再使用 AI 自动生成描述词。");
       return;
     }
     setIsGeneratingNanoPrompt(true);
     try {
+      const bitmap = await createImageBitmap(sourceFile);
+      const maxSide = 1280;
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("无法读取图片，请重新上传后重试。");
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      const previewBlob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("图片处理失败，请重试。")), "image/jpeg", 0.82));
+      const imageDataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("图片读取失败，请重试。"));
+        reader.onerror = () => reject(new Error("图片读取失败，请重试。"));
+        reader.readAsDataURL(previewBlob);
+      });
       const response = await fetch("/api/nano/prompt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -212,6 +230,7 @@ export default function App() {
           layerSelection: nanoLayerSelection,
           numLayers: nanoNumLayers,
           language: "zh",
+          imageDataUrl,
         }),
       });
       const result = await response.json();

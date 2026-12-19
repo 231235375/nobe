@@ -1,4 +1,5 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
+import { createHmac } from "node:crypto";
+import { decryptSecret, encryptSecret } from "@/lib/secret-encryption";
 import { prisma } from "@/lib/prisma";
 
 type OssConfig = {
@@ -12,29 +13,8 @@ type OssConfig = {
   pathPrefix: string;
 };
 
-function encryptionKey() {
-  const secret = process.env.BETTER_AUTH_SECRET;
-  if (!secret || secret.length < 32) throw new Error("BETTER_AUTH_SECRET must be configured to encrypt OSS credentials.");
-  return createHash("sha256").update(secret).digest();
-}
-
-function encryptSecret(value: string) {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", encryptionKey(), iv);
-  const encrypted = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
-  return ["v1", iv.toString("base64"), cipher.getAuthTag().toString("base64"), encrypted.toString("base64")].join(":");
-}
-
-function decryptSecret(value: string) {
-  const [version, ivText, tagText, encryptedText] = value.split(":");
-  if (version !== "v1" || !ivText || !tagText || !encryptedText) throw new Error("Unsupported encrypted OSS secret format.");
-  const decipher = createDecipheriv("aes-256-gcm", encryptionKey(), Buffer.from(ivText, "base64"));
-  decipher.setAuthTag(Buffer.from(tagText, "base64"));
-  return Buffer.concat([decipher.update(Buffer.from(encryptedText, "base64")), decipher.final()]).toString("utf8");
-}
-
 export function encryptOssSecret(value: string) {
-  return encryptSecret(value);
+  return encryptSecret(value, "OSS credentials");
 }
 
 export async function getOssConfig(includeDisabled = false): Promise<OssConfig | null> {
@@ -78,7 +58,7 @@ function authorization(config: OssConfig, method: string, key: string, contentTy
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([name, value]) => name + ":" + value + "\n").join("");
   const stringToSign = [method, "", contentType, date, canonicalOssHeaders + url.resource].join("\n");
-  const secret = decryptSecret(config.accessKeySecretEncrypted!);
+  const secret = decryptSecret(config.accessKeySecretEncrypted!, "OSS credentials");
   const signature = createHmac("sha1", secret).update(stringToSign).digest("base64");
   return { ...url, date, headers: { Date: date, ...(contentType ? { "Content-Type": contentType } : {}), ...extraHeaders, Authorization: "OSS " + config.accessKeyId + ":" + signature } };
 }

@@ -314,7 +314,6 @@ model DailyCheckin {
   createdAt   DateTime @default(now())
 
   @@unique([userId, dateKey])
-  @@index([userId, dateKey])
   @@map("daily_checkin")
 }
 

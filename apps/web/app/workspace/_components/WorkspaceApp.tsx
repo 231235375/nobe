@@ -1,6 +1,6 @@
 "use client";
 
-import axios from "axios";
+import axios from "@/lib/http-client";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { showErrorDialog } from "@/components/GlobalErrorDialog";

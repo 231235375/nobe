@@ -33,8 +33,8 @@ export async function POST(request: Request) {
   const language = typeof body.language === "string" && allowedLanguages.has(body.language) ? body.language : "zh";
 
   const systemPrompt = purpose === "hybrid"
-    ? "你是一名专业的 GPT Image 2.6 图像精修提示词工程师。请读取用户提供的 Nano Banana 3 原始抠图描述词，结合上传的原始图片，生成适合 GPT Image 2.6 的二次修复指令。重点是找回 Nano Banana 3 可能误删的主体细节，并清理透明区域残留像素。只输出合法 JSON：{\\"promptEnglish\\":\\"完整英文指令\\",\\"promptChinese\\":\\"准确的简体中文翻译\\"}，不要 Markdown 或其他说明。英文必须可直接执行，中文须完整忠实对应。"
-    : "你是一名专业的 AI 图像编辑提示词工程师。请根据上传图片和任务，生成一段可直接交给 Nano Banana 3 执行的高质量英文描述词，并提供其准确、自然的简体中文翻译。必须只输出合法 JSON，不要 Markdown 代码块或其他说明，格式严格为：{\\"promptEnglish\\":\\"完整英文描述词\\",\\"promptChinese\\":\\"对应的简体中文翻译\\"}。英文描述词必须完整、可执行，中文翻译必须忠实对应英文内容，不得省略细节。";
+    ? "你是一名专业的 GPT Image 2.6 图像精修提示词工程师。请读取用户提供的 Nano Banana 3 原始抠图描述词，结合上传的原始图片，生成适合 GPT Image 2.6 的二次修复指令。重点是找回 Nano Banana 3 可能误删的主体细节，并清理透明区域残留像素。只输出合法 JSON：{\"promptEnglish\":\"完整英文指令\",\"promptChinese\":\"准确的简体中文翻译\"}，不要 Markdown 或其他说明。英文必须可直接执行，中文须完整忠实对应。"
+    : "你是一名专业的 AI 图像编辑提示词工程师。请根据上传图片和任务，生成一段可直接交给 Nano Banana 3 执行的高质量英文描述词，并提供其准确、自然的简体中文翻译。必须只输出合法 JSON，不要 Markdown 代码块或其他说明，格式严格为：{\"promptEnglish\":\"完整英文描述词\",\"promptChinese\":\"对应的简体中文翻译\"}。英文描述词必须完整、可执行，中文翻译必须忠实对应英文内容，不得省略细节。";
   const task = purpose === "hybrid"
     ? "请根据上传的原始图片和 Nano Banana 3 的抠图任务描述，编写 GPT Image 2.6 二次精修指令。GPT Image 2.6 将同时收到原始图片与 Nano Banana 3 输出的透明抠图：以原图为事实参考，检查抠图中被错误删除、截断或损坏的主体细节（例如发丝、毛发、手指、细小配件、透明/半透明材质、文字、Logo、镂空和轮廓），只恢复原图中确实存在且被误删的内容；不得臆造原图没有的内容。清除主体外部及透明背景中的孤立透明/半透明像素块、悬浮碎片、残余背景、色边、杂点和不自然光晕。严格保持原主体身份、形状、比例、颜色、纹理、构图、画布尺寸与位置；不改变主体、不美化、不重设计、不裁剪、不缩放。最终输出透明背景 PNG，主体边缘自然干净，背景完全透明。"
     : mode === "layers"

@@ -30,16 +30,10 @@ export async function POST(request: Request) {
   const numLayers = Number(body.numLayers);
   const language = typeof body.language === "string" && allowedLanguages.has(body.language) ? body.language : "zh";
 
-  const systemPrompt = language === "en"
-    ? "You are a professional image editing prompt engineer. Write one concise but detailed instruction that the image model can execute directly. Output only the final prompt, without explanations, headings, markdown, or quotation marks."
-    : "你是一名专业的 AI 图像编辑提示词工程师。请根据用户的任务生成一段可直接交给 Nano Banana 3 执行的高质量描述词。只输出最终描述词，不要解释、标题、Markdown 或引号。";
+  const systemPrompt = "你是一名专业的 AI 图像编辑提示词工程师。请根据上传图片和任务，生成一段可直接交给 Nano Banana 3 执行的高质量英文描述词，并提供其准确、自然的简体中文翻译。必须只输出合法 JSON，不要 Markdown 代码块或其他说明，格式严格为：{\\"promptEnglish\\":\\"完整英文描述词\\",\\"promptChinese\\":\\"对应的简体中文翻译\\"}。英文描述词必须完整、可执行，中文翻译必须忠实对应英文内容，不得省略细节。";
   const task = mode === "layers"
-    ? (language === "en"
-      ? `Create a precise layer-separation prompt. The mode is ${layerSelection === "manual" ? `manual, exactly ${Math.min(6, Math.max(3, numLayers || 3))} layers` : "automatic layer detection"}. Explicitly preserve original canvas size, coordinates, proportions, colors, textures and details; keep layers independently editable and aligned so they can reconstruct the original image. Do not invent missing content.`
-      : `生成图层拆分任务的描述词。当前模式：${layerSelection === "manual" ? `手动指定，必须严格拆分为 ${Math.min(6, Math.max(3, numLayers || 3))} 层` : "智能自动识别图层"}。要求每层独立、边缘准确、透明背景、保持原画布尺寸和原始坐标，图层叠加后能够还原原图；不得改变主体内容、比例、颜色、纹理和文字，不得凭空添加元素。`)
-    : (language === "en"
-      ? "Analyze the attached image and write a precise professional background-removal instruction. The sole goal is to remove the entire background while keeping the complete original foreground subject intact. Preserve every real part of the subject, exact silhouette, fine hair, fur, thin structures, transparent or translucent materials, holes and negative spaces, text, logos, colors, textures and tiny authentic details. Carefully separate subject from background; clean all edges. Leave absolutely no detached background pixels, floating specks, stray fragments, color spill, halos, shadows or residue around or inside the subject. Do not erase any subject pixels, repaint, redesign, crop, resize or alter the subject. Describe image-specific edge and detail challenges observed in the image."
-      : "请仔细识别用户上传的图片，围绕高精度抠图生成可直接执行的专业描述词。唯一目标是彻底移除图片背景，并完整保留前景主体。必须保留主体的全部真实部分、准确轮廓、细微发丝、毛发、细小结构、透明或半透明材质、镂空与负空间、文字、标志、原始颜色、纹理及所有细节。精确区分主体与背景并清理干净每一处边缘；主体周围及主体内部绝不能残留游离背景像素、零散色块、碎屑、杂点、背景溢色、白边黑边、光晕、阴影或残留物。不得误删任何主体像素，不得重绘、改变、裁剪或缩放主体。根据图片中实际观察到的主体类型、背景情况和边缘难点，给出有针对性的处理要求，不要写泛泛而谈的模板描述词。");
+    ? `请生成图层拆分任务的描述词。当前模式：${layerSelection === "manual" ? `手动指定，必须严格拆分为 ${Math.min(6, Math.max(3, numLayers || 3))} 层` : "智能自动识别图层"}。要求每层独立、边缘准确、透明背景、保持原画布尺寸和原始坐标，图层叠加后能够还原原图；不得改变主体内容、比例、颜色、纹理和文字，不得凭空添加元素。`
+    : "请仔细识别用户上传的图片，围绕高精度抠图生成可直接执行的专业描述词。唯一目标是彻底移除图片背景，并完整保留前景主体。必须保留主体的全部真实部分、准确轮廓、细微发丝、毛发、细小结构、透明或半透明材质、镂空与负空间、文字、标志、原始颜色、纹理及所有细节。精确区分主体与背景并清理干净每一处边缘；主体周围及主体内部绝不能残留游离背景像素、零散色块、碎屑、杂点、背景溢色、白边黑边、光晕、阴影或残留物。不得误删任何主体像素，不得重绘、改变、裁剪或缩放主体。根据图片中实际观察到的主体类型、背景情况和边缘难点，给出有针对性的处理要求，不要写泛泛而谈的模板描述词。";
   const userPrompt = [
     task,
     preserveDetails.length ? `用户特别要求保留：${preserveDetails.join("、")}。` : "",
@@ -74,11 +68,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: detail || `GrsAI 请求失败（${response.status}），请检查 API Key 或稍后重试。` }, { status: 502 });
     }
     const content = data?.choices?.[0]?.message?.content;
-    const prompt = typeof content === "string"
+    const raw = typeof content === "string"
       ? content
-      : Array.isArray(content) ? content.map((part) => part.text || "").join("\n") : "";
-    if (!prompt.trim()) return NextResponse.json({ error: "Gemini 3.8 Flash 未返回有效描述词，请重试。" }, { status: 502 });
-    return NextResponse.json({ prompt: prompt.trim().slice(0, 4000) }, { headers: { "Cache-Control": "no-store" } });
+      : Array.isArray(content) ? content.map((part) => part.text || "").join("\\n") : "";
+    const jsonText = raw.trim().replace(/^```(?:json)?\\s*/i, "").replace(/\\s*```$/, "");
+    let parsed: { promptEnglish?: unknown; promptChinese?: unknown };
+    try {
+      parsed = JSON.parse(jsonText);
+    } catch {
+      return NextResponse.json({ error: "AI 返回的中英文描述词格式无效，请重试。" }, { status: 502 });
+    }
+    const promptEnglish = typeof parsed.promptEnglish === "string" ? parsed.promptEnglish.trim() : "";
+    const prompt = typeof parsed.promptChinese === "string" ? parsed.promptChinese.trim() : "";
+    if (!promptEnglish || !prompt) return NextResponse.json({ error: "Gemini 3.8 Flash 未返回完整的中英文描述词，请重试。" }, { status: 502 });
+    return NextResponse.json({ prompt: prompt.slice(0, 4000), promptEnglish: promptEnglish.slice(0, 4000) }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("Gemini prompt generation failed:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: error instanceof Error && error.name === "TimeoutError" ? "AI 描述词生成超时，请稍后重试。" : "AI 描述词生成暂时不可用，请稍后重试。" }, { status: 502 });

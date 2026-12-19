@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { decryptSecret, encryptSecret } from "@/lib/secret-encryption";
 import { prisma } from "@/lib/prisma";
 
@@ -92,7 +92,7 @@ export async function deleteOssObject(key: string) {
 export async function testOssConnection(input: { endpoint: string; bucket: string; accessKeyId: string; accessKeySecret: string }) {
   const config: OssConfig = {
     enabled: true, region: null, endpoint: input.endpoint, bucket: input.bucket,
-    accessKeyId: input.accessKeyId, accessKeySecretEncrypted: encryptSecret(input.accessKeySecret),
+    accessKeyId: input.accessKeyId, accessKeySecretEncrypted: encryptSecret(input.accessKeySecret, "OSS credentials"),
     customDomain: null, pathPrefix: "nobe",
   };
   const key = "nobe-connection-test/" + randomBytes(12).toString("hex") + ".txt";
@@ -115,7 +115,7 @@ export async function getPublicOssObjectUrl(key: string) {
   }
   const signed = objectUrl(config, key);
   const expires = Math.floor(Date.now() / 1000) + 3600;
-  const secret = decryptSecret(config.accessKeySecretEncrypted!);
+  const secret = decryptSecret(config.accessKeySecretEncrypted!, "OSS credentials");
   const signature = createHmac("sha1", secret).update(["GET", "", "", String(expires), signed.resource].join("\n")).digest("base64");
   signed.url.searchParams.set("OSSAccessKeyId", config.accessKeyId!);
   signed.url.searchParams.set("Expires", String(expires));
